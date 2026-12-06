@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#15130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Free LibriVox audiobooks with the Project Gutenberg text highlighted as it is read.">
+<title>Read-Along</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<!-- library + LibriVox search -->
+<section id="libView" hidden>
+  <header class="top">
+    <h1>Read-Along</h1>
+    <nav class="tabs">
+      <a href="#/" id="tabMine">My books</a>
+      <a href="#/find" id="tabFind">Find on LibriVox</a>
+    </nav>
+  </header>
+  <div id="mine" class="pane"></div>
+  <div id="find" class="pane" hidden>
+    <form id="findForm" class="search" role="search">
+      <input id="findQ" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search" aria-label="Search LibriVox">
+      <button type="submit">Search</button>
+    </form>
+    <p class="note">LibriVox volunteers read public-domain books aloud. Request a recording and this site's GitHub
+      Action fetches the matching Project Gutenberg text, lines every word up with the voice, and adds the book to
+      My books — usually 10–60 minutes later, depending on the length.</p>
+    <div id="results"></div>
+  </div>
+</section>
+
+<!-- reader -->
+<section id="readView" hidden>
+  <header class="bar topbar">
+    <a href="#/" class="icon" aria-label="Back to library">‹</a>
+    <button id="chTitle" class="grow" aria-label="Chapters"><span id="chTitleText"></span></button>
+    <button id="aaBtn" class="icon" aria-label="Text and theme">Aa</button>
+  </header>
+  <main id="page"></main>
+  <button id="followBtn" hidden>Back to the voice ↓</button>
+  <footer class="bar player">
+    <div class="seekrow">
+      <span id="tEl" class="time">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in book">
+      <span id="tLeft" class="time right">−0:00</span>
+    </div>
+    <div class="ctlrow">
+      <button id="rateBtn" class="small" aria-label="Playback speed">1×</button>
+      <button id="backBtn" aria-label="Back 15 seconds">−15</button>
+      <button id="playBtn" class="play" aria-label="Play">▶</button>
+      <button id="fwdBtn" aria-label="Forward 30 seconds">+30</button>
+      <button id="sleepBtn" class="small" aria-label="Sleep timer">☾</button>
+    </div>
+  </footer>
+</section>
+
+<div id="scrim" hidden></div>
+<div class="sheet" id="chSheet" role="dialog" aria-label="Chapters"><h2>Chapters</h2><div id="chList"></div></div>
+<div class="sheet" id="aaSheet" role="dialog" aria-label="Text and theme"><h2>Reading</h2>
+  <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
+  <div class="opt"><span>Theme</span><div class="seg" id="themeSeg"><button data-v="auto">Auto</button><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>
+  <p class="note">Tap a sentence to hear it from there. Scroll freely; “Back to the voice” brings you back.</p>
+  <p class="note" id="credits"></p>
+</div>
+<div class="sheet" id="rateSheet" role="dialog" aria-label="Speed"><h2>Speed</h2><div class="chips" id="rateChips"></div></div>
+<div class="sheet" id="sleepSheet" role="dialog" aria-label="Sleep timer"><h2>Sleep timer</h2><div class="chips" id="sleepChips">
+  <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
+</div><p class="note center" id="sleepNote"></p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<audio id="au" preload="metadata"></audio>
+<script src="app.js"></script>
+</body>
+</html>

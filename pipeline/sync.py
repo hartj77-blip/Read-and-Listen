@@ -113,7 +113,9 @@ HEAD_TAGS = {'h1', 'h2', 'h3', 'h4'}
 
 def epub_blocks(path):
     """[(text, is_heading, doc_index)] in reading order, Gutenberg boilerplate removed."""
-    from bs4 import BeautifulSoup
+    import warnings
+    from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+    warnings.filterwarnings('ignore', category=XMLParsedAsHTMLWarning)
     z = zipfile.ZipFile(path)
     cont = ET.fromstring(z.read('META-INF/container.xml'))
     opf_path = cont.find('.//{*}rootfile').get('full-path')
@@ -156,11 +158,12 @@ def epub_blocks(path):
     return blocks
 
 
-ABBR = r'(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bJr)(?<!\bSr)(?<!\bvs)(?<!\bMt)(?<!\b[A-Z])'
+ABBR = ''.join(rf'(?<!\b{a}\.)' for a in ('Mr', 'Mrs', 'Ms', 'Dr', 'St', 'Jr', 'Sr', 'vs', 'Mt', 'Messrs', 'Capt', 'Col', 'Gen', 'Rev', 'Prof'))
+ABBR += r'(?<!\b[A-Z]\.)'
 
 
 def sentences(text):
-    parts = re.split(ABBR + r'(?<=[.!?…])([’”"\')\]]*)\s+(?=[“"‘\'(\[]?[A-Z0-9])', text)
+    parts = re.split(r'(?<=[.!?…])' + ABBR + r'([’”"\')\]]*)\s+(?=[“"‘\'(\[]?[A-Z0-9])', text)
     out, buf = [], ''
     for k, p in enumerate(parts):
         if k % 2 == 0:
@@ -317,9 +320,11 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
         paras.append({'h': head, 'sents': sents, 'doc': doc})
         for si, ws in enumerate(sents):
             for wi, w in enumerate(ws):
-                n = norm(w)
-                if n:
-                    btok.append(n); bref.append((pi, si, wi))
+                # "men—wonderfully" is two spoken words: align each part, time the word by its first
+                for sub in re.split(r'[—–]|--', w):
+                    n = norm(sub)
+                    if n:
+                        btok.append(n); bref.append((pi, si, wi))
     stok = [norm(w) for _, _, w in spoken]
     keep = [k for k, t in enumerate(stok) if t]
     m = align(btok, [stok[k] for k in keep])
@@ -355,7 +360,9 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
 
     cues, chapters, pending_heads = [], [], []
     tok_k = 0
-    tok_at = {r: k for k, r in enumerate(bref)}
+    tok_at = {}
+    for k, r in enumerate(bref):
+        tok_at.setdefault(r, k)
     for pi, P in enumerate(paras):
         st = pstat.get(pi)
         if not st or pi < span_lo or pi > span_hi:

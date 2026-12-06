@@ -1,0 +1,135 @@
+name: Sync a LibriVox book
+
+# Started by an issue titled "Sync: <archive.org id>" (from the site's Request button), or by hand from
+# the Actions tab. Only the repository owner's issues run, so strangers can't spend the Actions minutes.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      librivox:
+        description: archive.org identifier of the LibriVox recording
+        required: true
+      gutenberg:
+        description: Project Gutenberg book number (empty = find it)
+        required: false
+      model:
+        description: Whisper model (tiny.en is fastest, base.en is the default, small.en is most exact)
+        required: false
+        default: base.en
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: sync-books        # one at a time, so pushes never race
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, 'Sync:') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the request
+        id: req
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          IN_LV: ${{ inputs.librivox }}
+          IN_GB: ${{ inputs.gutenberg }}
+          IN_MODEL: ${{ inputs.model }}
+        run: |
+          python3 - <<'EOF'
+          import os, re
+          title, body = os.environ.get('TITLE') or '', os.environ.get('BODY') or ''
+          body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+          lv = os.environ.get('IN_LV') or ''
+          if not lv:
+              m = re.search(r'^\s*librivox:\s*(\S+)', body, re.M | re.I)
+              lv = m.group(1) if m else title.split(':', 1)[1].strip().split()[0] if ':' in title else ''
+          lv = re.sub(r'^.*archive\.org/(details|download)/', '', lv).strip('/').split('/')[0]
+          gb = os.environ.get('IN_GB') or ''
+          if not gb:
+              m = re.search(r'^\s*gutenberg:[ \t]*#?(\d+)', body, re.M | re.I)
+              gb = m.group(1) if m else ''
+          model = os.environ.get('IN_MODEL') or ''
+          if not model:
+              m = re.search(r'^\s*model:[ \t]*(\S+)', body, re.M | re.I)
+              model = m.group(1) if m else 'base.en'
+          ok = (re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb)
+                and model in ('tiny.en', 'base.en', 'small.en', 'medium.en'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model if ok else ''}\n")
+          print('librivox', lv, 'gutenberg', gb or '(search)', 'model', model, 'ok' if ok else 'INVALID')
+          EOF
+
+      - name: Say it started
+        if: env.ISSUE != ''
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          if [ -z "${{ steps.req.outputs.librivox }}" ]; then
+            gh issue comment "$ISSUE" --body "Couldn't read a LibriVox id from this issue. Put \`librivox: <archive.org id>\` in the body."
+            gh issue edit "$ISSUE" --title "Sync failed: ${TITLE#Sync:}"
+            exit 1
+          fi
+          gh issue comment "$ISSUE" --body "Syncing \`${{ steps.req.outputs.librivox }}\` — [watch the run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q -r pipeline/requirements.txt
+
+      - name: Cache the Whisper model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-${{ steps.req.outputs.model }}
+
+      - name: Sync
+        run: |
+          set -o pipefail
+          args=("${{ steps.req.outputs.librivox }}" --model "${{ steps.req.outputs.model }}" --work "$RUNNER_TEMP/work")
+          [ -n "${{ steps.req.outputs.gutenberg }}" ] && args+=(--gutenberg "${{ steps.req.outputs.gutenberg }}")
+          python pipeline/sync.py "${args[@]}" 2>&1 | grep -v -i 'warning' | tee "$RUNNER_TEMP/sync.log"
+
+      - name: Commit the book
+        run: |
+          git config user.name "read-along-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/books
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "Add ${{ steps.req.outputs.librivox }}"
+          for n in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          # pushes made with the Actions token don't trigger other workflows, so start the site deploy here
+          gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
+
+      - name: Report
+        if: always() && env.ISSUE != ''
+        run: |
+          id="${{ steps.req.outputs.librivox }}"
+          [ -z "$id" ] && exit 0
+          tail=$(tail -n 15 "$RUNNER_TEMP/sync.log" 2>/dev/null || true)
+          if [ "${{ job.status }}" = "success" ]; then
+            gh issue comment "$ISSUE" --body "$(printf 'Done. It will be in the library once the site redeploys (a minute or two).\n\n```\n%s\n```' "$tail")"
+            gh issue close "$ISSUE"
+          else
+            gh issue comment "$ISSUE" --body "$(printf 'The sync failed. Last lines of the log:\n\n```\n%s\n```\nIf the text didn'"'"'t match, open a new request with a Gutenberg number on the `gutenberg:` line.' "$tail")"
+            gh issue edit "$ISSUE" --title "Sync failed: $id"
+          fi
