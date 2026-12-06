@@ -1,4 +1,4 @@
-# Read-Along
+# ReadListn
 
 Free LibriVox audiobooks with the Project Gutenberg text on screen, each word lighting up as the reader says it.
 It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is a GitHub Action.
@@ -22,7 +22,7 @@ Progress, speed, text size and theme are kept in the browser (localStorage), per
 
 ## Use
 
-- Site: `https://<owner>.github.io/<repo>/`
+- Site: https://hartj77-blip.github.io/ReadListn/ (forks: `https://<owner>.github.io/<repo>/`)
 - Request a book from the site, or run the **Sync a LibriVox book** workflow by hand from the Actions tab
   (fields: archive.org id, optional Gutenberg number, Whisper model).
 - If the match is poor (a different translation or edition), request again with a Gutenberg number on the
