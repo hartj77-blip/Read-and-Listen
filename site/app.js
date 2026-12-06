@@ -23,22 +23,33 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 
 /* ================= settings ================= */
-const FS = [16, 18, 19, 21, 23, 26, 29, 33, 38, 44];
-let fs = +store.get('fs') || (Math.min(screen.width, screen.height) >= 700 ? 26 : 21);
+const FS = [16, 18, 20, 23, 26, 29, 32, 36, 40, 45, 50, 56, 63, 72];   // A−/A+ steps
+let fs = +store.get('fs') || (Math.min(screen.width, screen.height) >= 700 ? 26 : 20);
 function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px');
-  $('fsOut').textContent = `${FS.filter(x => x <= fs).length} / ${FS.length}`; }
-function applyTheme() {
-  const v = store.get('theme') || 'auto';
-  if (v === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
-  $('themeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  $('fsOut').textContent = `${FS.filter(x => x <= fs).length || 1} / ${FS.length}`; }
+const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32' };
+{ const t = store.get('theme'); if (t === 'dark') store.set('theme', 'candle'); if (t === 'light') store.set('theme', 'day'); }
+const look = k => store.get(k) || LOOK[k];
+function applyLook() {
+  const root = document.documentElement, th = look('theme');
+  if (th === 'auto') delete root.dataset.theme; else root.dataset.theme = th;
+  root.dataset.font = look('font');
+  root.style.setProperty('--lh', look('lh'));
+  root.style.setProperty('--col', look('width') + 'em');
+  body.classList.remove('v-live', 'v-glow', 'v-page'); body.classList.add('v-' + look('view'));
+  document.querySelectorAll('#aaSheet .seg[data-k]').forEach(g =>
+    g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === look(g.dataset.k))));
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
   document.querySelector('meta[name=theme-color]').content = bg || '#15130f';
 }
-applyFs(); applyTheme();
-matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
+applyFs(); applyLook();
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyLook);
 $('fsDown').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? fs; store.set('fs', fs); applyFs(); recenter(); };
 $('fsUp').onclick = () => { fs = FS.find(x => x > fs) ?? fs; store.set('fs', fs); applyFs(); recenter(); };
-$('themeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { store.set('theme', b.dataset.v); applyTheme(); } };
+$('aaSheet').addEventListener('click', e => {
+  const b = e.target.closest('.seg[data-k] button'); if (!b) return;
+  store.set(b.parentElement.dataset.k, b.dataset.v); applyLook(); recenter();
+});
 
 /* ================= sheets ================= */
 function openSheet(id) {
@@ -284,7 +295,7 @@ au.addEventListener('ended', () => {
 
 /* ================= book ================= */
 let book = null, cues = [], sections = [], secOf = null, curSec = -1, curCue = -1;
-let W = [], WT = [], cueEls = new Map(), ptr = 0, nowEl = null, follow = true;
+let W = [], WT = [], cueEls = new Map(), ptr = 0, nowEl = null, follow = true, curBlock = null;
 
 function cueStart(i) { return cues[i][0] / 100; }
 function cueAt(t) {   // last cue starting at or before t
@@ -309,6 +320,13 @@ function buildSections() {
   });
   secOf = new Int32Array(cues.length);
   sections.forEach((S, k) => { for (let i = S.first; i <= S.last; i++) secOf[i] = k; });
+  // each piece knows its whole chapter: start, end, title
+  let c = 0;
+  sections.forEach((S, k) => { if (S.chapter) c = k; S.chap = c; });
+  sections.forEach(S => { const n = sections.findIndex((T, j) => j > S.chap && T.chapter);
+    S.chStart = sections[S.chap].start; S.chEnd = n > 0 ? sections[n].start : book.duration; S.chTitle = sections[S.chap].title; });
+  const d = book.duration || 1;
+  $('ticks').innerHTML = sections.filter((S, k) => k && S.chapter).map(S => `<i style="left:${(S.start / d * 100).toFixed(2)}%"></i>`).join('');
 }
 
 async function openBook(id) {
@@ -339,7 +357,7 @@ function closeBook() {
 
 function renderSection(k) {
   const S = sections[k];
-  W = []; WT = []; cueEls = new Map(); ptr = 0; nowEl = null; curCue = -1;
+  W = []; WT = []; cueEls = new Map(); ptr = 0; nowEl = null; curCue = -1; curBlock = null;
   const frag = document.createDocumentFragment();
   if (k === 0) {
     const o = document.createElement('div'); o.className = 'opening';
@@ -366,8 +384,21 @@ function renderSection(k) {
 
 function showTitle() {
   const S = sections[curSec];
-  $('chTitleText').textContent = S ? S.title : book.title;
+  $('chTitleText').textContent = book.title;
+  $('chName').textContent = S ? S.chTitle : 'Chapters';
 }
+function chapterStep(dir) {   // "previous" restarts this chapter unless you're near its start
+  const S = sections[curSec]; if (!S) return;
+  let k;
+  if (dir < 0 && chain.time - S.chStart > 4) k = S.chap;
+  else if (dir < 0) { k = S.chap - 1; while (k > 0 && !sections[k].chapter) k--; k = Math.max(0, k); }
+  else { k = sections.findIndex((T, j) => j > curSec && T.chapter); if (k < 0) return; }
+  follow = true; $('followBtn').hidden = true;
+  chain.seek(sections[k].start + 0.01);
+}
+$('chPrev').onclick = () => chapterStep(-1);
+$('chNext').onclick = () => chapterStep(1);
+$('chName').onclick = () => openSheet('chSheet');
 function setMeta() {
   if (!('mediaSession' in navigator) || !book) return;
   try {
@@ -392,12 +423,20 @@ function tick(force) {
   let p = ptr;
   while (p < W.length && WT[p] <= t + 0.05) p++;
   while (p > 0 && WT[p - 1] > t + 0.05) p--;
-  for (let x = ptr; x < p; x++) W[x].classList.add('r');
-  for (let x = p; x < ptr; x++) W[x].classList.remove('r');
+  const arrive = !force && p - ptr <= 6;   // speech, not a seek: words fade in (Live view)
+  for (let x = ptr; x < p; x++) arrive ? W[x].classList.add('r', 'arr') : W[x].classList.add('r');
+  for (let x = p; x < ptr; x++) W[x].classList.remove('r', 'arr');
   ptr = p;
   const n = t >= cueStart(sections[curSec].first) ? W[p - 1] || null : null;
   if (n !== nowEl) { nowEl?.classList.remove('now'); n?.classList.add('now'); nowEl = n; }
-  if (raw !== curCue) { cueEls.get(curCue)?.classList.remove('cur'); curCue = raw; cueEls.get(raw)?.classList.add('cur'); }
+  if (raw !== curCue) {
+    cueEls.get(curCue)?.classList.remove('cur'); curCue = raw; cueEls.get(raw)?.classList.add('cur');
+    const blk = cueEls.get(raw)?.parentElement || null;   // paragraphs above the one being read dim (Live view)
+    if (blk !== curBlock) { let past = !!blk; for (const el of page.children) { if (el === blk) past = false; el.classList.toggle('old', past); } curBlock = blk; }
+  }
+  const S = sections[curSec];
+  const w = Math.max(0, Math.min(100, (t - S.chStart) / Math.max(1, S.chEnd - S.chStart) * 100)).toFixed(1) + '%';
+  if ($('chprog').style.width !== w) $('chprog').style.width = w;
   if (follow) glide(force);
   checkSleep(t);
 }
@@ -540,8 +579,8 @@ if ('mediaSession' in navigator) {
   h('play', () => chain.play()); h('pause', () => chain.pause());
   h('seekbackward', () => chain.seek(chain.time - 15)); h('seekforward', () => chain.seek(chain.time + 30));
   h('seekto', d => chain.seek(d.seekTime));
-  h('previoustrack', () => { const k = Math.max(0, chain.time - sections[curSec].start > 4 ? curSec : curSec - 1); chain.seek(sections[k].start + 0.01); });
-  h('nexttrack', () => { const k = sections.findIndex((S, j) => j > curSec && S.chapter); if (k > 0) chain.seek(sections[k].start + 0.01); });
+  h('previoustrack', () => chapterStep(-1));
+  h('nexttrack', () => chapterStep(1));
 }
 
 /* ================= routing ================= */
