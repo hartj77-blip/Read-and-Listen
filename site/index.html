@@ -26,18 +26,26 @@
     <h1>ReadListn</h1>
     <nav class="tabs">
       <a href="#/" id="tabMine">My books</a>
-      <a href="#/find" id="tabFind">Find on LibriVox</a>
+      <a href="#/catalog" id="tabCatalog">Catalog</a>
+      <a href="#/find" id="tabFind">Find</a>
     </nav>
   </header>
   <div id="mine" class="pane"></div>
+  <div id="catalog" class="pane" hidden>
+    <div class="search"><input id="catQ" type="search" placeholder="Filter by title, author or reader" autocomplete="off" aria-label="Filter the catalog"></div>
+    <p class="note" id="catCount"></p>
+    <div id="catList"></div>
+  </div>
   <div id="find" class="pane" hidden>
     <form id="findForm" class="search" role="search">
-      <input id="findQ" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search" aria-label="Search LibriVox">
+      <input id="findQ" type="search" placeholder="Search LibriVox: title or author" autocomplete="off" enterkeyhint="search" aria-label="Search LibriVox">
       <button type="submit">Search</button>
     </form>
-    <p class="note">LibriVox volunteers read public-domain books aloud. Request a recording and this site's GitHub
-      Action fetches the matching Project Gutenberg text, lines every word up with the voice, and adds the book to
-      My books — usually 10–60 minutes later, depending on the length.</p>
+    <p class="note">LibriVox volunteers read public-domain books aloud. Books already in the Catalog can be added
+      straight away. For any other recording, tap Request: GitHub opens a ready-made request (you need a free
+      GitHub account), and once you submit it the book is synced word by word with its Project Gutenberg text,
+      usually within 5–30 minutes. It goes on your shelf right away and becomes playable when it's done, for
+      everyone else too. Limits: recordings up to 30 hours, 3 requests a day.</p>
     <div id="results"></div>
   </div>
 </section>

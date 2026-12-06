@@ -3,22 +3,36 @@
 Free LibriVox audiobooks with the Project Gutenberg text on screen, each word lighting up as the reader says it.
 It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is a GitHub Action.
 
-**How it works**
+**Everyone shares one catalog; everyone has their own shelf**
 
-1. **Find on LibriVox** (in the site) searches archive.org's LibriVox collection right from the browser.
-2. **Request** opens a prefilled GitHub issue, `Sync: <archive.org id>`. Submitting it starts the
-   [sync workflow](.github/workflows/sync.yml). Only issues opened by the repository owner run.
-3. The Action ([`pipeline/sync.py`](pipeline/sync.py)):
+- **Catalog**: every book anyone has synced. A synced book is the same for every listener, so it is only ever
+  synced once. Adding it to your shelf is instant.
+- **My books**: your own shelf, kept in your browser along with your progress, speed, text size and theme.
+  Playing a book puts it on your shelf; **Edit** removes books; **Copy library link** carries the shelf to
+  another device.
+- **Find** searches archive.org's LibriVox collection right from the browser. For a recording that isn't in the
+  catalog, **Request** opens a prefilled GitHub issue, `Sync: <archive.org id>` (needs a free GitHub account).
+  The book goes on the requester's shelf at once, shown as *Syncing…* until it is ready.
+
+**Request limits** (the repository owner is exempt): LibriVox recordings only, at most 30 hours long,
+3 requests per person per 24 hours, and no new books once the books folder passes 900 MB. Books already in the
+catalog are not synced again. Change the limits in the `env:` block of [sync.yml](.github/workflows/sync.yml).
+
+**How a book is synced**
+
+1. Submitting a request issue starts the [sync workflow](.github/workflows/sync.yml), which checks the limits
+   (cheaply, before downloading anything).
+2. The Action ([`pipeline/sync.py`](pipeline/sync.py)):
    - reads the recording's file list from archive.org and downloads the 64 kbps mp3s;
    - finds the book on Project Gutenberg (or uses the number you gave) and pulls the text out of its EPUB;
    - transcribes the audio with [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (word timestamps, CPU);
    - lines the spoken words up with the printed words (unique n-gram anchors, then a diff between them),
      so every printed word gets a time, and drops text nobody reads (contents pages, licence, notes);
-   - writes `site/books/<id>/book.json` (text, word timings, chapters) and commits it.
-4. The site redeploys and the book shows up in **My books**. The audio streams straight from archive.org,
+   - writes `site/books/<id>/book.json` (text, word timings, chapters) and commits it. Several requests can
+     run at once; each rebuilds `index.json` on the newest `main` and retries its push.
+3. The site redeploys, the issue is closed with a link, and the book shows up in the Catalog and on the
+   requester's shelf. The audio streams straight from archive.org,
    so the repo only stores text and timings (a few hundred KB to a few MB per book).
-
-Progress, speed, text size and theme are kept in the browser (localStorage), per device.
 
 ## Use
 
@@ -27,7 +41,7 @@ Progress, speed, text size and theme are kept in the browser (localStorage), per
   (fields: archive.org id, optional Gutenberg number, Whisper model).
 - If the match is poor (a different translation or edition), request again with a Gutenberg number on the
   `gutenberg:` line of the issue. The match percentage is shown in the reader's **Aa** sheet.
-- Very long books: `base.en` runs at roughly 10–20× real time on a GitHub runner, so even a 40-hour book fits in
+- Speed: `base.en` ran at about 35× real time on a GitHub runner (The Call of the Wild, 3.4 h, synced in 6 min), so even a 40-hour book fits in
   the 6-hour job limit. Put `model: tiny.en` in the issue body to go faster.
 
 ## Run the pipeline locally

@@ -54,56 +54,134 @@ const sheetOpen = () => !!document.querySelector('.sheet.show');
 $('scrim').onclick = closeSheets;
 
 /* ================= library ================= */
-let library = [], pending = [];
+let library = [], pending = [], failed = [];
+
+/* ---------- my shelf: the books this person added, kept on this device (a library link moves it) ---------- */
+function shelfIds() {
+  try { const v = JSON.parse(store.get('shelf') || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; }
+  catch (e) { return []; }
+}
+function setShelf(ids) { store.set('shelf', JSON.stringify([...new Set(ids)])); }
+const onShelf = id => shelfIds().includes(id);
+function addToShelf(id, quiet) {
+  if (onShelf(id)) return;
+  setShelf([...shelfIds(), id]);
+  if (!quiet) toast('Added to My books');
+}
+function removeFromShelf(id) { setShelf(shelfIds().filter(x => x !== id)); }
+if (store.get('shelf') == null) {   // first visit since shelves: keep the books already listened to here
+  const ids = [];
+  try { for (let k = 0; k < localStorage.length; k++) { const m = (localStorage.key(k) || '').match(/^ra:last:(.+)$/); if (m) ids.push(m[1]); } } catch (e) {}
+  setShelf(ids);
+}
 
 async function loadLibrary() {
   try { library = await (await fetch('books/index.json', { cache: 'no-cache' })).json(); }
   catch (e) { library = []; }
   return library;
 }
-// sync requests still running = open GitHub issues titled "Sync: <id>" (cached briefly: the API allows 60 calls/hour)
-async function loadPending() {
+// requests in flight = open GitHub issues "Sync: <id>"; failed ones are retitled "Sync failed: <id>".
+// Cached briefly: GitHub allows 60 unauthenticated API calls an hour per visitor.
+async function loadPending(fresh) {
   if (!REPO) return [];
   const c = JSON.parse(sessionStorage.getItem('pending') || 'null');
-  if (c && Date.now() - c.at < 90000) return pending = c.list;
+  if (c && !fresh && Date.now() - c.at < 90000) { ({ pending, failed } = c); return pending; }
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=50`, { headers: { Accept: 'application/vnd.github+json' } });
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw 0;
-    pending = (await r.json()).filter(i => !i.pull_request && /^sync:/i.test(i.title))
-      .map(i => ({ id: i.title.replace(/^sync:\s*/i, '').trim().split(/\s/)[0], url: i.html_url }));
-    sessionStorage.setItem('pending', JSON.stringify({ at: Date.now(), list: pending }));
-  } catch (e) { pending = []; }
+    const issues = (await r.json()).filter(i => !i.pull_request);
+    const pick = re => issues.filter(i => re.test(i.title)).map(i => ({ id: i.title.replace(re, '').trim().split(/\s/)[0], url: i.html_url }));
+    pending = pick(/^sync:\s*/i); failed = pick(/^sync failed:\s*/i);
+    sessionStorage.setItem('pending', JSON.stringify({ at: Date.now(), pending, failed }));
+  } catch (e) { pending = pending || []; failed = failed || []; }
   return pending;
 }
 function bookState(b) {
   const pos = +store.get('pos:' + b.id) || 0, done = !!store.get('done:' + b.id);
   return { pos, done, last: +store.get('last:' + b.id) || 0, pct: done ? 100 : b.duration ? Math.min(100, pos / b.duration * 100) : 0 };
 }
+const stateLine = b => b.s.done ? 'Finished' : b.s.pos > 30 ? Math.round(b.s.pct) + '% · ' + fmtLong(b.duration - b.s.pos) + ' left' : fmtLong(b.duration);
+const progBar = b => b.s.pos > 30 && !b.s.done ? `<div class="prog"><i style="width:${b.s.pct.toFixed(1)}%"></i></div>` : '';
+const issuesFor = id => `https://github.com/${REPO}/issues?q=${encodeURIComponent('is:issue ' + id)}`;
+
+let editing = false;
 async function showMine() {
   const el = $('mine');
   if (!library.length) el.innerHTML = '<p class="empty">Loading…</p>';
   await Promise.all([loadLibrary(), loadPending()]);
   if (route().view !== 'mine') return;
-  const books = library.map(b => ({ ...b, s: bookState(b) }));
+  const byId = Object.fromEntries(library.map(b => [b.id, b]));
+  const pend = Object.fromEntries(pending.map(p => [p.id, p])), fail = Object.fromEntries(failed.map(p => [p.id, p]));
+  const ids = shelfIds();
+  const books = ids.filter(id => byId[id]).map(id => ({ ...byId[id], s: bookState(byId[id]) }));
   books.sort((a, b) => b.s.last - a.s.last || a.title.localeCompare(b.title));
-  const hero = books.find(b => b.s.pos > 30 && !b.s.done && b.s.last);
-  const have = new Set(library.map(b => b.id));
-  const wait = pending.filter(p => !have.has(p.id));
+  const waiting = ids.filter(id => !byId[id]).map(id => {
+    const asked = +store.get('req:' + id) || 0;
+    const state = pend[id] ? 'sync' : fail[id] ? 'failed' : Date.now() - asked < 15 * 60000 ? 'asked' : 'missing';
+    return { id, title: store.get('title:' + id) || id, state, url: (pend[id] || fail[id] || {}).url || issuesFor(id) };
+  });
+  const hero = !editing && books.find(b => b.s.pos > 30 && !b.s.done && b.s.last);
   let html = '';
   if (hero) html += `<a class="hero" href="#/read/${encodeURIComponent(hero.id)}"><img class="cover" src="${coverUrl(hero.id)}" alt="" loading="lazy">
     <div><p class="k">Continue · ${Math.round(hero.s.pct)}%</p><p class="t">${esc(hero.title)}</p>
     <small>${fmtLong(hero.duration - hero.s.pos)} left</small><div class="prog"><i style="width:${hero.s.pct.toFixed(1)}%"></i></div></div></a>`;
-  html += '<div class="shelf">' + books.map(b => `<a class="book" href="#/read/${encodeURIComponent(b.id)}">
+  if (ids.length) html += `<div class="shelfbar"><span>${ids.length} book${ids.length > 1 ? 's' : ''}</span>
+    <button id="shareShelf">Copy library link</button><button id="editShelf" class="${editing ? 'on' : ''}">${editing ? 'Done' : 'Edit'}</button></div>`;
+  const label = { sync: '<span class="spin"></span>Syncing…', asked: 'Requested — submit the issue on GitHub',
+                  failed: 'Sync failed · see GitHub', missing: 'Not synced · tap to see why' };
+  const x = id => editing ? `<button class="x" data-rm="${esc(id)}" aria-label="Remove from My books">×</button>` : '';
+  html += `<div class="shelf${editing ? ' editing' : ''}">` + books.map(b => `<div class="slot">${x(b.id)}<a class="book" href="#/read/${encodeURIComponent(b.id)}">
       <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${b.s.done ? 'Finished' : b.s.pos > 30 ? Math.round(b.s.pct) + '% · ' + fmtLong(b.duration - b.s.pos) + ' left' : fmtLong(b.duration)}</small>
-      ${b.s.pos > 30 && !b.s.done ? `<div class="prog"><i style="width:${b.s.pct.toFixed(1)}%"></i></div>` : ''}</a>`).join('')
-    + wait.map(p => `<a class="book pending" href="${esc(p.url)}" target="_blank" rel="noopener">
-      <img class="cover" src="${coverUrl(p.id)}" alt="" loading="lazy"><div class="t">${esc(p.id)}</div>
-      <small><span class="spin"></span>Syncing…</small></a>`).join('') + '</div>';
-  if (!books.length && !wait.length) html = '<p class="empty">No books yet. Open <a href="#/find">Find on LibriVox</a> and request one.</p>';
+      <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${progBar(b)}</a></div>`).join('')
+    + waiting.map(w => `<div class="slot">${x(w.id)}<a class="book pending ${w.state}" href="${esc(w.url)}" target="_blank" rel="noopener">
+      <img class="cover" src="${coverUrl(w.id)}" alt="" loading="lazy"><div class="t">${esc(w.title)}</div>
+      <small>${label[w.state]}</small></a></div>`).join('') + '</div>';
+  if (!ids.length) html = `<div class="empty"><p>Your shelf is empty.</p>
+    <p>${library.length ? `The <a href="#/catalog">Catalog</a> has ${library.length} book${library.length > 1 ? 's' : ''} ready to play — add any of them in one tap. ` : ''}
+    Can't find one? <a href="#/find">Find it on LibriVox</a> and request it.</p></div>`;
   el.innerHTML = html;
-  if (wait.length) { clearTimeout(showMine.t); showMine.t = setTimeout(() => { if (route().view === 'mine') { sessionStorage.removeItem('pending'); showMine(); } }, 120000); }
+  clearTimeout(showMine.t);   // keep "Syncing…" fresh
+  if (waiting.some(w => w.state === 'sync' || w.state === 'asked'))
+    showMine.t = setTimeout(() => { if (route().view === 'mine') { loadPending(true).then(showMine); } }, 60000);
 }
+$('mine').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { e.preventDefault(); removeFromShelf(rm.dataset.rm); showMine(); return; }
+  if (e.target.closest('#editShelf')) { editing = !editing; showMine(); return; }
+  if (e.target.closest('#shareShelf')) {
+    const link = location.origin + location.pathname + '#/import/' + shelfIds().map(encodeURIComponent).join(',');
+    copyText(link).then(() => toast('Link copied. Open it on another device to get the same shelf.'), () => prompt('Copy this link:', link));
+  }
+});
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return Promise.reject();
+}
+
+/* ---------- catalog: every book anyone has synced ---------- */
+let catQ = '';
+async function showCatalog() {
+  const el = $('catalog');
+  if (!library.length) $('catList').innerHTML = '<p class="empty">Loading…</p>';
+  await loadLibrary();
+  if (route().view !== 'catalog') return;
+  $('catCount').textContent = `${library.length} book${library.length === 1 ? '' : 's'}, synced by everyone who uses this site. Adding one is instant.`;
+  renderCatalog();
+  void el;
+}
+function renderCatalog() {
+  const q = catQ.trim().toLowerCase(), mine = new Set(shelfIds());
+  const list = library.filter(b => !q || (b.title + ' ' + b.author + ' ' + (b.reader || '')).toLowerCase().includes(q))
+    .sort((a, b) => (b.added || 0) - (a.added || 0) || a.title.localeCompare(b.title));
+  $('catList').innerHTML = list.length ? '<div class="shelf">' + list.map(b => `<div class="slot"><a class="book" href="#/read/${encodeURIComponent(b.id)}">
+      <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
+      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small></a>
+      ${mine.has(b.id) ? '<span class="added">✓ On my shelf</span>' : `<button class="add" data-add="${esc(b.id)}">Add</button>`}</div>`).join('') + '</div>'
+    : `<p class="empty">${q ? `Nothing in the catalog matches “${esc(catQ)}”. <a href="#/find">Search LibriVox</a> instead.` : 'The catalog is empty so far.'}</p>`;
+}
+$('catQ').oninput = () => { catQ = $('catQ').value; renderCatalog(); };
+$('catList').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return;
+  addToShelf(b.dataset.add); b.outerHTML = '<span class="added">✓ On my shelf</span>'; };
 
 /* ---------- LibriVox search (archive.org's search API allows cross-site requests) ---------- */
 let lastResults = [];
@@ -127,33 +205,46 @@ function readerOf(d) {
   const m = desc.match(/Read by:?\s+((?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On)\b)(?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)){0,3})/u);
   return m ? m[1] : /volunteers|various|collaborative/i.test(desc) ? 'Several readers' : '';
 }
+const hoursOf = rt => { const p = String(rt || '').split(/[:.]/).map(Number); return p.length >= 3 ? p[0] + p[1] / 60 : p.length === 2 ? p[0] / 60 : 0; };
 async function renderResults() {
   await Promise.all([library.length ? 0 : loadLibrary(), loadPending()]);
-  const have = new Set(library.map(b => b.id)), asked = new Set(pending.map(p => p.id));
+  const have = new Set(library.map(b => b.id)), asked = new Set(pending.map(p => p.id)), mine = new Set(shelfIds());
   $('results').innerHTML = lastResults.length ? lastResults.map(d => {
-    const id = d.identifier, rd = readerOf(d);
-    const act = have.has(id) ? `<a href="#/read/${encodeURIComponent(id)}"><button>Open</button></a>`
-      : asked.has(id) ? '<span class="in">Requested</span>'
-      : `<button data-req="${esc(id)}">Request</button>`;
+    const id = d.identifier, rd = readerOf(d), title = Array.isArray(d.title) ? d.title[0] : d.title;
+    const long = hoursOf(d.runtime) > 30;
+    const act = have.has(id) ? (mine.has(id) ? `<a href="#/read/${encodeURIComponent(id)}"><button>Open</button></a>` : `<button data-add="${esc(id)}">Add</button>`)
+      : asked.has(id) ? (mine.has(id) ? '<span class="in">Syncing…</span>' : `<button data-add="${esc(id)}">Add</button>`)
+      : mine.has(id) && Date.now() - (+store.get('req:' + id) || 0) < 15 * 60000 ? '<span class="in">Requested</span>'
+      : long ? '<span class="in" title="Requests are limited to 30 hours">Too long</span>'
+      : `<button data-req="${esc(id)}" data-title="${esc(title)}">Request</button>`;
     return `<div class="res"><img class="cover" src="${coverUrl(id)}" alt="" loading="lazy">
-      <div class="info"><p class="t">${esc(Array.isArray(d.title) ? d.title[0] : d.title)}</p>
+      <div class="info"><p class="t">${esc(title)}</p>
       <small>${esc(Array.isArray(d.creator) ? d.creator.join(', ') : d.creator || '')}</small>
-      <small>${[d.runtime, rd && 'read by ' + rd].filter(Boolean).map(esc).join(' · ')}</small>
+      <small>${[d.runtime, rd && 'read by ' + rd].filter(Boolean).map(esc).join(' · ')}${have.has(id) ? ' · <b class="in">in the catalog</b>' : ''}</small>
       <a class="more" href="https://archive.org/details/${encodeURIComponent(id)}" target="_blank" rel="noopener">archive.org ↗</a></div>
       <div class="act">${act}</div></div>`;
   }).join('') : '<p class="empty">No LibriVox recordings match. Try fewer words, or just the author’s surname.</p>';
 }
 $('findForm').onsubmit = e => { e.preventDefault(); $('findQ').blur(); search($('findQ').value); };
-$('results').onclick = e => {
-  const b = e.target.closest('[data-req]'); if (!b) return;
-  if (!REPO) { toast('Set READALONG_REPO in config.js first.'); return; }
-  const id = b.dataset.req;
-  const bodyTxt = `librivox: ${id}\ngutenberg: \n\n<!-- Submitting this issue starts the sync (only the repository owner's requests run).\n` +
+function requestBook(id, title) {
+  if (!REPO) { toast('Set READALONG_REPO in config.js first.'); return false; }
+  const bodyTxt = `librivox: ${id}\ngutenberg: \n\n<!-- Press "Submit new issue" to start the sync. It needs a free GitHub account.\n` +
     `Leave "gutenberg:" empty to let it find the text, or put a Project Gutenberg book number there\n` +
-    `if the reading follows a particular edition or translation. -->`;
+    `if the reading follows a particular edition or translation.\n` +
+    `Limits: LibriVox recordings up to 30 hours, 3 requests per person per day. -->`;
   window.open(`https://github.com/${REPO}/issues/new?` + new URLSearchParams({ title: 'Sync: ' + id, body: bodyTxt }), '_blank', 'noopener');
-  b.outerHTML = '<span class="in">Opened on GitHub</span>';
+  addToShelf(id, true); store.set('req:' + id, Date.now()); if (title) store.set('title:' + id, title);
   sessionStorage.removeItem('pending');
+  return true;
+}
+$('results').onclick = e => {
+  const a = e.target.closest('[data-add]');
+  if (a) { addToShelf(a.dataset.add); a.outerHTML = '<span class="in">On my shelf</span>'; return; }
+  const b = e.target.closest('[data-req]'); if (!b) return;
+  if (requestBook(b.dataset.req, b.dataset.title)) {
+    b.outerHTML = '<span class="in">Requested</span>';
+    toast('Submit the issue on GitHub to start. The book is on your shelf meanwhile.');
+  }
 };
 
 /* ================= player: one book = several archive.org mp3s on one timeline ================= */
@@ -337,7 +428,7 @@ function bookEnded() {
 const busy = on => $('playBtn').classList.toggle('busy', on);
 au.addEventListener('play', () => {
   $('playBtn').textContent = '❚❚'; $('playBtn').setAttribute('aria-label', 'Pause');
-  if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); }
+  if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); addToShelf(book.id, true); }
   if (!raf) raf = requestAnimationFrame(loop); wake(true); poke();
 });
 au.addEventListener('pause', () => {
@@ -458,17 +549,26 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('read/')) return { view: 'read', id: decodeURIComponent(h.slice(5)) };
   if (h.startsWith('find')) return { view: 'find' };
+  if (h.startsWith('catalog')) return { view: 'catalog' };
+  if (h.startsWith('import/')) return { view: 'import', ids: h.slice(7).split(',').map(decodeURIComponent).filter(x => /^[\w.-]{1,120}$/.test(x)) };
   return { view: 'mine' };
 }
 function go() {
   const r = route();
   if (r.view === 'read') { openBook(r.id); return; }
+  if (r.view === 'import') {
+    const before = shelfIds().length; setShelf([...shelfIds(), ...r.ids]);
+    const n = shelfIds().length - before;
+    location.replace('#/'); toast(n ? `Added ${n} book${n > 1 ? 's' : ''} to My books.` : 'Those books are already on your shelf.'); return;
+  }
   closeBook(); closeSheets();
   $('libView').hidden = false;
-  $('mine').hidden = r.view !== 'mine'; $('find').hidden = r.view !== 'find';
-  $('tabMine').classList.toggle('on', r.view === 'mine'); $('tabFind').classList.toggle('on', r.view === 'find');
+  for (const v of ['mine', 'catalog', 'find']) {
+    $(v).hidden = r.view !== v; $('tab' + v[0].toUpperCase() + v.slice(1)).classList.toggle('on', r.view === v);
+  }
   if (r.view === 'mine') showMine();
-  else { if (lastResults.length) renderResults(); setTimeout(() => $('findQ').focus(), 50); }
+  else if (r.view === 'catalog') showCatalog();
+  else { if (lastResults.length) renderResults(); if (matchMedia('(hover: hover)').matches) setTimeout(() => $('findQ').focus(), 50); }
   scrollTo(0, 0);
 }
 addEventListener('hashchange', go);
