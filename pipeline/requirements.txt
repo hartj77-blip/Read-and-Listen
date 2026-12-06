@@ -1,0 +1,4 @@
+faster-whisper==1.2.1
+av>=12,<16
+beautifulsoup4
+lxml

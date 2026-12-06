@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""Turn a LibriVox recording + its Project Gutenberg text into a read-along book.
+
+  python pipeline/sync.py giftofmagi                      # finds the Gutenberg text itself
+  python pipeline/sync.py giftofmagi --gutenberg 7256     # or name it
+  python pipeline/sync.py giftofmagi --model tiny.en      # faster, a bit less exact
+
+Steps: archive.org metadata -> download the 64 kbps mp3s -> Gutenberg EPUB -> book text
+(paragraphs, headings, sentences) -> faster-whisper word timestamps -> align the spoken
+words to the printed words -> site/books/<id>/book.json + site/books/index.json.
+
+The site streams the mp3s straight from archive.org, so only the text + timings are stored.
+"""
+import argparse, bisect, difflib, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.parse, urllib.request, zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent.parent
+BOOKS = ROOT / 'site' / 'books'
+UA = {'User-Agent': 'librivox-read-along/1.0 (+https://github.com)'}
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def get(url, timeout=120, tries=5):
+    for n in range(tries):   # archive.org throws the odd 5xx on big downloads
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            if n == tries - 1 or getattr(e, 'code', 500) in (400, 403, 404):
+                raise
+            log(f'   retry {n + 1}: {e}')
+            time.sleep(8 * (n + 1))
+
+
+# ------------------------------------------------------------------ LibriVox (archive.org)
+def clean_html(s):
+    s = re.sub(r'<[^>]+>', ' ', s or '')
+    return re.sub(r'\s+', ' ', html_unescape(s)).strip()
+
+
+def html_unescape(s):
+    import html
+    return html.unescape(s)
+
+
+def librivox_item(ident):
+    meta = json.loads(get(f'https://archive.org/metadata/{urllib.parse.quote(ident)}'))
+    if not meta.get('metadata'):
+        sys.exit(f'archive.org has no item "{ident}"')
+    md = meta['metadata']
+    one = lambda v: (v[0] if isinstance(v, list) else v) or ''
+    files = [f for f in meta.get('files', []) if f.get('format') == '64Kbps MP3' or f['name'].endswith('_64kb.mp3')]
+    if not files:
+        sys.exit(f'{ident}: no 64 kbps mp3 files')
+
+    def nat(s):
+        return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
+    files.sort(key=lambda f: nat(f['name']))
+    desc = clean_html(one(md.get('description')))
+    m = re.search(r'Read by:?\s+([^.;]+?)(?:\.|;|\s{2}|$| The | This | In | A )', desc)
+    reader = m.group(1).strip() if m else ''
+    return {
+        'id': ident,
+        'title': re.sub(r'\s*\((version|v\.?)\s*\d+\)\s*$', '', one(md.get('title')), flags=re.I).strip(),
+        'author': one(md.get('creator')),
+        'reader': reader,
+        'files': [{'name': f['name'], 'title': (f.get('title') or '').strip()} for f in files],
+    }
+
+
+# ------------------------------------------------------------------ Project Gutenberg
+def gutenberg_search(title, author):
+    out = []
+    for q in ([f'{title} {author}'] if author else []) + [title]:
+        s = get('https://www.gutenberg.org/ebooks/search.opds/?' + urllib.parse.urlencode(
+            {'query': q, 'sort_order': 'downloads'})).decode('utf-8', 'replace')
+        for m in re.finditer(r'<entry>(.*?)</entry>', s, re.S):
+            e = m.group(1)
+            i = re.search(r'/ebooks/(\d+)\.opds', e)
+            t = re.search(r'<title>(.*?)</title>', e, re.S)
+            c = re.search(r'<content[^>]*>(.*?)</content>', e, re.S)
+            if i and t:
+                out.append({'id': int(i.group(1)), 'title': html_unescape(t.group(1)),
+                            'by': html_unescape(c.group(1)) if c else ''})
+        if out:
+            break
+    return out
+
+
+def pick_gutenberg(title, author):
+    key = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
+    cands = gutenberg_search(title, author)
+    if not cands:
+        return None
+    surname = key(author).split()[-1] if author else ''
+    def score(c):
+        r = difflib.SequenceMatcher(None, key(title), key(c['title'])).ratio()
+        return r + (0.3 if surname and surname in key(c['by']) else 0)
+    best = max(cands, key=score)
+    log(f'Gutenberg candidates: ' + '; '.join(f"#{c['id']} {c['title'][:40]} ({c['by'][:20]}) {score(c):.2f}" for c in cands[:5]))
+    return best['id'] if score(best) >= 0.75 else None
+
+
+# ------------------------------------------------------------------ EPUB -> blocks
+BLOCK_TAGS = {'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'pre', 'dt', 'dd', 'blockquote', 'div'}
+HEAD_TAGS = {'h1', 'h2', 'h3', 'h4'}
+
+
+def epub_blocks(path):
+    """[(text, is_heading, doc_index)] in reading order, Gutenberg boilerplate removed."""
+    from bs4 import BeautifulSoup
+    z = zipfile.ZipFile(path)
+    cont = ET.fromstring(z.read('META-INF/container.xml'))
+    opf_path = cont.find('.//{*}rootfile').get('full-path')
+    opf = ET.fromstring(z.read(opf_path))
+    base = os.path.dirname(opf_path)
+    items = {i.get('id'): i.get('href') for i in opf.iter('{http://www.idpf.org/2007/opf}item')}
+    spine = [items[r.get('idref')] for r in opf.iter('{http://www.idpf.org/2007/opf}itemref') if r.get('idref') in items]
+    blocks = []
+    for di, href in enumerate(spine):
+        name = os.path.normpath(os.path.join(base, urllib.parse.unquote(href))).replace('\\', '/')
+        try:
+            soup = BeautifulSoup(z.read(name), 'lxml')
+        except KeyError:
+            continue
+        body = soup.body
+        if not body:
+            continue
+        for sel in ['#pg-header', '#pg-footer', '[id^=pg-machine]', '.pagenum', 'span.pagenum', 'script', 'style',
+                    'img', 'sup.fnanchor', 'a.pginternal[href*="#Footnote"]', '.toc', 'table']:
+            for el in body.select(sel):
+                el.decompose()
+        # innermost block elements only, so text is never taken twice
+        for el in body.find_all(BLOCK_TAGS):
+            if el.find(BLOCK_TAGS):
+                if el.name == 'div' or el.name == 'blockquote':
+                    continue
+            if any(p.name in BLOCK_TAGS - {'div', 'blockquote'} for p in el.parents):
+                continue
+            text = re.sub(r'\s+', ' ', el.get_text(' ')).strip()
+            text = re.sub(r'\s+([,.;:!?’”)])', r'\1', text)
+            text = re.sub(r'([“‘(])\s+', r'\1', text)
+            if not text or not re.search(r'\w', text):
+                continue
+            blocks.append((text, el.name in HEAD_TAGS, di))
+    # older Gutenberg files keep the licence inline: cut at the START/END markers
+    s = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
+    e = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
+    if s is not None or e is not None:
+        blocks = blocks[(s + 1 if s is not None else 0):(e if e is not None else len(blocks))]
+    return blocks
+
+
+ABBR = r'(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bJr)(?<!\bSr)(?<!\bvs)(?<!\bMt)(?<!\b[A-Z])'
+
+
+def sentences(text):
+    parts = re.split(ABBR + r'(?<=[.!?…])([’”"\')\]]*)\s+(?=[“"‘\'(\[]?[A-Z0-9])', text)
+    out, buf = [], ''
+    for k, p in enumerate(parts):
+        if k % 2 == 0:
+            buf += p
+        else:
+            out.append(buf + p); buf = ''
+    if buf.strip():
+        out.append(buf)
+    # very long sentences (lists, run-ons) read badly as one highlight: split at ; or :
+    final = []
+    for s in out:
+        if len(s) > 400:
+            final += [x for x in re.split(r'(?<=[;:])\s+', s) if x]
+        else:
+            final.append(s)
+    return [s.strip() for s in final if s.strip()]
+
+
+def norm(tok):
+    t = unicodedata.normalize('NFKD', tok.lower())
+    t = ''.join(c for c in t if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9]', '', t)
+
+
+# ------------------------------------------------------------------ audio
+def probe_duration(path):
+    """Decoded length of an mp3 (packets x 1152 / rate), what a browser's timeline shows."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-count_packets', '-of', 'json',
+                        '-show_entries', 'stream=sample_rate,nb_read_packets:format=duration', str(path)],
+                       capture_output=True, text=True, check=True)
+    j = json.loads(r.stdout)
+    st = j['streams'][0]
+    sr, pk = int(st['sample_rate']), int(st.get('nb_read_packets') or 0)
+    return pk * (1152 if sr >= 32000 else 576) / sr if pk else float(j['format']['duration'])
+
+
+def transcribe(path, model, cache):
+    key = cache / (Path(path).name + f'.{model.model_name}.json')
+    if key.exists():
+        return json.loads(key.read_text())
+    segs, _ = model.whisper.transcribe(str(path), language='en', word_timestamps=True, beam_size=1,
+                                       condition_on_previous_text=False, vad_filter=True)
+    words = [[w.start, w.end, w.word.strip()] for s in segs for w in (s.words or [])]
+    key.write_text(json.dumps(words))
+    return words
+
+
+class Model:
+    def __init__(self, name, threads):
+        from faster_whisper import WhisperModel
+        self.model_name = name
+        self.whisper = WhisperModel(name, device='cpu', compute_type='int8', cpu_threads=threads)
+
+
+# ------------------------------------------------------------------ alignment
+def lis(pairs):
+    """Longest chain of pairs increasing in both i and j (pairs sorted by i)."""
+    tails, tail_idx, prev = [], [], [-1] * len(pairs)
+    for k, (_, j) in enumerate(pairs):
+        p = bisect.bisect_left(tails, j)
+        if p == len(tails):
+            tails.append(j); tail_idx.append(k)
+        else:
+            tails[p] = j; tail_idx[p] = k
+        prev[k] = tail_idx[p - 1] if p else -1
+    out, k = [], tail_idx[-1] if tail_idx else -1
+    while k >= 0:
+        out.append(pairs[k]); k = prev[k]
+    return out[::-1]
+
+
+def align(a, b):
+    """Map book tokens a[i] -> transcript tokens b[j]. Returns dict i -> j."""
+    match = {}
+
+    def rec(alo, ahi, blo, bhi, n):
+        if alo >= ahi or blo >= bhi:
+            return
+        if (ahi - alo) * (bhi - blo) <= 250_000:
+            sm = difflib.SequenceMatcher(None, a[alo:ahi], b[blo:bhi], autojunk=False)
+            for bl in sm.get_matching_blocks():
+                for k in range(bl.size):
+                    match[alo + bl.a + k] = blo + bl.b + k
+            return
+        if n < 2:
+            return
+        ga, gb = {}, {}
+        for i in range(alo, ahi - n + 1):
+            ga.setdefault(tuple(a[i:i + n]), []).append(i)
+        for j in range(blo, bhi - n + 1):
+            gb.setdefault(tuple(b[j:j + n]), []).append(j)
+        pairs = sorted((v[0], gb[g][0]) for g, v in ga.items() if len(v) == 1 and len(gb.get(g, ())) == 1)
+        chain = lis(pairs)
+        if not chain:
+            return rec(alo, ahi, blo, bhi, n - 1) if n > 2 else None
+        pi, pj = alo, blo
+        for i, j in chain:
+            if i < pi or j < pj:
+                continue
+            rec(pi, i, pj, j, n)
+            for k in range(n):
+                match[i + k] = j + k
+            pi, pj = i + n, j + n
+        rec(pi, ahi, pj, bhi, n)
+
+    rec(0, len(a), 0, len(b), 6)
+    return match
+
+
+# ------------------------------------------------------------------ main
+def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False):
+    t0 = time.time()
+    item = librivox_item(ident)
+    log(f"LibriVox {ident}: {item['title']} by {item['author']}, read by {item['reader'] or '?'}, {len(item['files'])} files")
+    gid = gutenberg or pick_gutenberg(item['title'], item['author'])
+    if not gid:
+        sys.exit('No confident Project Gutenberg match. Re-run with --gutenberg <number>.')
+    log(f'Gutenberg #{gid}')
+
+    work = Path(work or tempfile.mkdtemp(prefix='rasync-'))
+    (work / 'audio').mkdir(parents=True, exist_ok=True)
+    cache = work / 'transcripts'; cache.mkdir(exist_ok=True)
+    epub = work / f'pg{gid}.epub'
+    if not epub.exists():
+        epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
+    blocks = epub_blocks(epub)
+    log(f'{len(blocks)} text blocks')
+
+    model = Model(model_name, threads)
+    parts, spoken, offset = [], [], 0.0
+    for k, f in enumerate(item['files']):
+        p = work / 'audio' / f['name']
+        url = f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
+        if not p.exists():
+            p.with_suffix('.part').write_bytes(get(url, 900))
+            p.with_suffix('.part').rename(p)
+        d = probe_duration(p)
+        ts = time.time()
+        words = transcribe(p, model, cache)
+        log(f'  [{k + 1}/{len(item["files"])}] {f["name"]}  {d / 60:.1f} min, {len(words)} words, '
+            f'{d / max(0.1, time.time() - ts):.0f}x realtime')
+        for s, e, w in words:
+            spoken.append((offset + s, offset + e, w))
+        parts.append({'url': url, 'd': round(d, 3), 't': f['title']})
+        offset += d
+        if not keep_audio:
+            p.unlink()
+
+    # book tokens
+    paras = []      # [{'h': bool, 'sents': [[token strings]], 'doc': int}]
+    btok, bref = [], []   # normalized token, (para, sent, word)
+    for pi, (text, head, doc) in enumerate(blocks):
+        sents = [s.split() for s in sentences(text)] if not head else [text.split()]
+        paras.append({'h': head, 'sents': sents, 'doc': doc})
+        for si, ws in enumerate(sents):
+            for wi, w in enumerate(ws):
+                n = norm(w)
+                if n:
+                    btok.append(n); bref.append((pi, si, wi))
+    stok = [norm(w) for _, _, w in spoken]
+    keep = [k for k, t in enumerate(stok) if t]
+    m = align(btok, [stok[k] for k in keep])
+    m = {i: keep[j] for i, j in m.items()}
+    log(f'aligned {len(m)}/{len(btok)} book words to {len(keep)} spoken words')
+    if len(m) < 0.3 * len(btok) and len(m) < 0.5 * len(keep):
+        sys.exit(f'Only {len(m)} of {len(btok)} words matched: the recording and text don\'t look like the '
+                 'same book/translation. Try another --gutenberg number.')
+
+    # time for every book token: matched -> spoken start; others interpolated
+    ti = [None] * len(btok)
+    for i, j in m.items():
+        ti[i] = spoken[j][0]
+    known = sorted(m)
+    first, last = known[0], known[-1]
+    for i in range(len(btok)):
+        if ti[i] is None:
+            k = bisect.bisect_left(known, i)
+            lo, hi = (known[k - 1] if k else None), (known[k] if k < len(known) else None)
+            if lo is None:
+                ti[i] = spoken[m[hi]][0]
+            elif hi is None:
+                ti[i] = spoken[m[lo]][1]
+            else:
+                a, b = spoken[m[lo]][1], spoken[m[hi]][0]
+                ti[i] = a + (b - a) * (i - lo) / (hi - lo)
+    # per paragraph: matched share; keep paragraphs inside the read span that were actually read
+    pstat = {}
+    for k, (pi, si, wi) in enumerate(bref):
+        s = pstat.setdefault(pi, [0, 0, k, k])
+        s[0] += 1; s[1] += k in m; s[3] = k
+    span_lo, span_hi = bref[first][0], bref[last][0]
+
+    cues, chapters, pending_heads = [], [], []
+    tok_k = 0
+    tok_at = {r: k for k, r in enumerate(bref)}
+    for pi, P in enumerate(paras):
+        st = pstat.get(pi)
+        if not st or pi < span_lo or pi > span_hi:
+            continue
+        n, hit = st[0], st[1]
+        if not P['h'] and n >= 6 and hit / n < 0.15:
+            continue          # a table of contents, illustration list, transcriber's note...
+        for si, ws in enumerate(P['sents']):
+            times = []
+            for wi, w in enumerate(ws):
+                k = tok_at.get((pi, si, wi))
+                times.append(ti[k] if k is not None else None)
+            # punctuation-only tokens borrow the next/previous time
+            for x in range(len(times)):
+                if times[x] is None:
+                    times[x] = next((t for t in times[x:] if t is not None), None) or (times[x - 1] if x else None)
+            if not times or times[0] is None:
+                continue
+            for x in range(1, len(times)):      # keep monotonic
+                times[x] = max(times[x], times[x - 1])
+            start = times[0]
+            if cues and start < cues[-1]['start']:
+                start = cues[-1]['start']
+                times = [max(t, start) for t in times]
+            if P['h']:
+                pending_heads.append((len(cues), ' '.join(ws)))
+            cues.append({'start': start, 'para': pi, 'h': P['h'], 'text': ' '.join(ws), 'w': times})
+
+    # chapters: runs of consecutive headings become one chapter title
+    k = 0
+    while k < len(pending_heads):
+        c, t = pending_heads[k]
+        title = [t]
+        while k + 1 < len(pending_heads) and pending_heads[k + 1][0] == pending_heads[k][0] + 1 and len(title) < 3:
+            k += 1; title.append(pending_heads[k][1])
+        chapters.append({'c': c, 't': ' · '.join(title)})
+        k += 1
+    if len(chapters) < 2 and len(parts) > 1:       # no headings: one chapter per audio file
+        chapters, acc = [], 0.0
+        starts = [c['start'] for c in cues]
+        for p in parts:
+            c = bisect.bisect_left(starts, acc + 1.0)
+            if c < len(cues) and (not chapters or chapters[-1]['c'] != c):
+                chapters.append({'c': c, 't': p['t'] or f'Part {len(chapters) + 1}'})
+            acc += p['d']
+    if chapters and chapters[0]['c'] != 0:
+        chapters.insert(0, {'c': 0, 't': 'Opening'})
+
+    cs = lambda t: int(round(t * 100))
+    words_total = sum(len(c['text'].split()) for c in cues)
+    matched = sum(1 for i in m if span_lo <= bref[i][0] <= span_hi)
+    out = {
+        'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'],
+        'gutenberg': gid, 'duration': round(offset, 2), 'match': round(matched / max(1, len(btok[first:last + 1])), 3),
+        'parts': parts, 'chapters': chapters,
+        # cue = [start cs, paragraph, heading 0/1, text, word starts as cs offsets from the cue start]
+        'cues': [[cs(c['start']), c['para'], int(c['h']), c['text'], [cs(t) - cs(c['start']) for t in c['w']]] for c in cues],
+    }
+    dest = BOOKS / ident
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / 'book.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+    update_index()
+    log(f"done: {len(cues)} sentences, {len(chapters)} chapters, {words_total} words, "
+        f"{out['match'] * 100:.1f}% matched, {offset / 3600:.2f} h audio in {(time.time() - t0) / 60:.1f} min")
+    return out
+
+
+def update_index():
+    books = []
+    for f in sorted(BOOKS.glob('*/book.json')):
+        j = json.loads(f.read_text())
+        books.append({k: j[k] for k in ('id', 'title', 'author', 'reader', 'duration', 'match', 'gutenberg')}
+                     | {'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
+    prev = {}
+    idx = BOOKS / 'index.json'
+    if idx.exists():   # keep the first "added" time (git checkouts reset mtimes)
+        prev = {b['id']: b.get('added') for b in json.loads(idx.read_text())}
+    for b in books:
+        b['added'] = prev.get(b['id']) or b['added']
+    books.sort(key=lambda b: b['title'].lower())
+    idx.write_text(json.dumps(books, ensure_ascii=False, indent=1))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('librivox', help='archive.org identifier of the LibriVox recording (or its URL)')
+    ap.add_argument('--gutenberg', type=int, help='Project Gutenberg ebook number (default: search by title)')
+    ap.add_argument('--model', default='base.en', help='faster-whisper model: tiny.en, base.en, small.en')
+    ap.add_argument('--threads', type=int, default=os.cpu_count() or 4)
+    ap.add_argument('--work', help='working folder (downloads + transcript cache)')
+    ap.add_argument('--keep-audio', action='store_true')
+    a = ap.parse_args()
+    ident = re.sub(r'^.*archive\.org/(details|download)/', '', a.librivox).strip('/').split('/')[0]
+    if not re.fullmatch(r'[A-Za-z0-9._-]+', ident):
+        sys.exit(f'not an archive.org identifier: {a.librivox}')
+    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio)
+
+
+if __name__ == '__main__':
+    main()
