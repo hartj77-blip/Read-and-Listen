@@ -123,7 +123,8 @@ async function search(q) {
 }
 function readerOf(d) {
   const desc = (Array.isArray(d.description) ? d.description.join(' ') : d.description || '').replace(/<[^>]+>/g, ' ');
-  const m = desc.match(/Read by:?\s+([A-Z][\w.'-]*(?:\s+[A-Z][\w.'-]*){0,3})/);
+  // a name = capitalised words and initials: "Mark F. Smith", not "Mark F. Smith. Dr."
+  const m = desc.match(/Read by:?\s+((?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On)\b)(?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)){0,3})/u);
   return m ? m[1] : /volunteers|various|collaborative/i.test(desc) ? 'Several readers' : '';
 }
 async function renderResults() {
@@ -293,7 +294,7 @@ function tick(force) {
     $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate);
     $('seek').value = chain.total ? Math.round(t / chain.total * 1000) : 0;
   }
-  const i = Math.max(0, cueAt(t + 0.05));
+  const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
   if (k !== curSec) { curSec = k; renderSection(k); showTitle(); setMeta(); force = true; }
   // spoken words: everything up to t
@@ -305,7 +306,7 @@ function tick(force) {
   ptr = p;
   const n = t >= cueStart(sections[curSec].first) ? W[p - 1] || null : null;
   if (n !== nowEl) { nowEl?.classList.remove('now'); n?.classList.add('now'); nowEl = n; }
-  if (i !== curCue) { cueEls.get(curCue)?.classList.remove('cur'); curCue = i; if (t >= cueStart(i)) cueEls.get(i)?.classList.add('cur'); }
+  if (raw !== curCue) { cueEls.get(curCue)?.classList.remove('cur'); curCue = raw; cueEls.get(raw)?.classList.add('cur'); }
   if (follow) glide(force);
   checkSleep(t);
 }

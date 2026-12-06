@@ -48,6 +48,14 @@ def html_unescape(s):
     return html.unescape(s)
 
 
+def part_title(t):
+    """archive.org file titles are often slugs ("gift_of_the_magi", "01 - chapter_1"): make them readable."""
+    t = re.sub(r'[_]+', ' ', t).strip()
+    if t and t == t.lower():
+        t = re.sub(r"(^|\s)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
+    return t
+
+
 def librivox_item(ident):
     meta = json.loads(get(f'https://archive.org/metadata/{urllib.parse.quote(ident)}'))
     if not meta.get('metadata'):
@@ -62,14 +70,14 @@ def librivox_item(ident):
         return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
     files.sort(key=lambda f: nat(f['name']))
     desc = clean_html(one(md.get('description')))
-    m = re.search(r'Read by:?\s+([^.;]+?)(?:\.|;|\s{2}|$| The | This | In | A )', desc)
+    m = re.search(r"Read by:?\s+((?:[A-Z][a-z'’-]+|[A-Z]\.)(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On)\b)(?:[A-Z][a-z'’-]+|[A-Z]\.)){0,3})", desc)
     reader = m.group(1).strip() if m else ''
     return {
         'id': ident,
         'title': re.sub(r'\s*\((version|v\.?)\s*\d+\)\s*$', '', one(md.get('title')), flags=re.I).strip(),
         'author': one(md.get('creator')),
         'reader': reader,
-        'files': [{'name': f['name'], 'title': (f.get('title') or '').strip()} for f in files],
+        'files': [{'name': f['name'], 'title': part_title(f.get('title') or '')} for f in files],
     }
 
 
