@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 </head>
@@ -55,15 +55,22 @@
   <header class="bar topbar">
     <a href="#/" class="icon" aria-label="Back to library">‹</a>
     <button id="chTitle" class="grow" aria-label="Chapters"><span id="chTitleText"></span></button>
-    <button id="aaBtn" class="icon" aria-label="Text and theme">Aa</button>
+    <button id="aaBtn" class="icon" aria-label="Reading options">Aa</button>
+    <div id="chprog" aria-hidden="true"></div>
   </header>
   <main id="page"></main>
   <button id="followBtn" hidden>Back to the voice ↓</button>
   <footer class="bar player">
     <div class="seekrow">
       <span id="tEl" class="time">0:00</span>
-      <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in book">
+      <div class="seekwrap"><div id="ticks" aria-hidden="true"></div>
+        <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in book"></div>
       <span id="tLeft" class="time right">−0:00</span>
+    </div>
+    <div class="chrow">
+      <button id="chPrev" aria-label="Previous chapter">‹ Chapter</button>
+      <button id="chName" aria-label="All chapters"></button>
+      <button id="chNext" aria-label="Next chapter">Chapter ›</button>
     </div>
     <div class="ctlrow">
       <button id="rateBtn" class="small" aria-label="Playback speed">1×</button>
@@ -77,10 +84,16 @@
 
 <div id="scrim" hidden></div>
 <div class="sheet" id="chSheet" role="dialog" aria-label="Chapters"><h2>Chapters</h2><div id="chList"></div></div>
-<div class="sheet" id="aaSheet" role="dialog" aria-label="Text and theme"><h2>Reading</h2>
+<div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options"><h2>Reading</h2>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
-  <div class="opt"><span>Theme</span><div class="seg" id="themeSeg"><button data-v="auto">Auto</button><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>
-  <p class="note">Tap a sentence to hear it from there. Scroll freely; “Back to the voice” brings you back.</p>
+  <div class="opt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="page">Page</button></div></div>
+  <div class="opt"><span>Light</span><div class="seg" data-k="theme"><button data-v="auto">Auto</button><button data-v="candle">Candle</button><button data-v="day">Daylight</button><button data-v="night">Night</button></div></div>
+  <div class="opt"><span>Typeface</span><div class="seg" data-k="font"><button data-v="literata" class="ff-l">Literata</button><button data-v="garamond" class="ff-g">Garamond</button><button data-v="atkinson" class="ff-a">Atkinson</button></div></div>
+  <div class="opt"><span>Spacing</span><div class="seg" data-k="lh"><button data-v="1.45">Snug</button><button data-v="1.65">Normal</button><button data-v="1.9">Airy</button></div></div>
+  <div class="opt"><span>Width</span><div class="seg" data-k="width"><button data-v="26">Narrow</button><button data-v="32">Medium</button><button data-v="40">Wide</button></div></div>
+  <p class="note">Live writes each word as it's spoken and dims what's been read. Highlight shows the whole chapter
+    with the read part brighter. Page shows plain text and marks only the current sentence.
+    Tap a sentence to hear it from there; “Back to the voice” returns you after scrolling.</p>
   <p class="note" id="credits"></p>
 </div>
 <div class="sheet" id="rateSheet" role="dialog" aria-label="Speed"><h2>Speed</h2><div class="chips" id="rateChips"></div></div>
