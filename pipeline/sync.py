@@ -62,6 +62,10 @@ def librivox_item(ident):
         sys.exit(f'archive.org has no item "{ident}"')
     md = meta['metadata']
     one = lambda v: (v[0] if isinstance(v, list) else v) or ''
+    coll = md.get('collection') or []
+    coll = [coll] if isinstance(coll, str) else coll
+    if 'librivoxaudio' not in coll:
+        sys.exit(f'"{ident}" is not a LibriVox recording (only the archive.org librivoxaudio collection is supported).')
     files = [f for f in meta.get('files', []) if f.get('format') == '64Kbps MP3' or f['name'].endswith('_64kb.mp3')]
     if not files:
         sys.exit(f'{ident}: no 64 kbps mp3 files')
@@ -78,7 +82,19 @@ def librivox_item(ident):
         'author': one(md.get('creator')),
         'reader': reader,
         'files': [{'name': f['name'], 'title': part_title(f.get('title') or '')} for f in files],
+        'hours': sum(clock(f.get('length')) for f in files) / 3600,
     }
+
+
+def clock(v):
+    """archive.org lengths come as seconds ("802.51") or clock time ("13:22", "1:02:03")."""
+    try:
+        t = 0.0
+        for x in str(v or 0).split(':'):
+            t = t * 60 + float(x)
+        return t
+    except ValueError:
+        return 0.0
 
 
 # ------------------------------------------------------------------ Project Gutenberg
@@ -282,10 +298,19 @@ def align(a, b):
 
 
 # ------------------------------------------------------------------ main
-def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False):
-    t0 = time.time()
+def check(ident, max_hours=None):
+    """Cheap checks before any download: a LibriVox item, not too long. Returns the item."""
     item = librivox_item(ident)
-    log(f"LibriVox {ident}: {item['title']} by {item['author']}, read by {item['reader'] or '?'}, {len(item['files'])} files")
+    log(f"LibriVox {ident}: {item['title']} by {item['author']}, read by {item['reader'] or '?'}, "
+        f"{len(item['files'])} files, {item['hours']:.1f} h")
+    if max_hours and item['hours'] > max_hours:
+        sys.exit(f"{item['title']} is {item['hours']:.1f} hours long; requests are limited to {max_hours:g} hours.")
+    return item
+
+
+def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False, max_hours=None):
+    t0 = time.time()
+    item = check(ident, max_hours)
     gid = gutenberg or pick_gutenberg(item['title'], item['author'])
     if not gid:
         sys.exit('No confident Project Gutenberg match. Re-run with --gutenberg <number>.')
@@ -456,17 +481,28 @@ def update_index():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('librivox', help='archive.org identifier of the LibriVox recording (or its URL)')
+    ap.add_argument('librivox', nargs='?', help='archive.org identifier of the LibriVox recording (or its URL)')
     ap.add_argument('--gutenberg', type=int, help='Project Gutenberg ebook number (default: search by title)')
     ap.add_argument('--model', default='base.en', help='faster-whisper model: tiny.en, base.en, small.en')
     ap.add_argument('--threads', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--work', help='working folder (downloads + transcript cache)')
     ap.add_argument('--keep-audio', action='store_true')
+    ap.add_argument('--max-hours', type=float, help='refuse recordings longer than this')
+    ap.add_argument('--check', action='store_true', help='only check the recording (LibriVox? length?) and exit')
+    ap.add_argument('--reindex', action='store_true', help='only rebuild site/books/index.json from the book folders')
     a = ap.parse_args()
+    if a.reindex:
+        update_index()
+        return
+    if not a.librivox:
+        ap.error('give an archive.org identifier')
     ident = re.sub(r'^.*archive\.org/(details|download)/', '', a.librivox).strip('/').split('/')[0]
     if not re.fullmatch(r'[A-Za-z0-9._-]+', ident):
         sys.exit(f'not an archive.org identifier: {a.librivox}')
-    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio)
+    if a.check:
+        check(ident, a.max_hours)
+        return
+    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours)
 
 
 if __name__ == '__main__':

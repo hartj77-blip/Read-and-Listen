@@ -48,6 +48,22 @@ button:active{background:var(--hl)}
 .hero .t{font:600 21px/1.25 var(--read);margin:0}
 .hero small{color:var(--dim);font-size:13px}
 .empty{color:var(--dim);text-align:center;padding:32px 8px}
+.empty p{margin:0 0 12px}
+.empty a{color:var(--accent)}
+.shelfbar{display:flex;align-items:center;gap:8px;margin:0 0 16px}
+.shelfbar span{flex:1;color:var(--dim);font-size:14px}
+.shelfbar button{font-size:14px}
+.shelfbar button.on{border-color:var(--accent);color:var(--accent);background:var(--hl)}
+.slot{position:relative;min-width:0}
+.slot .x{position:absolute;top:-10px;right:-10px;z-index:2;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+  background:var(--ink);color:var(--bg);font-size:22px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.shelf.editing .book{pointer-events:none;opacity:.75}
+.slot .add{margin-top:8px;width:100%;font-size:14px}
+.slot .added{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:var(--accent);font-size:14px}
+.book.pending small{white-space:normal}
+.book.pending.failed small,.book.pending.missing small{color:#d9784f}
+.search+.note{margin-top:12px}
+#catalog .search{margin-bottom:4px}
 .search{display:flex;gap:8px}
 .search input{flex:1;min-width:0;font:16px var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:44px}
 .search button{background:var(--ink);color:var(--bg);border:0;font-weight:600}
