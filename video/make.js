@@ -383,9 +383,8 @@ async function openReader(browser, base, B, o) {
   await page.evaluate(async srcs => {
     kids.loadFonts();
     await new Promise(ok => { const l = document.getElementById('kidsFonts'); l.sheet ? ok() : l.addEventListener('load', ok); setTimeout(ok, 8000); });
-    const fams = ['Andika', 'Germania One', 'Lilita One', 'Titan One', 'Fredoka', 'Big Shoulders Display', 'Racing Sans One',
-                  'Shantell Sans', 'Poiret One', 'Black Ops One', 'IM Fell English SC'];
-    await Promise.all(fams.flatMap(f => ['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "${f}"`).catch(() => {}))));
+    const fams = ['Andika', ...kids.fonts];
+    await Promise.all(fams.flatMap(f => ['400', '600', '700', '800'].map(w => document.fonts.load(`${w} 40px "${f}"`).catch(() => {}))));
     await Promise.all(srcs.map(s => { const i = new Image(); i.src = s; return i.decode().catch(() => {}); }));
     await document.fonts.ready;
   }, [...new Set([B.cover, ...(B.book.images || []).map(m => m.src)].filter(Boolean))].map(s => `books/${B.book.id}/${s}`));
