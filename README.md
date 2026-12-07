@@ -75,8 +75,25 @@ cd site && python3 -m http.server 8000                                         #
   "cues":     [[start (1/100 s), paragraph, heading 0/1, "sentence text", [word start offsets (1/100 s)]]] }
 ```
 
-## Credits
+## Starter catalog
 
-Recordings: [LibriVox](https://librivox.org) volunteers, hosted by the [Internet Archive](https://archive.org).
-Texts: [Project Gutenberg](https://www.gutenberg.org). Both are public domain in the USA.
-Font: Literata (Google Fonts).
+[`pipeline/starter-books.txt`](pipeline/starter-books.txt) lists 30 public-domain LibriVox recordings with the
+Gutenberg text each one was read from (all checked at 93–98% word match). The owner runs
+`pipeline/seed.sh` once to queue a sync for each book that isn't in the catalog yet. The books then
+publish themselves one by one, like any other request.
+
+## Credits and thanks
+
+ReadListn stands on the work of three free libraries, and we're grateful to all of them:
+
+- **[LibriVox](https://librivox.org)**: volunteers record every audiobook here and release it into the
+  public domain. If you enjoy a reading, think about [volunteering](https://librivox.org/pages/volunteer-for-librivox/).
+- **[Project Gutenberg](https://www.gutenberg.org)**: volunteers transcribed and proofread the texts shown on the
+  page. [Donate to Project Gutenberg](https://www.gutenberg.org/donate/).
+- **[Internet Archive](https://archive.org)**: hosts the LibriVox recordings, and the player streams them straight
+  from there. [Donate to the Internet Archive](https://archive.org/donate).
+
+The recordings and texts are public domain in the USA. ReadListn is not affiliated with LibriVox, Project
+Gutenberg or the Internet Archive. Each book's reading options sheet links its exact recording and text.
+Gutenberg texts are used without the Project Gutenberg trademark header and licence, which the sync drops.
+Fonts: Literata, EB Garamond, Atkinson Hyperlegible (Google Fonts).
