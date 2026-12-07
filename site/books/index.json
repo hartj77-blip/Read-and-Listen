@@ -583,6 +583,19 @@
   "added": 1796614537
  },
  {
+  "id": "20000_leagues_under_the_seas_librivox",
+  "title": "Twenty Thousand Leagues Under the Sea",
+  "author": "Jules Verne",
+  "reader": "",
+  "duration": 59435.1,
+  "match": 0.947,
+  "gutenberg": 2488,
+  "item": "20000_leagues_under_the_seas_librivox",
+  "lang": "en",
+  "chapters": 47,
+  "added": 1796664706
+ },
+ {
   "id": "war_worlds_solo_librivox",
   "title": "War of the Worlds",
   "author": "H.G. Wells",
