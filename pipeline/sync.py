@@ -136,7 +136,8 @@ HEAD_TAGS = {'h1', 'h2', 'h3', 'h4'}
 
 
 def epub_blocks(path):
-    """[(text, is_heading, doc_index)] in reading order, Gutenberg boilerplate removed."""
+    """[(text, is_heading, doc_index, after_break)] in reading order, Gutenberg boilerplate removed.
+    after_break: the block follows a scene break (<hr>, or a line like "* * *")."""
     import warnings
     from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
     warnings.filterwarnings('ignore', category=XMLParsedAsHTMLWarning)
@@ -148,6 +149,7 @@ def epub_blocks(path):
     items = {i.get('id'): i.get('href') for i in opf.iter('{http://www.idpf.org/2007/opf}item')}
     spine = [items[r.get('idref')] for r in opf.iter('{http://www.idpf.org/2007/opf}itemref') if r.get('idref') in items]
     blocks = []
+    brk = False
     for di, href in enumerate(spine):
         name = os.path.normpath(os.path.join(base, urllib.parse.unquote(href))).replace('\\', '/')
         try:
@@ -162,7 +164,10 @@ def epub_blocks(path):
             for el in body.select(sel):
                 el.decompose()
         # innermost block elements only, so text is never taken twice
-        for el in body.find_all(BLOCK_TAGS):
+        for el in body.find_all(BLOCK_TAGS | {'hr'}):
+            if el.name == 'hr':
+                brk = True
+                continue
             if el.find(BLOCK_TAGS):
                 if el.name == 'div' or el.name == 'blockquote':
                     continue
@@ -172,8 +177,12 @@ def epub_blocks(path):
             text = re.sub(r'\s+([,.;:!?’”)])', r'\1', text)
             text = re.sub(r'([“‘(])\s+', r'\1', text)
             if not text or not re.search(r'\w', text):
+                if text:
+                    brk = True    # "* * *", "———"
                 continue
-            blocks.append((text, el.name in HEAD_TAGS, di))
+            head = el.name in HEAD_TAGS
+            blocks.append((text, head, di, brk and not head))
+            brk = False
     # older Gutenberg files keep the licence inline: cut at the START/END markers
     s = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
     e = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
@@ -348,9 +357,9 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
     # book tokens
     paras = []      # [{'h': bool, 'sents': [[token strings]], 'doc': int}]
     btok, bref = [], []   # normalized token, (para, sent, word)
-    for pi, (text, head, doc) in enumerate(blocks):
+    for pi, (text, head, doc, brk) in enumerate(blocks):
         sents = [s.split() for s in sentences(text)] if not head else [text.split()]
-        paras.append({'h': head, 'sents': sents, 'doc': doc})
+        paras.append({'h': head, 'sents': sents, 'doc': doc, 'brk': brk})
         for si, ws in enumerate(sents):
             for wi, w in enumerate(ws):
                 # "men—wonderfully" is two spoken words: align each part, time the word by its first
@@ -421,8 +430,9 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
                 start = cues[-1]['start']
                 times = [max(t, start) for t in times]
             if P['h']:
-                pending_heads.append((len(cues), ' '.join(ws)))
-            cues.append({'start': start, 'para': pi, 'h': P['h'], 'text': ' '.join(ws), 'w': times})
+                pending_heads.append((len(cues), ' '.join(ws)))   # index of the cue about to be added
+            cues.append({'start': start, 'para': pi, 'h': 1 if P['h'] else 2 if P['brk'] and si == 0 else 0,
+                         'text': ' '.join(ws), 'w': times})
 
     # chapters: runs of consecutive headings become one chapter title
     k = 0
@@ -451,8 +461,9 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
         'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'],
         'gutenberg': gid, 'duration': round(offset, 2), 'match': round(matched / max(1, len(btok[first:last + 1])), 3),
         'parts': parts, 'chapters': chapters,
-        # cue = [start cs, paragraph, heading 0/1, text, word starts as cs offsets from the cue start]
-        'cues': [[cs(c['start']), c['para'], int(c['h']), c['text'], [cs(t) - cs(c['start']) for t in c['w']]] for c in cues],
+        # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
+        #        word starts as cs offsets from the cue start]
+        'cues': [[cs(c['start']), c['para'], c['h'], c['text'], [cs(t) - cs(c['start']) for t in c['w']]] for c in cues],
     }
     dest = BOOKS / ident
     dest.mkdir(parents=True, exist_ok=True)

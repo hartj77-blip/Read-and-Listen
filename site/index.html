@@ -55,6 +55,7 @@
   <header class="bar topbar">
     <a href="#/" class="icon" aria-label="Back to library">‹</a>
     <button id="chTitle" class="grow" aria-label="Chapters"><span id="chTitleText"></span></button>
+    <button id="findBtn" class="icon" aria-label="Search this book"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button id="aaBtn" class="icon" aria-label="Reading options">Aa</button>
     <div id="chprog" aria-hidden="true"></div>
   </header>
@@ -83,7 +84,14 @@
 </section>
 
 <div id="scrim" hidden></div>
-<div class="sheet" id="chSheet" role="dialog" aria-label="Chapters"><h2>Chapters</h2><div id="chList"></div></div>
+<div class="sheet" id="chSheet" role="dialog" aria-label="Chapters and bookmarks">
+  <div class="stabs"><button id="tabCh" class="on">Chapters</button><button id="tabMk">Bookmarks</button></div>
+  <div id="chList"></div><div id="mkList" hidden></div></div>
+<div class="sheet" id="searchSheet" role="dialog" aria-label="Search this book"><h2>Search</h2>
+  <div class="search pad"><input id="bookQ" type="search" placeholder="Words from the book" autocomplete="off" enterkeyhint="search" aria-label="Words to find"></div>
+  <div id="hits"></div></div>
+<div class="sheet" id="defSheet" role="dialog" aria-label="Definition"><div id="defBody"></div></div>
+<div id="pop" role="menu"></div>
 <div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options"><h2>Reading</h2>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
   <div class="opt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="page">Page</button></div></div>
@@ -93,12 +101,13 @@
   <div class="opt"><span>Width</span><div class="seg" data-k="width"><button data-v="26">Narrow</button><button data-v="32">Medium</button><button data-v="40">Wide</button></div></div>
   <p class="note">Live writes each word as it's spoken and dims what's been read. Highlight shows the whole chapter
     with the read part brighter. Page shows plain text and marks only the current sentence.
-    Tap a sentence to hear it from there; “Back to the voice” returns you after scrolling.</p>
+    Tap a sentence to hear it from there; press and hold one to bookmark it, copy it, or look up a word.
+    “Back to the voice” returns you after scrolling.</p>
   <p class="note" id="credits"></p>
 </div>
-<div class="sheet" id="rateSheet" role="dialog" aria-label="Speed"><h2>Speed</h2><div class="chips" id="rateChips"></div></div>
+<div class="sheet" id="rateSheet" role="dialog" aria-label="Speed"><h2>Speed</h2><div class="chips" id="rateChips"></div><p class="note center" id="rateNote"></p></div>
 <div class="sheet" id="sleepSheet" role="dialog" aria-label="Sleep timer"><h2>Sleep timer</h2><div class="chips" id="sleepChips">
-  <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
+  <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
 </div><p class="note center" id="sleepNote"></p></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
