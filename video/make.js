@@ -197,7 +197,9 @@ function spokenWindow(sp, d, info) {
   if (hm.length) {
     let k = Math.max(...hm.map(m => m[1]));
     const by = norm(H[k][2]) === 'by' ? k : k + 1 < H.length && norm(H[k + 1][2]) === 'by' ? k + 1 : -1;
-    if (by >= 0 && !ends(H[k])) { k = by; for (let n = 0; n < 2 && k + 1 < H.length; n++) { k++; if (ends(H[k])) break; } }
+    if (by >= 0 && !ends(H[k])) { k = by; for (let n = 0; n < 2 && k + 1 < H.length; n++) { k++; if (ends(H[k])) break; }
+      // "… by Phil Chenevert, August and September 2011, Baton Rouge, Louisiana." runs on to the end of the sentence
+      if (/,$/.test(H[k][2])) for (let n = 0, j = k; n < 10 && j + 1 < H.length; n++) { j++; if (/[.!?]["”’]?$/.test(H[j][2])) { k = j; break; } } }
     s = (k + 1 < sp.head.length ? sp.head[k + 1][0] : H[k][1] + 0.3) - 0.2;
     // the title and author said only before the announcement ("The Pied Piper of Hamelin by Robert Browning. From the …")
     const after = sp.head.filter(w => w[0] >= s && w[0] < firstCue + 1).map(w => norm(w[2])).join(' ');
