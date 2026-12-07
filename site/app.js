@@ -18,6 +18,38 @@ const REPO = window.READALONG_REPO || (location.hostname.endsWith('.github.io')
   ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '');
 const body = document.body, au = $('au'), page = $('page');
 
+// "CHAPTER IV. THE CALL" -> "Chapter IV. The Call"; mixed-case titles are left alone
+const tidy = t => { t = String(t || '').replace(/[.\s]+$/, '');
+  return /[A-Z]{2}/.test(t) && t === t.toUpperCase()
+    ? t.toLowerCase().replace(/(^|[\s“"(—-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+        .replace(/\b([ivxlc]+)\b(?=\s*(?:[.:·]|$))/gi, r => r.toUpperCase()) : t; };
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+  return ok ? Promise.resolve() : Promise.reject();
+}
+
+/* ---------- listening time per day (this device) ---------- */
+const today = () => new Date().toLocaleDateString('en-CA');
+function stats() { try { return JSON.parse(store.get('stats') || '{}'); } catch (e) { return {}; } }
+let pendSecs = 0, lastTick = 0;
+function flushStats() {
+  if (pendSecs < 1) return;
+  const st = stats(), d = today(); st[d] = Math.round((st[d] || 0) + pendSecs); pendSecs = 0;
+  const keys = Object.keys(st).sort(); while (keys.length > 90) delete st[keys.shift()];
+  store.set('stats', JSON.stringify(st));
+}
+function weekLine() {
+  flushStats();
+  const st = stats(), day = k => { const d = new Date(); d.setDate(d.getDate() - k); return d.toLocaleDateString('en-CA'); };
+  let week = 0; for (let k = 0; k < 7; k++) week += st[day(k)] || 0;
+  let streak = 0, k = (st[day(0)] || 0) >= 60 ? 0 : 1;
+  while ((st[day(k)] || 0) >= 60) { streak++; k++; }
+  if (week < 60) return '';
+  return `<p class="week"><b>${fmtLong(week)}</b> of listening this week${streak > 1 ? `, ${streak} days in a row` : ''}.</p>`;
+}
+
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -54,10 +86,12 @@ $('aaSheet').addEventListener('click', e => {
 /* ================= sheets ================= */
 function openSheet(id) {
   closeSheets();
-  if (id === 'chSheet') buildChapters();
+  hidePop();
+  if (id === 'chSheet') { showTab(arguments[1] || 'ch'); buildChapters(); buildMarks(); }
   if (id === 'rateSheet') buildRates();
   if (id === 'sleepSheet') syncSleep();
   $(id).classList.add('show'); $('scrim').hidden = false; body.classList.remove('idle');
+  if (id === 'searchSheet') { $('bookQ').focus(); $('bookQ').select(); }
   if (id === 'chSheet') requestAnimationFrame(() => $('chList').querySelector('.here')?.scrollIntoView({ block: 'center' }));
 }
 function closeSheets() { document.querySelectorAll('.sheet.show').forEach(s => s.classList.remove('show')); $('scrim').hidden = true; }
@@ -115,7 +149,7 @@ const stateLine = b => b.s.done ? 'Finished' : b.s.pos > 30 ? Math.round(b.s.pct
 const progBar = b => b.s.pos > 30 && !b.s.done ? `<div class="prog"><i style="width:${b.s.pct.toFixed(1)}%"></i></div>` : '';
 const issuesFor = id => `https://github.com/${REPO}/issues?q=${encodeURIComponent('is:issue ' + id)}`;
 
-let editing = false;
+let editing = false, libFilter = store.get('libFilter') || 'all', libQ = '', shelfData = null;
 async function showMine() {
   const el = $('mine');
   if (!library.length) el.innerHTML = '<p class="empty">Loading…</p>';
@@ -131,43 +165,63 @@ async function showMine() {
     const state = pend[id] ? 'sync' : fail[id] ? 'failed' : Date.now() - asked < 15 * 60000 ? 'asked' : 'missing';
     return { id, title: store.get('title:' + id) || id, state, url: (pend[id] || fail[id] || {}).url || issuesFor(id) };
   });
+  shelfData = { books, waiting };
   const hero = !editing && books.find(b => b.s.pos > 30 && !b.s.done && b.s.last);
   let html = '';
   if (hero) html += `<a class="hero" href="#/read/${encodeURIComponent(hero.id)}"><img class="cover" src="${coverUrl(hero.id)}" alt="" loading="lazy">
     <div><p class="k">Continue · ${Math.round(hero.s.pct)}%</p><p class="t">${esc(hero.title)}</p>
     <small>${fmtLong(hero.duration - hero.s.pos)} left</small><div class="prog"><i style="width:${hero.s.pct.toFixed(1)}%"></i></div></div></a>`;
-  if (ids.length) html += `<div class="shelfbar"><span>${ids.length} book${ids.length > 1 ? 's' : ''}</span>
-    <button id="shareShelf">Copy library link</button><button id="editShelf" class="${editing ? 'on' : ''}">${editing ? 'Done' : 'Edit'}</button></div>`;
-  const label = { sync: '<span class="spin"></span>Syncing…', asked: 'Requested — submit the issue on GitHub',
-                  failed: 'Sync failed · see GitHub', missing: 'Not synced · tap to see why' };
-  const x = id => editing ? `<button class="x" data-rm="${esc(id)}" aria-label="Remove from My books">×</button>` : '';
-  html += `<div class="shelf${editing ? ' editing' : ''}">` + books.map(b => `<div class="slot">${x(b.id)}<a class="book" href="#/read/${encodeURIComponent(b.id)}">
-      <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${progBar(b)}</a></div>`).join('')
-    + waiting.map(w => `<div class="slot">${x(w.id)}<a class="book pending ${w.state}" href="${esc(w.url)}" target="_blank" rel="noopener">
-      <img class="cover" src="${coverUrl(w.id)}" alt="" loading="lazy"><div class="t">${esc(w.title)}</div>
-      <small>${label[w.state]}</small></a></div>`).join('') + '</div>';
-  if (!ids.length) html = `<div class="empty"><p>Your shelf is empty.</p>
+  html += weekLine();
+  if (ids.length) {
+    const counts = { all: ids.length, listening: books.filter(b => b.s.pos > 30 && !b.s.done).length,
+                     new: books.filter(b => b.s.pos <= 30 && !b.s.done).length, done: books.filter(b => b.s.done).length };
+    const names = { all: 'All', listening: 'Listening', new: 'Not started', done: 'Finished' };
+    if (!counts[libFilter]) libFilter = 'all';
+    html += `<div class="shelfbar"><span>${ids.length} book${ids.length > 1 ? 's' : ''}</span>
+      <button id="shareShelf">Copy library link</button><button id="editShelf" class="${editing ? 'on' : ''}">${editing ? 'Done' : 'Edit'}</button></div>`;
+    html += '<div class="filters">' + Object.keys(names).filter(k => k === 'all' || counts[k]).map(k =>
+      `<button data-f="${k}" class="${k === libFilter ? 'on' : ''}">${names[k]}</button>`).join('')
+      + (ids.length > 8 ? `<input id="libQ" type="search" placeholder="Find a title" value="${esc(libQ)}" aria-label="Find a title on my shelf">` : '') + '</div>';
+    html += '<div id="shelfGrid"></div>';
+  } else html = `<div class="empty"><p>Your shelf is empty.</p>
     <p>${library.length ? `The <a href="#/catalog">Catalog</a> has ${library.length} book${library.length > 1 ? 's' : ''} ready to play — add any of them in one tap. ` : ''}
     Can't find one? <a href="#/find">Find it on LibriVox</a> and request it.</p></div>`;
   el.innerHTML = html;
+  if (ids.length) renderShelf();
+  const q = $('libQ'); if (q) q.oninput = () => { libQ = q.value; renderShelf(); };
   clearTimeout(showMine.t);   // keep "Syncing…" fresh
   if (waiting.some(w => w.state === 'sync' || w.state === 'asked'))
     showMine.t = setTimeout(() => { if (route().view === 'mine') { loadPending(true).then(showMine); } }, 60000);
+}
+function renderShelf() {
+  const { books, waiting } = shelfData, f = libFilter, q = libQ.trim().toLowerCase();
+  const label = { sync: '<span class="spin"></span>Syncing…', asked: 'Requested — submit the issue on GitHub',
+                  failed: 'Sync failed · see GitHub', missing: 'Not synced · tap to see why' };
+  const x = id => editing ? `<button class="x" data-rm="${esc(id)}" aria-label="Remove from My books">×</button>` : '';
+  const show = books.filter(b => (f === 'all' || (f === 'listening' ? b.s.pos > 30 && !b.s.done : f === 'new' ? b.s.pos <= 30 && !b.s.done : b.s.done))
+    && (!q || (b.title + ' ' + b.author).toLowerCase().includes(q)));
+  const wait = f === 'all' ? waiting.filter(w => !q || w.title.toLowerCase().includes(q)) : [];
+  $('shelfGrid').innerHTML = (show.length || wait.length) ? `<div class="shelf${editing ? ' editing' : ''}">`
+    + show.map(b => `<div class="slot">${x(b.id)}<a class="book${b.s.done ? ' done' : ''}" href="#/read/${encodeURIComponent(b.id)}">
+      <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
+      <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${progBar(b)}</a></div>`).join('')
+    + wait.map(w => `<div class="slot">${x(w.id)}<a class="book pending ${w.state}" href="${esc(w.url)}" target="_blank" rel="noopener">
+      <img class="cover" src="${coverUrl(w.id)}" alt="" loading="lazy"><div class="t">${esc(w.title)}</div>
+      <small>${label[w.state]}</small></a></div>`).join('') + '</div>'
+    : `<p class="empty">${q ? `No book on your shelf matches “${esc(libQ)}”.` : 'Nothing here yet.'}</p>`;
 }
 $('mine').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
   if (rm) { e.preventDefault(); removeFromShelf(rm.dataset.rm); showMine(); return; }
   if (e.target.closest('#editShelf')) { editing = !editing; showMine(); return; }
+  const fb = e.target.closest('.filters button');
+  if (fb) { libFilter = fb.dataset.f; store.set('libFilter', libFilter);
+    $('mine').querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === fb)); renderShelf(); return; }
   if (e.target.closest('#shareShelf')) {
     const link = location.origin + location.pathname + '#/import/' + shelfIds().map(encodeURIComponent).join(',');
     copyText(link).then(() => toast('Link copied. Open it on another device to get the same shelf.'), () => prompt('Copy this link:', link));
   }
 });
-function copyText(t) {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
-  return Promise.reject();
-}
 
 /* ---------- catalog: every book anyone has synced ---------- */
 let catQ = '';
@@ -303,9 +357,30 @@ function cueAt(t) {   // last cue starting at or before t
   while (lo <= hi) { const m = (lo + hi) >> 1; if (cues[m][0] / 100 <= t) { r = m; lo = m + 1; } else hi = m - 1; }
   return r;
 }
+const firstWords = (i, n = 32) => { const t = cues[i][3]; return t.length > n + 2 ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
 function buildSections() {
-  const ch = (book.chapters || []).filter(c => c.c < cues.length);
-  if (!ch.length || ch[0].c !== 0) ch.unshift({ c: 0, t: book.title });
+  const given = (book.chapters || []).filter(c => c.c < cues.length).map(c => ({ c: c.c, t: tidy(c.t) }));
+  if (!given.length || given[0].c !== 0) given.unshift({ c: 0, t: given.length ? 'Opening' : book.title });
+  // a stretch longer than 45 min becomes ~20 min parts, cut at a scene break (cue flag 2) or a paragraph start
+  const ch = [];
+  given.forEach((c, k) => {
+    const end = k + 1 < given.length ? given[k + 1].c : cues.length;
+    const t0 = cueStart(c.c), t1 = end < cues.length ? cueStart(end) : book.duration;
+    ch.push(c);
+    if (t1 - t0 <= 45 * 60) return;
+    const n = Math.round((t1 - t0) / (20 * 60));
+    for (let j = 1; j < n; j++) {
+      const target = t0 + (t1 - t0) * j / n;
+      let best = -1, score = Infinity;
+      for (let i = Math.max(c.c + 1, cueAt(target - 300)); i < end && cueStart(i) < target + 300; i++) {
+        const brk = cues[i][2] === 2, para = cues[i][1] !== cues[i - 1][1];
+        if (!brk && !para) continue;
+        const sc = Math.abs(cueStart(i) - target) / (brk ? 4 : 1);
+        if (sc < score) { best = i; score = sc; }
+      }
+      if (best > ch[ch.length - 1].c) ch.push({ c: best, t: c.t + ' · ' + firstWords(best), cont: true });
+    }
+  });
   sections = [];
   ch.forEach((c, k) => {
     const end = k + 1 < ch.length ? ch[k + 1].c : cues.length;
@@ -314,7 +389,7 @@ function buildSections() {
     while (a < end) {
       let b = Math.min(end, a + 1200);
       if (b < end) { while (b > a + 300 && cues[b][1] === cues[b - 1][1]) b--; }
-      sections.push({ first: a, last: b - 1, title: c.t + (piece ? ' (cont.)' : ''), chapter: !piece, start: cueStart(a) });
+      sections.push({ first: a, last: b - 1, title: c.t + (piece ? ' (cont.)' : ''), chapter: !piece, cont: !!c.cont, start: cueStart(a) });
       a = b; piece++;
     }
   });
@@ -336,7 +411,7 @@ async function openBook(id) {
   page.innerHTML = '<p class="opening">Loading…</p>';
   try { book = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
   catch (e) { page.innerHTML = '<p class="opening">This book couldn’t be loaded. <a href="#/">Back to the library</a></p>'; book = null; return; }
-  cues = book.cues; buildSections();
+  cues = book.cues; buildSections(); loadMarks();
   document.title = book.title;
   $('credits').innerHTML = `<b>${esc(book.title)}</b> by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}.
     Audio: <a href="https://archive.org/details/${encodeURIComponent(book.id)}" target="_blank" rel="noopener">LibriVox</a> (public domain).
@@ -367,10 +442,12 @@ function renderSection(k) {
   let block = null, para = null;
   for (let i = S.first; i <= S.last; i++) {
     const [st, pa, head, text, wo] = cues[i];
-    if (!block || pa !== para || !!head !== (block.tagName === 'H3')) {
-      block = document.createElement(head ? 'h3' : 'p'); para = pa; frag.appendChild(block);
+    const h = head === 1;   // 2 = first sentence after a scene break
+    if (!block || pa !== para || h !== (block.tagName === 'H3')) {
+      block = document.createElement(h ? 'h3' : 'p'); para = pa; frag.appendChild(block);
+      if (head === 2) block.classList.add('brk');
     } else block.append(' ');
-    const s = document.createElement('span'); s.className = 's'; s.dataset.i = i;
+    const s = document.createElement('span'); s.className = 's' + (markSet.has(i) ? ' marked' : ''); s.dataset.i = i;
     const words = text.split(' ');
     words.forEach((w, j) => {
       if (j) s.append(' ');
@@ -418,7 +495,7 @@ function tick(force) {
   }
   const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
-  if (k !== curSec) { curSec = k; renderSection(k); showTitle(); setMeta(); force = true; }
+  if (k !== curSec) { if (store.get('done:' + book.id) && au.paused) return; curSec = k; renderSection(k); showTitle(); setMeta(); force = true; }
   // spoken words: everything up to t
   let p = ptr;
   while (p < W.length && WT[p] <= t + 0.05) p++;
@@ -459,8 +536,11 @@ function savePos(now) {
   lastSave = Date.now(); store.set('pos:' + book.id, chain.time.toFixed(1));
 }
 function bookEnded() {
-  store.set('done:' + book.id, 1); store.set('pos:' + book.id, 0); setSleep(0);
-  $('playBtn').textContent = '▶'; toast('The end. That was ' + book.title + '.');
+  store.set('done:' + book.id, 1); store.set('pos:' + book.id, 0); setSleep(0); flushStats();
+  $('playBtn').textContent = '▶'; $('playBtn').setAttribute('aria-label', 'Play');
+  page.innerHTML = `<div class="theend"><b>The End</b><span>${esc(book.title)}</span><span>by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}</span>
+    <a href="#/">Back to My books</a></div>`;
+  curSec = -1; W = []; WT = []; cueEls = new Map(); scrollTo(0, 0);
 }
 
 /* ---------- audio events ---------- */
@@ -473,7 +553,7 @@ au.addEventListener('play', () => {
 au.addEventListener('pause', () => {
   if (au.ended && chain.i + 1 < chain.parts.length) return;   // between parts
   $('playBtn').textContent = '▶'; $('playBtn').setAttribute('aria-label', 'Play');
-  busy(false); wake(false); body.classList.remove('idle'); savePos(true); tick();
+  busy(false); wake(false); body.classList.remove('idle'); savePos(true); tick(); lastTick = 0; flushStats();
 });
 au.addEventListener('waiting', () => busy(true));
 ['playing', 'canplay', 'seeked'].forEach(ev => au.addEventListener(ev, () => busy(false)));
@@ -481,6 +561,11 @@ au.addEventListener('seeked', () => tick(true));
 let lastPS = 0;
 au.addEventListener('timeupdate', () => {
   savePos(); if (au.paused) tick();
+  if (!au.paused) {   // listening time, by the wall clock
+    const n = performance.now();
+    if (lastTick && n - lastTick < 3000) { pendSecs += (n - lastTick) / 1000; if (pendSecs > 30) flushStats(); }
+    lastTick = n;
+  }
   if (navigator.mediaSession?.setPositionState && Date.now() - lastPS > 5000 && chain.total) {
     lastPS = Date.now();
     try { navigator.mediaSession.setPositionState({ duration: chain.total, playbackRate: chain.rate, position: Math.min(chain.time, chain.total) }); } catch (e) {}
@@ -489,7 +574,10 @@ au.addEventListener('timeupdate', () => {
 au.addEventListener('error', () => { if (book && au.error) { busy(false); toast('The audio didn’t load. Check the connection, then press play.'); } });
 
 /* ---------- controls ---------- */
-$('playBtn').onclick = () => au.paused ? chain.play() : chain.pause();
+$('playBtn').onclick = () => {
+  if (book && store.get('done:' + book.id) && chain.time > chain.total - 2) { chain.seek(0, true); return; }   // play it again
+  au.paused ? chain.play() : chain.pause();
+};
 $('backBtn').onclick = () => chain.seek(chain.time - 15);
 $('fwdBtn').onclick = () => chain.seek(chain.time + 30);
 $('seek').oninput = () => { seeking = true; const t = $('seek').value / 1000 * chain.total;
@@ -497,10 +585,12 @@ $('seek').oninput = () => { seeking = true; const t = $('seek').value / 1000 * c
 $('seek').onchange = () => { seeking = false; follow = true; $('followBtn').hidden = true; chain.seek($('seek').value / 1000 * chain.total); };
 page.addEventListener('click', e => {
   const s = e.target.closest('.s'); if (!s) { poke(); return; }
-  const i = +s.dataset.i; follow = true; $('followBtn').hidden = true;
-  chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play();
-  s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500);
+  if (held || Date.now() - heldAt < 700) return;
+  const w = e.target.closest('.w');
+  if (w && body.classList.contains('v-live') && !w.classList.contains('r')) return;   // not written yet
+  seekCue(+s.dataset.i);
 });
+$('findBtn').onclick = () => openSheet('searchSheet');
 $('chTitle').onclick = () => openSheet('chSheet');
 $('aaBtn').onclick = () => openSheet('aaSheet');
 $('rateBtn').onclick = () => openSheet('rateSheet');
@@ -511,23 +601,162 @@ addEventListener('touchmove', handScroll, { passive: true });
 addEventListener('wheel', handScroll, { passive: true });
 
 function buildChapters() {
-  const t = chain.time;
-  $('chList').innerHTML = sections.map((S, k) => !S.chapter && k !== curSec ? '' :
-    `<button class="item${k === curSec ? ' here' : ''}${k < curSec ? ' done' : ''}" data-k="${k}"><span class="n">${esc(S.title)}</span>
-     <span class="tm">${fmt(S.start)}</span></button>`).join('');
-  void t;
+  const t = chain.time, here = sections[curSec]?.chap ?? 0;
+  $('chList').innerHTML = sections.map((S, k) => {
+    if (!S.chapter) return '';
+    const len = S.chEnd - S.start, cur = k === here;
+    if (len < 15 && !cur) return '';
+    const tm = cur ? `${fmtLong(Math.max(0, S.chEnd - t) / chain.rate)} left` : fmtLong(len);
+    return `<button class="item${cur ? ' here' : ''}${k < here ? ' done' : ''}${S.cont ? ' cont' : ''}" data-k="${k}"><span class="n">${esc(S.title)}</span>
+     <span class="tm">${fmt(S.start)} · ${tm}</span></button>`;
+  }).join('');
 }
+function showTab(t) {
+  $('tabCh').classList.toggle('on', t === 'ch'); $('tabMk').classList.toggle('on', t === 'mk');
+  $('chList').hidden = t !== 'ch'; $('mkList').hidden = t !== 'mk';
+}
+$('tabCh').onclick = () => showTab('ch');
+$('tabMk').onclick = () => showTab('mk');
+
+/* ---------- bookmarks (per book, this device) ---------- */
+let marks = [], markSet = new Set();
+function loadMarks() {
+  try { marks = JSON.parse(store.get('marks:' + book.id) || '[]'); } catch (e) { marks = []; }
+  // a re-synced book may number its sentences differently: find each one again by its text, else by time
+  const key = t => t.slice(0, 40);
+  marks.forEach(m => {
+    if (cues[m.i] && key(cues[m.i][3]) === key(m.text)) return;
+    const b = Math.max(0, cueAt(m.t)); let f = -1;
+    for (let k = Math.max(0, b - 40); k < Math.min(cues.length, b + 40); k++) if (key(cues[k][3]) === key(m.text)) { f = k; break; }
+    m.i = f >= 0 ? f : b;
+  });
+  markSet = new Set(marks.map(m => m.i));
+}
+function saveMarks() {
+  marks.sort((a, b) => a.t - b.t); store.set('marks:' + book.id, JSON.stringify(marks));
+  markSet = new Set(marks.map(m => m.i));
+}
+function toggleMark(i) {
+  const had = markSet.has(i);
+  marks = had ? marks.filter(m => m.i !== i) : [...marks, { i, t: cueStart(i), text: cues[i][3].slice(0, 400), at: Date.now() }];
+  saveMarks(); cueEls.get(i)?.classList.toggle('marked', !had);
+  toast(had ? 'Bookmark removed' : 'Bookmarked');
+}
+function buildMarks() {
+  $('tabMk').textContent = marks.length ? `Bookmarks (${marks.length})` : 'Bookmarks';
+  $('mkList').innerHTML = marks.length ? marks.map((m, k) => `<div class="mark"><button class="q" data-k="${k}"><i>${esc(m.text)}</i>
+      <small>${esc(sections[secOf[m.i]]?.chTitle || '')} · ${fmt(m.t)}</small></button>
+      <button class="x" data-x="${k}" aria-label="Remove bookmark">×</button></div>`).join('')
+    : '<p class="note center">No bookmarks yet. Press and hold a sentence, then choose Bookmark.</p>';
+}
+$('mkList').onclick = e => {
+  const x = e.target.closest('[data-x]'), q = e.target.closest('.q');
+  if (x) { const m = marks.splice(+x.dataset.x, 1)[0]; saveMarks(); cueEls.get(m.i)?.classList.remove('marked'); buildMarks(); }
+  else if (q) { closeSheets(); seekCue(marks[+q.dataset.k].i); }
+};
+function seekCue(i) {
+  follow = true; $('followBtn').hidden = true;
+  chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play();
+  setTimeout(() => { const s = cueEls.get(i); if (s) { s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); } }, 300);
+}
+
+/* ---------- search this book ---------- */
+let qT = 0;
+const fold = t => t.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+$('bookQ').oninput = () => { clearTimeout(qT); qT = setTimeout(runSearch, 180); };
+function runSearch() {
+  const raw = $('bookQ').value.trim(), q = fold(raw), hits = [];
+  if (q.length >= 2) for (let i = 0; i < cues.length && hits.length < 100; i++) {
+    const k = fold(cues[i][3]).indexOf(q); if (k >= 0) hits.push([i, k]);
+  }
+  $('hits').innerHTML = q.length < 2 ? '' : hits.length ? hits.map(([i, k]) => {
+    const t = cues[i][3], a = Math.max(0, k - 60), e = k + q.length, z = Math.min(t.length, e + 90);
+    return `<button class="hit" data-i="${i}"><span>${a ? '…' : ''}${esc(t.slice(a, k))}<mark>${esc(t.slice(k, e))}</mark>${esc(t.slice(e, z))}${z < t.length ? '…' : ''}</span>
+      <small>${esc(sections[secOf[i]].chTitle)} · ${fmt(cueStart(i))}</small></button>`;
+  }).join('') + (hits.length >= 100 ? '<p class="note center">The first 100 matches. Add a word to narrow it down.</p>' : '')
+    : `<p class="note center">Nothing in this book matches “${esc(raw)}”.</p>`;
+}
+$('hits').onclick = e => { const b = e.target.closest('.hit'); if (!b) return; closeSheets(); seekCue(+b.dataset.i); };
+
+/* ---------- define a word (Wiktionary allows cross-site requests) ---------- */
+async function openDefine(w) {
+  $('defBody').innerHTML = `<p class="hw">${esc(w)}</p><p class="note">Looking it up…</p>`;
+  openSheet('defSheet');
+  // definitions arrive as HTML: read them in an inert document, keep only the text
+  const text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+  let senses = [], err = '';
+  for (const q of [...new Set([w.toLowerCase(), w])]) {
+    try {
+      const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(q));
+      if (!r.ok) continue;
+      const j = await r.json();
+      senses = (j.en || []).filter(e => !/^(Symbol|Letter|Romanization|Number)$/i.test(e.partOfSpeech)).map(e => ({ pos: e.partOfSpeech, defs: (e.definitions || []).map(d => text(d.definition)).filter(Boolean).slice(0, 4) }))
+        .filter(e => e.defs.length).slice(0, 4);
+      if (senses.length) break;
+    } catch (e) { err = 'Couldn’t reach Wiktionary. Check the connection.'; }
+  }
+  if ($('defBody').querySelector('.hw')?.textContent !== w) return;   // another lookup started meanwhile
+  $('defBody').innerHTML = `<p class="hw">${esc(w)}</p>` + (senses.length
+    ? senses.map(x => `<p class="pos">${esc(x.pos)}</p><ol>${x.defs.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`).join('')
+      + `<p class="note">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.toLowerCase())}" target="_blank" rel="noopener">Wiktionary</a></p>`
+    : `<p class="note">${esc(err || 'No dictionary entry. Names, dialect spellings and old forms often have none.')}</p>`);
+}
+
+/* ---------- press and hold a sentence: Bookmark / Define / Copy / Play ---------- */
+let holdT = 0, holdXY = null, held = null, heldAt = 0;
+const pop = $('pop');
+function showPop(s, w) {
+  hidePop(); held = s; heldAt = Date.now(); s.classList.add('held');
+  const i = +s.dataset.i, shown = w && (w.classList.contains('r') || !body.classList.contains('v-live'));
+  const word = shown ? w.textContent.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/[’']s$/, '') : '';
+  pop.innerHTML = `<button data-a="mark">${markSet.has(i) ? 'Unmark' : 'Bookmark'}</button>`
+    + (word.length > 1 ? `<button data-a="def">Define “${esc(word)}”</button>` : '')
+    + '<button data-a="copy">Copy</button><button data-a="play">Play</button>';
+  pop.dataset.i = i; pop.dataset.w = word;
+  pop.classList.add('show');
+  const r = (shown ? w : s).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let y = r.top - ph - 12; if (y < 64) y = r.bottom + 12;
+  pop.style.left = Math.min(innerWidth - pw - 8, Math.max(8, r.left + r.width / 2 - pw / 2)) + 'px';
+  pop.style.top = y + 'px';
+  try { navigator.vibrate?.(8); } catch (e) {}
+}
+function hidePop() { pop.classList.remove('show'); held?.classList.remove('held'); held = null; }
+page.addEventListener('pointerdown', e => {
+  const s = e.target.closest('.s'); if (!s) return;
+  holdXY = [e.clientX, e.clientY]; clearTimeout(holdT);
+  const w = e.target.closest('.w');
+  holdT = setTimeout(() => showPop(s, w), 480);
+});
+page.addEventListener('pointermove', e => { if (holdXY && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 10) clearTimeout(holdT); });
+['pointerup', 'pointercancel'].forEach(ev => page.addEventListener(ev, () => clearTimeout(holdT)));
+page.addEventListener('contextmenu', e => { const s = e.target.closest('.s'); if (!s) return;
+  e.preventDefault(); clearTimeout(holdT); if (!held) showPop(s, e.target.closest('.w')); });
+document.addEventListener('pointerdown', e => { if (held && !pop.contains(e.target) && Date.now() - heldAt > 300) hidePop(); }, true);
+addEventListener('scroll', () => { if (held && Date.now() - heldAt > 300) hidePop(); }, { passive: true });
+pop.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +pop.dataset.i, w = pop.dataset.w; hidePop();
+  if (b.dataset.a === 'mark') toggleMark(i);
+  else if (b.dataset.a === 'def') openDefine(w);
+  else if (b.dataset.a === 'copy') copyText(`${cues[i][3]}\n— ${book.title}, ${book.author}`).then(() => toast('Copied'), () => toast('Copying isn’t allowed here'));
+  else if (b.dataset.a === 'play') seekCue(i);
+};
 $('chList').onclick = e => { const b = e.target.closest('.item'); if (!b) return;
   closeSheets(); follow = true; chain.seek(sections[+b.dataset.k].start + 0.01); if (au.paused) chain.play(); };
 
-const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-function buildRates() { $('rateChips').innerHTML = RATES.map(r => `<button data-r="${r}" class="${r === chain.rate ? 'on' : ''}">${r}×</button>`).join(''); }
+const RATES = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 1.75, 2, 2.5];
+function buildRates() {
+  $('rateChips').innerHTML = RATES.map(r => `<button data-r="${r}" class="${r === chain.rate ? 'on' : ''}">${r}×</button>`).join('');
+  const left = chain.total - chain.time;
+  $('rateNote').textContent = left > 0 ? `${fmtLong(left / chain.rate)} left in the book at this speed.` : '';
+}
 $('rateChips').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   chain.setRate(+b.dataset.r); store.set('rate', chain.rate); $('rateBtn').textContent = chain.rate + '×'; buildRates(); tick(); };
 
 /* ---------- sleep timer ---------- */
 let sleep = null;
 function setSleep(m) {
+  try { au.volume = 1; } catch (e) {}
   if (!m || m === '0') sleep = null;
   else if (m === 'ch') { const k = sections.findIndex((S, j) => j > curSec && S.chapter); sleep = { at: k > 0 ? sections[k].start - 0.2 : chain.total }; }
   else sleep = { until: Date.now() + m * 60000, m: +m };
@@ -545,10 +774,18 @@ function syncSleep() {
 function checkSleep(t) {
   if (!sleep || au.paused) return;
   if (sleep.until && Date.now() >= sleep.until) { chain.pause(); setSleep(0); }
+  else if (sleep.until && sleep.until - Date.now() < 10000) { try { au.volume = Math.max(0.05, (sleep.until - Date.now()) / 10000); } catch (e) {} }
   else if (sleep.at != null && t >= sleep.at) { chain.pause(); setSleep(0); }
 }
 $('sleepChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; setSleep(b.dataset.m); setTimeout(closeSheets, 200); };
 setInterval(() => { if (sleep?.until) { syncSleep(); checkSleep(chain.time); } }, 15000);
+
+function stepSentence(d) {   // ↑ restarts the sentence unless you're at its start, then goes back one
+  if (!cues.length) return;
+  let i = Math.max(0, curCue);
+  if (d < 0) i = chain.time - cueStart(i) < 1.5 ? Math.max(0, i - 1) : i; else i = Math.min(cues.length - 1, i + 1);
+  follow = true; chain.seek(cueStart(i) + 0.01);
+}
 
 /* ---------- chrome hides while listening; screen stays on ---------- */
 let idleT = 0;
@@ -561,18 +798,24 @@ async function wake(on) {
         else if (!on && lock) { await lock.release(); lock = null; } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) savePos(true);
+  if (document.hidden) { savePos(true); flushStats(); }
   else if (book && !au.paused) { wake(true); glide(true); }
 });
 addEventListener('pagehide', () => savePos(true));
 
 document.addEventListener('keydown', e => {
-  if (!book || e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'INPUT') return;
+  if (!book || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') closeSheets(); return; }
   if (e.key === ' ') { e.preventDefault(); $('playBtn').click(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); $('backBtn').click(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); $('fwdBtn').click(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); stepSentence(-1); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); stepSentence(1); }
   else if (e.key === 'c') sheetOpen() ? closeSheets() : openSheet('chSheet');
-  else if (e.key === 'Escape') closeSheets();
+  else if (e.key === 'm') sheetOpen() ? closeSheets() : openSheet('chSheet', 'mk');
+  else if (e.key === 'b' && curCue >= 0) toggleMark(curCue);
+  else if (e.key === '/') { e.preventDefault(); openSheet('searchSheet'); }
+  else if (e.key === 'Escape') { closeSheets(); hidePop(); }
 });
 if ('mediaSession' in navigator) {
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
