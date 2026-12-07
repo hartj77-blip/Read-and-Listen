@@ -490,5 +490,18 @@
   "lang": "en",
   "chapters": 24,
   "added": 1796614537
+ },
+ {
+  "id": "war_worlds_solo_librivox",
+  "title": "War of the Worlds",
+  "author": "H.G. Wells",
+  "reader": "Rebecca",
+  "duration": 23748.72,
+  "match": 0.96,
+  "gutenberg": 36,
+  "item": "war_worlds_solo_librivox",
+  "lang": "en",
+  "chapters": 27,
+  "added": 1796660635
  }
 ]
