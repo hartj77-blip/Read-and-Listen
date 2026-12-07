@@ -98,9 +98,16 @@ def clock(v):
 
 
 # ------------------------------------------------------------------ Project Gutenberg
+def main_title(t):
+    # 'Taras Bulba; a Tale of the Cossacks' -> 'Taras Bulba'
+    return re.split(r'\s*[;:(]|,\s+(?:and|or)\b|\s+-\s+', t, maxsplit=1)[0].strip() or t
+
+
 def gutenberg_search(title, author):
-    out = []
-    for q in ([f'{title} {author}'] if author else []) + [title]:
+    out, seen = [], set()
+    short, surname = main_title(title), (author or '').split()[-1:] or ['']
+    queries = [f'{title} {author}' if author else title, f'{short} {surname[0]}'.strip(), title, short]
+    for q in dict.fromkeys(queries):   # in order, without repeats
         s = get('https://www.gutenberg.org/ebooks/search.opds/?' + urllib.parse.urlencode(
             {'query': q, 'sort_order': 'downloads'})).decode('utf-8', 'replace')
         for m in re.finditer(r'<entry>(.*?)</entry>', s, re.S):
@@ -108,10 +115,11 @@ def gutenberg_search(title, author):
             i = re.search(r'/ebooks/(\d+)\.opds', e)
             t = re.search(r'<title>(.*?)</title>', e, re.S)
             c = re.search(r'<content[^>]*>(.*?)</content>', e, re.S)
-            if i and t:
+            if i and t and int(i.group(1)) not in seen:
+                seen.add(int(i.group(1)))
                 out.append({'id': int(i.group(1)), 'title': html_unescape(t.group(1)),
                             'by': html_unescape(c.group(1)) if c else ''})
-        if out:
+        if len(out) >= 3:
             break
     return out
 
@@ -123,7 +131,10 @@ def gutenberg_shortlist(title, author, n=4):
     cands = gutenberg_search(title, author)
     surname = key(author).split()[-1] if author else ''
     def score(c):
-        r = difflib.SequenceMatcher(None, key(title), key(c['title'])).ratio()
+        if re.search(r'\((?!English\))[A-Z][\w ]+\)\s*$', c['title']):
+            return 0          # "(German)", "(Finnish)": another language
+        r = max(difflib.SequenceMatcher(None, key(title), key(c['title'])).ratio(),
+                difflib.SequenceMatcher(None, key(main_title(title)), key(main_title(c['title']))).ratio())
         return r + (0.3 if surname and surname in key(c['by']) else 0)
     log('Gutenberg candidates: ' + '; '.join(f"#{c['id']} {c['title'][:40]} ({c['by'][:20]}) {score(c):.2f}" for c in cands[:6]))
     good = sorted((c for c in cands if score(c) >= 0.75), key=score, reverse=True)
