@@ -1,6 +1,6 @@
 # Read & Listen
 
-LISTEN HERE: https://hartj77-blip.github.io/ReadListn/
+LISTEN HERE: https://hartj77-blip.github.io/Read-and-Listen/
 
 Free LibriVox audiobooks with the Project Gutenberg text on screen, each word lighting up as the reader says it.
 It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is a GitHub Action.
