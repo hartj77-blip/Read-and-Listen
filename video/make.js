@@ -19,7 +19,7 @@
                              youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
-                             fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
+                             fireplace (a real fire, NPS film), menorah (a real photo), snow, candles, or Christmas garland, swag or corners (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
      --fps N --crf N         frame rate (30) and x264 quality (18)
      --no-video              only the thumbnail, description and upload data                                   */

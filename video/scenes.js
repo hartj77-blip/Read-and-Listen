@@ -1,10 +1,10 @@
 'use strict';
-/* Holiday scenes for the videos: falling snow and Hanukkah candles that light one by one, drawn in code (nothing to
+/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and Christmas fir branches with lights, drawn in code (nothing to
    license), and a real fire in a real fireplace, from public-domain film (FOOTAGE below). The page and its words sit on a calm paper panel in front, so reading stays easy.
 
    drawScene(ctx, w, h, t, o) paints one frame at video time t (seconds). It is a pure function of t, so every
    frame is the same on every run and the scene follows the video clock like everything else.
-   o: { scene: 'snow' | 'candles', lit: 0..9 candles lit (candles only), ground: true/false }
+   o: { scene: 'snow' | 'candles' | 'garland' | 'swag' | 'corners', lit: 0..9 candles lit (candles only), ground: true/false }
    It is passed into the page as source text, so it must not use anything from outside its own body. */
 
 function drawScene(ctx, w, h, t, o) {
@@ -79,13 +79,94 @@ function drawScene(ctx, w, h, t, o) {
       ctx.arc(p.x, p.y - 88 * s, 8 * s, 0, Math.PI); ctx.fill();
     }
   }
+
+  else if (o.scene === 'garland' || o.scene === 'swag' || o.scene === 'corners') {
+    // Christmas: fir branches and a string of lights around the page. Each branch is a stem with pairs of needles,
+    // shorter towards the tip; the bulbs glow and twinkle gently, each at its own pace.
+    const r = rnd(11), greens = ['#1d4a2a', '#26603a', '#2f7444', '#3a8a50', '#22553a'];
+    const bg = { garland: ['#16241c', '#22372a'], swag: ['#f4ead8', '#e9dcc4'], corners: ['#4a1518', '#6b2024'] }[o.scene];
+    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, bg[0]); sky.addColorStop(1, bg[1]);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    const branch = (x, y, ang, len) => {
+      const c = Math.cos(ang), sn = Math.sin(ang), bend = (r() - 0.5) * 0.25;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#4a3523'; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + c * len, y + sn * len); ctx.stroke();
+      for (let k = 0; k < len; k += 5 * s) {
+        const f = 1 - k / len, nl = (14 + 16 * f) * s * (0.8 + r() * 0.4), px = x + c * k, py = y + sn * k;
+        for (const side of [-1, 1]) {
+          const a = ang + side * (0.9 + bend) + (r() - 0.5) * 0.2;
+          ctx.strokeStyle = greens[(r() * greens.length) | 0]; ctx.lineWidth = (2.2 + r()) * s;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * nl, py + Math.sin(a) * nl); ctx.stroke();
+        }
+      }
+    };
+    const COLORS = ['#ff4a3d', '#ffc83d', '#3dd46a', '#4aa8ff', '#fff3d6'];
+    const bulb = (x, y, i, ang) => {
+      const col = COLORS[i % COLORS.length], tw = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(t * (0.8 + (i * 0.37) % 0.9) + i * 2.1));
+      const g = ctx.createRadialGradient(x, y, 1, x, y, 30 * s);
+      g.addColorStop(0, col + 'cc'); g.addColorStop(1, col + '00');
+      ctx.globalAlpha = tw; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 30 * s, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 0.55 + 0.45 * tw; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(x, y, 6 * s, 10 * s, ang, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#2b2b2b';
+      ctx.fillRect(x - 3.5 * s - Math.sin(ang) * 0, y - 14 * s, 7 * s, 5 * s);
+    };
+    // a string of lights along points [x, y], the wire dipping a little between bulbs
+    const lights = (pts, every) => {
+      ctx.strokeStyle = '#1c2a1e'; ctx.lineWidth = 2.2 * s; ctx.beginPath();
+      pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+      let acc = 0, n = 0;
+      for (let k = 1; k < pts.length; k++) {
+        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], d = Math.hypot(x1 - x0, y1 - y0); acc += d;
+        if (acc >= every) { acc = 0; bulb(x1, y1 + 8 * s, n++, 0); }
+      }
+    };
+    // points along a draped curve from (x0, y0) to (x1, y1), sagging by `sag`
+    const drape = (x0, y0, x1, y1, sag, n = 40) => Array.from({ length: n + 1 }, (_, k) => { const u = k / n;
+      return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)]; });
+    const along = (pts, step, len, spread) => {
+      for (let k = 1; k < pts.length; k++) {
+        const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], d = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+        for (let q = 0; q < d; q += step) {
+          const x = x0 + (x1 - x0) * q / d, y = y0 + (y1 - y0) * q / d;
+          branch(x + (r() - 0.5) * spread, y + (r() - 0.5) * spread, a + (r() - 0.5) * 0.9 + (r() < 0.5 ? 0 : Math.PI), len * (0.7 + r() * 0.5));
+        }
+      }
+    };
+    if (o.scene === 'garland') {
+      // a garland all the way round, with the lights wound through it
+      const m = 34 * s, frame = [[m, m], [w - m, m], [w - m, h - m], [m, h - m], [m, m]];
+      along(frame, 26 * s, 70 * s, 30 * s);
+      const wave = [];
+      for (let k = 1; k < frame.length; k++) {
+        const [x0, y0] = frame[k - 1], [x1, y1] = frame[k], d = Math.hypot(x1 - x0, y1 - y0);
+        for (let q = 0; q < d; q += 8 * s) { const u = q / d, ph = q / (60 * s);
+          const nx = -(y1 - y0) / d, ny = (x1 - x0) / d, off = 12 * s * Math.sin(ph * Math.PI);
+          wave.push([x0 + (x1 - x0) * u + nx * off, y0 + (y1 - y0) * u + ny * off]); }
+      }
+      lights(wave, 64 * s);
+    } else if (o.scene === 'swag') {
+      // swags of greenery draped along the top, a light in each, and a sprig in each bottom corner
+      const top = 26 * s, n = 4, sw = w / n;
+      for (let k = 0; k < n; k++) along(drape(k * sw, top, (k + 1) * sw, top, 90 * s, 16), 18 * s, 60 * s, 26 * s);
+      for (let k = 0; k < n; k++) lights(drape(k * sw, top + 6 * s, (k + 1) * sw, top + 6 * s, 104 * s, 60), 52 * s);
+      for (const [x, y, a0] of [[0, h, -1.0], [w, h, -2.1]]) for (let k = 0; k < 7; k++) branch(x, y, a0 + (k - 3) * 0.16, (150 + r() * 60) * s);
+    } else {
+      // branches gathered in each corner, and lights draped across the top between them
+      for (const [x, y, a0] of [[0, 0, 0.78], [w, 0, 2.36], [0, h, -0.78], [w, h, -2.36]])
+        for (let k = 0; k < 11; k++) branch(x, y, a0 + (k - 5) * 0.14, (200 + r() * 110) * s);
+      lights(drape(150 * s, 30 * s, w / 2, 30 * s, 50 * s, 50), 56 * s);
+      lights(drape(w / 2, 30 * s, w - 150 * s, 30 * s, 50 * s, 50), 56 * s);
+    }
+  }
   ctx.restore();
 }
 
 // how the reader's panel sits in front of each scene (top, right, bottom, left): room at the bottom for the
 // menorah, and on the right for the fire
 const SCENE_INSET = { snow: [56, 80, 120, 80], fireplace: [48, 740, 48, 56], candles: [48, 120, 310, 120],
-                      menorah: [48, 56, 48, 820] };
+                      menorah: [48, 56, 48, 820], garland: [76, 84, 76, 84], swag: [150, 70, 60, 70], corners: [120, 100, 70, 100] };
 
 // Scenes that are film or photographs rather than drawing. The clip is cut from the source once (video/cache/footage), made into
 // a seamless loop (its last second fades into its first), moved right by `shift` pixels so the fire shows beside
