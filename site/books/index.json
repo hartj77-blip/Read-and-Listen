@@ -377,6 +377,19 @@
   "added": 1796656224
  },
  {
+  "id": "lost_world_mfs_librivox",
+  "title": "The Lost World",
+  "author": "Arthur Conan Doyle",
+  "reader": "Mark F. Smith",
+  "duration": 30173.73,
+  "match": 0.965,
+  "gutenberg": 139,
+  "item": "lost_world_mfs_librivox",
+  "lang": "en",
+  "chapters": 20,
+  "added": 1796661535
+ },
+ {
   "id": "owl_and_pussycat_lear",
   "title": "The Owl and the Pussy-Cat",
   "author": "Edward Lear",
