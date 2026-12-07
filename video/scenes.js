@@ -1,5 +1,5 @@
 'use strict';
-/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and Christmas fir boughs with ornaments and lights, drawn in code (nothing to
+/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and Christmas fir boughs with lights, drawn in code (nothing to
    license), and a real fire in a real fireplace, from public-domain film (FOOTAGE below). The page and its words sit on a calm paper panel in front, so reading stays easy.
 
    drawScene(ctx, w, h, t, o) paints one frame at video time t (seconds). It is a pure function of t, so every
@@ -81,88 +81,73 @@ function drawScene(ctx, w, h, t, o) {
   }
 
   else if (o.scene === 'boughs') {
-    // Christmas: fir boughs along the top and down both sides, hung with glass ornaments and a few lights. The
-    // boughs and ornaments are painted once (they don't move) and kept with the canvas; only the lights twinkle.
+    // Christmas: fir sprays gathered at the top corners, along the top and down both sides, strung with small
+    // warm-white lights. The sprays are painted once (they don't move) and kept with the canvas; only the lights
+    // shimmer. A spray is a twig that curves a little, with side twigs, and smaller ones off those, all covered in
+    // short needles pointing every way, so it looks full rather than flat; a soft shadow sets it off the wall.
     let C = ctx.canvas.__boughs;
     if (!C || C.w !== w || C.h !== h) {
-      const cv = new OffscreenCanvas(w, h), g = cv.getContext('2d'), r = rnd(23);
-      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a211d'); bg.addColorStop(1, '#3b2f28');
-      g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.lineCap = 'round';
-      // one bough: a tapering stem that droops a little, side twigs that get shorter towards the tip, and short
-      // needles angled forward along every stem and twig, darker at the back, lighter and fresher at the tips
-      const needles = (x, y, a, len, shade, n0) => {
-        const pal = [['#123620', '#174128', '#1b4a2c'], ['#1e5230', '#245e37', '#2c6b3f'], ['#2f7343', '#3a8250', '#4f9a5c']][shade];
+      const r = rnd(29), cv = new OffscreenCanvas(w, h), g = cv.getContext('2d');
+      const tree = new OffscreenCanvas(w, h), b = tree.getContext('2d');
+      b.lineCap = 'round';
+      const DARK = ['#0d2e1c', '#113823', '#16422a'], MID = ['#1c4f31', '#235c39', '#2a6841'], LIGHT = ['#3b7d4c', '#4c8f58', '#6aa56a'];
+      const spots = [];
+      const spray = (x, y, a, len, depth) => {
         let px = x, py = y, ang = a;
-        for (let k = 0, i = n0; k < len; k += 3.2 * s, i++) {
-          const u = k / len, nl = (15 - 5 * u) * s * (0.85 + r() * 0.3);
-          px += Math.cos(ang) * 3.2 * s; py += Math.sin(ang) * 3.2 * s; ang += 0.004 * Math.cos(a);   // a little droop
-          for (const side of [-1, 1]) {
-            const na = ang + side * (0.62 + r() * 0.25);
-            g.strokeStyle = u > 0.82 && r() < 0.6 ? '#6aa15a' : pal[(r() * 3) | 0]; g.lineWidth = (1.5 + r() * 0.8) * s;
-            g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl); g.stroke();
+        const curl = (r() - 0.5) * 0.004 / s, droop = Math.cos(a) * 0.0016 / s;
+        const kids = [];
+        for (let k = 0; k < len; k += 4.2 * s) {
+          const u = k / len, nx = px + Math.cos(ang) * 4.2 * s, ny = py + Math.sin(ang) * 4.2 * s;
+          b.strokeStyle = '#3b2a1c'; b.lineWidth = Math.max(1, (depth ? 2 : 3.6) * (1 - u * 0.7)) * s;
+          b.beginPath(); b.moveTo(px, py); b.lineTo(nx, ny); b.stroke();
+          px = nx; py = ny; ang += curl + droop * Math.abs(Math.cos(ang));
+          if (depth < 2 && k > 16 * s && r() < 0.24 && u < 0.85) kids.push([px, py, ang + (r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.35), len * (0.5 - u * 0.35) * (0.7 + r() * 0.5), depth + 1]);
+          if (depth < 2 && r() < 0.05) spots.push([px, py]);
+          // needles: a ring of short ones round the twig, longer at the sides, shorter (foreshortened) in front
+          const nl = (depth ? 21 : 25) * s * (1 - u * 0.4);
+          for (let q = 0; q < 5; q++) {
+            const side = q % 2 ? 1 : -1, spread = q < 2 ? 0.8 + r() * 0.3 : q < 4 ? 0.4 + r() * 0.25 : (r() - 0.5) * 0.6;
+            const L = nl * (q < 2 ? 1 : q < 4 ? 0.75 : 0.4) * (0.75 + r() * 0.5), na = ang + side * spread;
+            const pal = q < 2 ? DARK : q < 4 ? MID : LIGHT;
+            b.strokeStyle = pal[(r() * 3) | 0]; b.lineWidth = (1.7 + r() * 0.8) * s;
+            const ex = px + Math.cos(na) * L, ey = py + Math.sin(na) * L;
+            b.beginPath(); b.moveTo(px, py); b.lineTo(ex, ey); b.stroke();
+            if (r() < 0.5) { b.strokeStyle = 'rgba(170,215,160,.55)'; b.lineWidth = 1 * s;
+              b.beginPath(); b.moveTo(px + (ex - px) * 0.5, py + (ey - py) * 0.5); b.lineTo(ex, ey); b.stroke(); }
           }
         }
-        return [px, py, ang];
+        for (const c of kids) spray(...c);
       };
-      const bough = (x, y, a, len, shade) => {
-        g.strokeStyle = '#4b3424'; g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x, y);
-        g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
-        for (let k = 22 * s, side = 1; k < len * 0.92; k += (18 + r() * 10) * s, side = -side) {
-          const u = k / len, tl = Math.min(95 * s, len * (0.42 * (1 - u) + 0.12)) * (0.8 + r() * 0.4);
-          needles(x + Math.cos(a) * k, y + Math.sin(a) * k, a + side * (0.7 + r() * 0.3), tl, shade, 0);
-        }
-        needles(x, y, a, len, shade, 0);
-      };
-      const top = [], sides = [];
-      for (let x = -60 * s; x < w + 60 * s; x += 92 * s) top.push(x);
-      for (let y = 40 * s; y < h + 60 * s; y += 98 * s) sides.push(y);
-      const layer = (shade, k) => {
-        for (const x of top) bough(x + (r() - 0.5) * 30 * s, -24 * s + k * 14 * s,
-          Math.PI / 2 + (r() < 0.5 ? -1 : 1) * (0.95 + r() * 0.35), (230 - k * 40 + r() * 70) * s, shade);
-        for (const y of sides) for (const [x0, base] of [[-24 * s + k * 14 * s, 0.22], [w + 24 * s - k * 14 * s, Math.PI - 0.22]])
-          bough(x0, y + (r() - 0.5) * 30 * s, base + (base < 1 ? 1 : -1) * (r() - 0.45) * 0.9, (230 - k * 40 + r() * 70) * s, shade);
-      };
-      layer(0, 0);
-      // the light string, wound through the boughs: across the top and down each side
-      const wire = [];
-      for (let x = 0; x <= w; x += 6 * s) wire.push([x, 62 * s + 16 * s * Math.sin(x / (130 * s))]);
-      const left = [], right = [];
-      for (let y = 70 * s; y <= h; y += 6 * s) { const d = 70 * s + 14 * s * Math.sin(y / (120 * s)); left.push([d, y]); right.push([w - d, y]); }
-      const bulbs = [];
-      for (const line of [wire, left, right]) {
-        g.strokeStyle = '#16261a'; g.lineWidth = 2 * s; g.beginPath(); line.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-        let acc = 0;
-        for (let k = 1; k < line.length; k++) { acc += Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]);
-          if (acc > 118 * s) { acc = 0; bulbs.push(line[k]); } }
+      const J = v => (r() - 0.5) * v;
+      // top-left corner
+      for (let k = 0; k < 6; k++) spray(-40 * s + J(40 * s), -40 * s + J(40 * s), 0.25 + k * 0.2 + J(0.15), (360 + r() * 140) * s, 0);
+      // along the top, hanging sprays with gaps between
+      for (let x = 520 * s; x < w - 520 * s; x += 230 * s) spray(x + J(60 * s), -50 * s, Math.PI / 2 + (r() < 0.5 ? -1 : 1) * (1.05 + r() * 0.25), (250 + r() * 90) * s, 0);
+      // top-right corner
+      for (let k = 0; k < 7; k++) spray(w + 40 * s + J(40 * s), -40 * s + J(40 * s), Math.PI - 0.2 - k * 0.2 + J(0.15), (380 + r() * 150) * s, 0);
+      // down both sides
+      for (let y = 330 * s; y < h + 80 * s; y += 175 * s) {
+        spray(w + 40 * s, y + J(50 * s), Math.PI + 0.12 + J(0.35), (300 + r() * 110) * s, 0);
+        spray(-40 * s, y + 60 * s + J(50 * s), 0.12 + J(0.35), (270 + r() * 100) * s, 0);
       }
-      layer(1, 1); layer(2, 2);
-      // glass ornaments hanging from the boughs: a cord, a gold cap, a shiny ball
-      const orn = [];
-      for (let x = 210 * s; x < w - 150 * s; x += 300 * s) orn.push([x + (r() - 0.5) * 60 * s, (104 + r() * 26) * s]);
-      for (let y = 300 * s; y < h - 120 * s; y += 250 * s) { orn.push([(96 + r() * 20) * s, y + (r() - 0.5) * 50 * s]); orn.push([w - (96 + r() * 20) * s, y + (r() - 0.5) * 50 * s]); }
-      const COL = [['#e2524f', '#a3161d', '#5e0a0e'], ['#f3d27a', '#c69a2e', '#7a5a12'], ['#7fb0e8', '#2b5ea8', '#13305e'], ['#f1f3f5', '#b9c0c7', '#6c747c']];
-      orn.forEach(([x, y], i) => {
-        const rad = (22 + r() * 8) * s, [hi, mid, lo] = COL[i % COL.length];
-        g.strokeStyle = '#c9a54a'; g.lineWidth = 1.4 * s; g.beginPath(); g.moveTo(x, y - rad - 34 * s); g.lineTo(x, y - rad); g.stroke();
-        g.fillStyle = '#c9a54a'; g.fillRect(x - 6 * s, y - rad - 5 * s, 12 * s, 8 * s);
-        const gr = g.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
-        gr.addColorStop(0, hi); gr.addColorStop(0.55, mid); gr.addColorStop(1, lo);
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
-        g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x - rad * 0.38, y - rad * 0.42, rad * 0.18, rad * 0.1, -0.7, 0, 6.2832); g.fill();
-      });
+      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#efe7da'); bg.addColorStop(1, '#e4d9c6');
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      g.save(); g.filter = `blur(${7 * s}px) brightness(0)`; g.globalAlpha = 0.28; g.drawImage(tree, 3 * s, 7 * s); g.restore();
+      g.drawImage(tree, 0, 0);
+      // the lights: on the sprays, not too close together
+      const bulbs = [];
+      for (const p of spots) if (bulbs.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 95 * s)) bulbs.push(p);
       C = ctx.canvas.__boughs = { w, h, cv, bulbs };
     }
     ctx.drawImage(C.cv, 0, 0);
-    const COLORS = ['#ffd27a', '#ff6b5a', '#ffd27a', '#7ad08a', '#ffd27a', '#8cc4ff'];
     C.bulbs.forEach(([x, y], i) => {
-      const col = COLORS[i % COLORS.length], tw = 0.65 + 0.35 * Math.sin(t * (0.7 + (i * 0.37) % 0.8) + i * 2.1);
-      const gl = ctx.createRadialGradient(x, y, 1, x, y, 48 * s);
-      gl.addColorStop(0, col + 'aa'); gl.addColorStop(1, col + '00');
-      ctx.globalAlpha = tw; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 48 * s, 0, 6.2832); ctx.fill();
-      ctx.globalAlpha = 0.6 + 0.4 * tw; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + 7 * s, 7 * s, 11 * s, 0, 0, 6.2832); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x - 4 * s, y - 6 * s, 8 * s, 6 * s);
+      const tw = 0.78 + 0.22 * Math.sin(t * (0.9 + (i * 0.37) % 0.9) + i * 2.3);
+      const gl = ctx.createRadialGradient(x, y, 0, x, y, 44 * s);
+      gl.addColorStop(0, 'rgba(255,220,130,1)'); gl.addColorStop(0.2, 'rgba(255,190,70,.6)'); gl.addColorStop(1, 'rgba(255,170,50,0)');
+      ctx.globalAlpha = tw; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 44 * s, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(x, y, 5.5 * s, 0, 6.2832); ctx.fill();
     });
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
