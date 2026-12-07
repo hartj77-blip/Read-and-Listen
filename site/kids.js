@@ -37,7 +37,8 @@ const kids = (() => {
     swim: 'swim swam swum paddle',
     pull: 'pull tug drag lift heave',
     scratch: 'scratch scritch dig scrape nibble gnaw',
-    peek: 'hide hid hidden peep peek',
+    hide: 'hide hid hidden',
+    peek: 'peep peek',
     twinkle: 'twinkle sparkle glitter shine shone gleam glow flash',
     vanish: 'vanish disappear',
     hug: 'hug cuddle',
@@ -259,7 +260,10 @@ const kids = (() => {
         const e = document.createElement('span'); e.className = 'kw'; e.textContent = ws[j] ?? '';
         let mv = kind === 1 ? null : effectAt(ws, j);
         if (mv && mv.startsWith('size:')) { mv = K.band !== '8-12' && !sizeUsed ? mv.slice(5) : null; if (mv) sizeUsed = true; }
-        if (mv) e.dataset.m = mv;
+        if (mv) {   // letters in their own boxes, so each letter can move
+          e.dataset.m = mv; e.textContent = '';
+          [...(ws[j] ?? '')].forEach((ch, n) => { const l = document.createElement('span'); l.className = 'kl'; l.style.setProperty('--i', n); l.textContent = ch; e.appendChild(l); });
+        }
         const wt = (st + (wo[j] ?? wo[wo.length - 1] ?? 0)) / 100;
         s.appendChild(e); K.words.push(e); K.wt.push(wt);
       }
