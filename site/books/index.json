@@ -105,6 +105,19 @@
   "added": 1796606322
  },
  {
+  "id": "omnilingual_librivox",
+  "title": "Omnilingual",
+  "author": "H. Beam Piper",
+  "reader": "Mark Nelson",
+  "duration": 7012.05,
+  "match": 0.956,
+  "gutenberg": 19445,
+  "item": "omnilingual_librivox",
+  "lang": "en",
+  "chapters": 5,
+  "added": 1796660079
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
