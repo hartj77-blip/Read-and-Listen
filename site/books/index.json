@@ -1,17 +1,5 @@
 [
  {
-  "id": "annakarenina_mas_1202_librivox",
-  "title": "Anna Karenina",
-  "author": "Leo Tolstoy",
-  "reader": "",
-  "duration": 132887.14,
-  "match": 0.46,
-  "gutenberg": 1399,
-  "lang": "en",
-  "chapters": 239,
-  "added": 1796600796
- },
- {
   "id": "jaccuse_librivox",
   "title": "J'accuse...!",
   "author": "Emile Zola",
