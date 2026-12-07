@@ -119,6 +119,19 @@
   "added": 1796656994
  },
  {
+  "id": "second_variety_1004_librivox",
+  "title": "Second Variety",
+  "author": "Philip K. Dick",
+  "reader": "Gregg Margarite",
+  "duration": 6212.26,
+  "match": 0.963,
+  "gutenberg": 32032,
+  "item": "second_variety_1004_librivox",
+  "lang": "en",
+  "chapters": 2,
+  "added": 1796660043
+ },
+ {
   "id": "call_of_the_wild",
   "title": "The Call of the Wild",
   "author": "Jack London",
