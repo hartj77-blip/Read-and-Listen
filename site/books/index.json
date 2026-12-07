@@ -80,6 +80,19 @@
   "added": 1796660328
  },
  {
+  "id": "frankenstein_cs_librivox",
+  "title": "Frankenstein; or, The Modern Prometheus (1818)",
+  "author": "Mary Wollstonecraft Shelley",
+  "reader": "Cori Samuel",
+  "duration": 28837.12,
+  "match": 0.905,
+  "gutenberg": 84,
+  "item": "frankenstein_cs_librivox",
+  "lang": "en",
+  "chapters": 25,
+  "added": 1796660865
+ },
+ {
   "id": "herland_0806_librivox",
   "title": "Herland",
   "author": "Charlotte Perkins Gilman",
