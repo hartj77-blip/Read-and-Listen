@@ -1,0 +1,12 @@
+{
+  "name": "read-and-listen-video",
+  "private": true,
+  "description": "Turns the kids' read-alongs into videos: records the kids reader, adds the LibriVox audio, writes thumbnail, chapters and description, and uploads to YouTube.",
+  "scripts": {
+    "make": "node make.js",
+    "upload": "node upload.js"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
