@@ -67,6 +67,19 @@
   "added": 1796660328
  },
  {
+  "id": "herland_0806_librivox",
+  "title": "Herland",
+  "author": "Charlotte Perkins Gilman",
+  "reader": "",
+  "duration": 20066.82,
+  "match": 0.972,
+  "gutenberg": 32,
+  "item": "herland_0806_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796660359
+ },
+ {
   "id": "jaccuse_librivox",
   "title": "J'accuse...!",
   "author": "Emile Zola",
