@@ -116,18 +116,18 @@ def gutenberg_search(title, author):
     return out
 
 
-def pick_gutenberg(title, author):
+def gutenberg_shortlist(title, author, n=4):
+    """Gutenberg books that look like this title by this author, best first (ties keep the
+    most-downloaded first). Several, because editions and translations differ."""
     key = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
     cands = gutenberg_search(title, author)
-    if not cands:
-        return None
     surname = key(author).split()[-1] if author else ''
     def score(c):
         r = difflib.SequenceMatcher(None, key(title), key(c['title'])).ratio()
         return r + (0.3 if surname and surname in key(c['by']) else 0)
-    best = max(cands, key=score)
-    log(f'Gutenberg candidates: ' + '; '.join(f"#{c['id']} {c['title'][:40]} ({c['by'][:20]}) {score(c):.2f}" for c in cands[:5]))
-    return best['id'] if score(best) >= 0.75 else None
+    log('Gutenberg candidates: ' + '; '.join(f"#{c['id']} {c['title'][:40]} ({c['by'][:20]}) {score(c):.2f}" for c in cands[:6]))
+    good = sorted((c for c in cands if score(c) >= 0.75), key=score, reverse=True)
+    return [c['id'] for c in good[:n]]
 
 
 # ------------------------------------------------------------------ EPUB -> blocks
@@ -317,43 +317,9 @@ def check(ident, max_hours=None):
     return item
 
 
-def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False, max_hours=None):
-    t0 = time.time()
-    item = check(ident, max_hours)
-    gid = gutenberg or pick_gutenberg(item['title'], item['author'])
-    if not gid:
-        sys.exit('No confident Project Gutenberg match. Re-run with --gutenberg <number>.')
-    log(f'Gutenberg #{gid}')
-
-    work = Path(work or tempfile.mkdtemp(prefix='rasync-'))
-    (work / 'audio').mkdir(parents=True, exist_ok=True)
-    cache = work / 'transcripts'; cache.mkdir(exist_ok=True)
-    epub = work / f'pg{gid}.epub'
-    if not epub.exists():
-        epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
-    blocks = epub_blocks(epub)
-    log(f'{len(blocks)} text blocks')
-
-    model = Model(model_name, threads)
-    parts, spoken, offset = [], [], 0.0
-    for k, f in enumerate(item['files']):
-        p = work / 'audio' / f['name']
-        url = f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
-        if not p.exists():
-            p.with_suffix('.part').write_bytes(get(url, 900))
-            p.with_suffix('.part').rename(p)
-        d = probe_duration(p)
-        ts = time.time()
-        words = transcribe(p, model, cache)
-        log(f'  [{k + 1}/{len(item["files"])}] {f["name"]}  {d / 60:.1f} min, {len(words)} words, '
-            f'{d / max(0.1, time.time() - ts):.0f}x realtime')
-        for s, e, w in words:
-            spoken.append((offset + s, offset + e, w))
-        parts.append({'url': url, 'd': round(d, 3), 't': f['title']})
-        offset += d
-        if not keep_audio:
-            p.unlink()
-
+def align_book(blocks, spoken, parts):
+    """Line the printed words up with the spoken ones. Returns cues, chapters and the match
+    (share of the words in the paragraphs that were read aloud that matched the transcript)."""
     # book tokens
     paras = []      # [{'h': bool, 'sents': [[token strings]], 'doc': int}]
     btok, bref = [], []   # normalized token, (para, sent, word)
@@ -372,9 +338,8 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
     m = align(btok, [stok[k] for k in keep])
     m = {i: keep[j] for i, j in m.items()}
     log(f'aligned {len(m)}/{len(btok)} book words to {len(keep)} spoken words')
-    if len(m) < 0.3 * len(btok) and len(m) < 0.5 * len(keep):
-        sys.exit(f'Only {len(m)} of {len(btok)} words matched: the recording and text don\'t look like the '
-                 'same book/translation. Try another --gutenberg number.')
+    if not m:
+        return None
 
     # time for every book token: matched -> spoken start; others interpolated
     ti = [None] * len(btok)
@@ -401,7 +366,7 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
     span_lo, span_hi = bref[first][0], bref[last][0]
 
     cues, chapters, pending_heads = [], [], []
-    tok_k = 0
+    kept_n = kept_hit = 0
     tok_at = {}
     for k, r in enumerate(bref):
         tok_at.setdefault(r, k)
@@ -412,6 +377,7 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
         n, hit = st[0], st[1]
         if not P['h'] and n >= 6 and hit / n < 0.15:
             continue          # a table of contents, illustration list, transcriber's note...
+        kept_n += n; kept_hit += hit
         for si, ws in enumerate(P['sents']):
             times = []
             for wi, w in enumerate(ws):
@@ -454,12 +420,77 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
     if chapters and chapters[0]['c'] != 0:
         chapters.insert(0, {'c': 0, 't': 'Opening'})
 
+    return {'cues': cues, 'chapters': chapters, 'match': round(kept_hit / max(1, kept_n), 3)}
+
+
+MIN_MATCH = 0.8
+
+
+def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False, max_hours=None,
+          min_match=MIN_MATCH):
+    t0 = time.time()
+    item = check(ident, max_hours)
+    cands = [gutenberg] if gutenberg else gutenberg_shortlist(item['title'], item['author'])
+    if not cands:
+        sys.exit('No Project Gutenberg book with this title and author was found. '
+                 'Request it again with a Gutenberg number on the gutenberg: line.')
+    log('Texts to try: ' + ', '.join(f'#{g}' for g in cands))
+
+    work = Path(work or tempfile.mkdtemp(prefix='rasync-'))
+    (work / 'audio').mkdir(parents=True, exist_ok=True)
+    cache = work / 'transcripts'; cache.mkdir(exist_ok=True)
+
+    model = Model(model_name, threads)
+    parts, spoken, offset = [], [], 0.0
+    for k, f in enumerate(item['files']):
+        p = work / 'audio' / f['name']
+        url = f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
+        if not p.exists():
+            p.with_suffix('.part').write_bytes(get(url, 900))
+            p.with_suffix('.part').rename(p)
+        d = probe_duration(p)
+        ts = time.time()
+        words = transcribe(p, model, cache)
+        log(f'  [{k + 1}/{len(item["files"])}] {f["name"]}  {d / 60:.1f} min, {len(words)} words, '
+            f'{d / max(0.1, time.time() - ts):.0f}x realtime')
+        for s, e, w in words:
+            spoken.append((offset + s, offset + e, w))
+        parts.append({'url': url, 'd': round(d, 3), 't': f['title']})
+        offset += d
+        if not keep_audio:
+            p.unlink()
+
+    # the transcript is done once; each candidate text only costs a download and an alignment
+    best, tried = None, []
+    for gid in cands:
+        epub = work / f'pg{gid}.epub'
+        try:
+            if not epub.exists():
+                epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
+            blocks = epub_blocks(epub)
+        except Exception as e:
+            log(f'  Gutenberg #{gid}: could not read it ({e})'); tried.append((gid, None)); continue
+        r = align_book(blocks, spoken, parts)
+        pct = r['match'] if r else 0.0
+        log(f'  Gutenberg #{gid}: {len(blocks)} text blocks, {pct * 100:.1f}% matched')
+        tried.append((gid, pct))
+        if r and (not best or pct > best[1]['match']):
+            best = (gid, r)
+        if pct >= 0.9:
+            break          # clearly the right text
+    if not best or best[1]['match'] < min_match:
+        got = ', '.join(f'#{g} {p * 100:.0f}%' if p is not None else f'#{g} unreadable' for g, p in tried)
+        sys.exit(f'No text matched the recording well enough (needs {min_match * 100:.0f}%; tried {got}). '
+                 'The reading probably follows another edition or translation. Find the one it uses '
+                 '(the LibriVox page links its source text) and request again with that Gutenberg number.')
+    gid, r = best
+    cues, chapters = r['cues'], r['chapters']
+
     cs = lambda t: int(round(t * 100))
     words_total = sum(len(c['text'].split()) for c in cues)
-    matched = sum(1 for i in m if span_lo <= bref[i][0] <= span_hi)
     out = {
         'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'],
-        'gutenberg': gid, 'duration': round(offset, 2), 'match': round(matched / max(1, len(btok[first:last + 1])), 3),
+        'gutenberg': gid, 'duration': round(offset, 2), 'match': r['match'],
         'parts': parts, 'chapters': chapters,
         # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
         #        word starts as cs offsets from the cue start]
@@ -499,6 +530,8 @@ def main():
     ap.add_argument('--work', help='working folder (downloads + transcript cache)')
     ap.add_argument('--keep-audio', action='store_true')
     ap.add_argument('--max-hours', type=float, help='refuse recordings longer than this')
+    ap.add_argument('--min-match', type=float, default=MIN_MATCH,
+                    help=f'publish only if at least this share of the read text matched (default {MIN_MATCH})')
     ap.add_argument('--check', action='store_true', help='only check the recording (LibriVox? length?) and exit')
     ap.add_argument('--reindex', action='store_true', help='only rebuild site/books/index.json from the book folders')
     a = ap.parse_args()
@@ -513,7 +546,7 @@ def main():
     if a.check:
         check(ident, a.max_hours)
         return
-    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours)
+    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours, a.min_match)
 
 
 if __name__ == '__main__':
