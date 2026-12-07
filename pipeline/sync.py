@@ -145,8 +145,12 @@ def gutenberg_search(title, author, lang='en'):
     if lang != 'en':   # Gutenberg's search takes a language filter, "l.de"
         queries = [f'{q} l.{lang}' for q in queries] + queries[1:2]
     for q in dict.fromkeys(queries):   # in order, without repeats
-        s = get('https://www.gutenberg.org/ebooks/search.opds/?' + urllib.parse.urlencode(
-            {'query': q, 'sort_order': 'downloads'})).decode('utf-8', 'replace')
+        try:
+            s = get('https://www.gutenberg.org/ebooks/search.opds/?' + urllib.parse.urlencode(
+                {'query': q, 'sort_order': 'downloads'}), tries=3).decode('utf-8', 'replace')
+        except Exception as e:   # the search page goes down for hours at a time; the catalogue file stays up
+            log(f'Gutenberg search is down ({e}); looking in the catalogue file instead')
+            return catalogue_search(title, author, lang)
         for m in re.finditer(r'<entry>(.*?)</entry>', s, re.S):
             e = m.group(1)
             i = re.search(r'/ebooks/(\d+)\.opds', e)
@@ -159,6 +163,32 @@ def gutenberg_search(title, author, lang='en'):
         if len(out) >= 3:
             break
     return out
+
+
+def catalogue_search(title, author, lang='en'):
+    """Gutenberg's whole catalogue (one CSV, ~15 MB), for when its search page is down. Same result shape as
+    gutenberg_search: books whose title has every word of the main title, by the author's surname first."""
+    import csv, gzip, io
+    path = os.path.join(os.path.expanduser('~/.cache/readalong'), 'pg_catalog.csv.gz')
+    if not os.path.exists(path) or time.time() - os.path.getmtime(path) > 7 * 86400:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        data = get('https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz', timeout=300)
+        with open(path + '.part', 'wb') as f:
+            f.write(data)
+        os.replace(path + '.part', path)
+    key = lambda s: set(re.findall(r'\w+', fold(s).lower()))
+    want = key(main_title(title)) - {'the', 'a', 'an', 'of', 'and'}
+    surname = (key(author.split()[-1]) if author else set())
+    out = []
+    with gzip.open(path, 'rt', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f):
+            if r.get('Type') != 'Text' or lang not in (r.get('Language') or '').split('; '):
+                continue
+            if want and want <= key(r['Title']):
+                out.append({'id': int(r['Text#']), 'title': r['Title'].replace('\n', ' '),
+                            'by': r['Authors'], 'mine': bool(surname & key(r['Authors']))})
+    out.sort(key=lambda c: not c['mine'])
+    return out[:12]
 
 
 def gutenberg_shortlist(title, author, n=4, lang='en'):
