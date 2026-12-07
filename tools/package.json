@@ -1,0 +1,7 @@
+{
+  "name": "read-and-listen-tools",
+  "private": true,
+  "description": "Builds site/kids-glyphs.js: the letter outlines kids mode bends into animal shapes.",
+  "scripts": { "glyphs": "node glyphs.js" },
+  "devDependencies": { "@fontsource/titan-one": "^5.0.0", "opentype.js": "^1.3.4" }
+}

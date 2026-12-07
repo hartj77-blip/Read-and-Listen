@@ -112,7 +112,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
    - an entrance (.go), paced by how long the voice takes over the word (--dur), letter by letter (--step);
    - a resting style once the word has been read (.r), so the page keeps showing what the words mean:
      climbed stays on its stairs, crack stays split, tiny stays small, vanished stays faint.
-   No pictures and no mood colours (kids are learning the words themselves). Letters carry --i (number),
+   No mood colours, and the only pictures are the ones a word draws of itself (kids are learning the words). Letters carry --i (number),
    --u (0 first .. 1 last), --arc (1 at the ends, 0 in the middle) and --z (a fixed small irregularity).
    --amp scales everything (8-12 readers get a calmer version). */
 .kw[data-m]{position:relative;--dur:.8s;--step:.05s;--spring:cubic-bezier(.34,1.56,.64,1)}
@@ -358,30 +358,14 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 /* ---------- silhouettes: the word takes the shape of the thing it names ----------
    Still only letters: their sizes and places draw the outline (transform), and a slow loop keeps it alive
    (rotate / translate, so the two never fight). The entrance grows the shape out of the plain word (scale). */
-.kw[data-m=grass]{font-family:"Big Shoulders Display","Andika",sans-serif;font-weight:700}
-.kw[data-m=tree]{font-family:"Henny Penny","Andika",serif;font-weight:400}
 .kw[data-m=peak]{font-family:"Titan One","Andika",sans-serif}
-.kw[data-m=sea],.kw[data-m=fish],.kw[data-m=arch]{font-family:"Fredoka","Andika",sans-serif;font-weight:600}
-.kw[data-m=snake],.kw[data-m=wings]{font-family:"Shantell Sans","Andika",sans-serif;font-weight:600}
+.kw[data-m=sea],.kw[data-m=arch]{font-family:"Fredoka","Andika",sans-serif;font-weight:600}
+.kw[data-m=wings]{font-family:"Shantell Sans","Andika",sans-serif;font-weight:600}
 .kw[data-m=fire]{font-family:"Mystery Quest","Andika",serif;font-weight:400}
 .kw[data-m=rain],.kw[data-m=smoke]{font-family:"Poiret One","Andika",sans-serif;font-weight:400}
 .kw[data-m=wind]{font-family:"Racing Sans One","Andika",sans-serif}
 .kw[data-m=stairs]{font-family:"Black Ops One","Andika",sans-serif}
 @keyframes kshape{from{scale:1 .15;opacity:0}}
-
-/* grass: thin blades of uneven height, rooted in the line, blowing in the wind one after another */
-.kw.r[data-m=grass]{letter-spacing:.02em}
-.kw.r[data-m=grass] .kl{transform-origin:50% 88%;transform:scale(.8,calc(1 + (.42 + var(--z) * .1) * var(--amp)));
-  animation:kblow 2.4s ease-in-out calc(var(--i) * .16s - 2.4s) infinite alternate}
-.kw.go[data-m=grass] .kl{animation:kshape calc(var(--dur) * 1.2) var(--spring) backwards,kblow 2.4s ease-in-out infinite alternate;
-  animation-delay:calc(var(--i) * var(--step)),calc(var(--i) * .16s)!important}
-@keyframes kblow{from{rotate:calc(-6deg * var(--amp))}to{rotate:calc(13deg * var(--amp))}}
-
-/* tree (forest, oak): a crown, tallest in the middle, swaying on its trunk */
-.kw.r[data-m=tree]{transform-origin:50% 100%;animation:ksway 3.4s ease-in-out infinite alternate}
-.kw.r[data-m=tree] .kl{transform-origin:50% 88%;transform:scaleY(calc(1 + (1 - var(--arc)) * .7 * var(--amp)))}
-.kw.go[data-m=tree] .kl{animation:kshape calc(var(--dur) * 1.3) ease-out backwards}
-@keyframes ksway{from{rotate:calc(-3deg * var(--amp))}to{rotate:calc(3deg * var(--amp))}}
 
 /* peak (hill, mountain): rises to a point in the middle and stands still */
 .kw.r[data-m=peak] .kl{transform-origin:50% 88%;transform:scaleY(calc(1 + (1 - var(--arc)) * .9 * var(--amp)))}
@@ -391,22 +375,6 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw.r[data-m=sea] .kl{animation:kbob 1.8s ease-in-out calc(var(--i) * .22s - 3.6s) infinite alternate}
 .kw.go[data-m=sea] .kl{animation:kbob 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .22s)!important}
 @keyframes kbob{from{translate:0 calc(-.13em * var(--amp));rotate:calc(-7deg * var(--amp))}to{translate:0 calc(.11em * var(--amp));rotate:calc(7deg * var(--amp))}}
-
-/* snake (worm, eel): thins towards its tail and slithers */
-.kw.r[data-m=snake] .kl{margin-right:calc(var(--u) * -.14em * var(--amp));transform-origin:50% 75%;transform:scale(calc(1 - var(--u) * .45 * var(--amp)));
-  animation:kslither 1.1s ease-in-out calc(var(--i) * .17s - 2.2s) infinite alternate}
-.kw.go[data-m=snake]{animation:kglide calc(var(--dur) * 1.4) ease-out}
-.kw.go[data-m=snake] .kl{animation:kslither 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .17s)!important}
-@keyframes kslither{from{translate:0 calc(-.11em * var(--amp));rotate:calc(12deg * var(--amp))}to{translate:0 calc(.11em * var(--amp));rotate:calc(-12deg * var(--amp))}}
-
-/* fish: a fat middle and pointed ends; it drifts, and the last letter is the tail that wags */
-.kw.r[data-m=fish]{animation:kdrift 3s ease-in-out infinite alternate}
-.kw.r[data-m=fish] .kl{transform-origin:50% 60%;transform:scale(calc(1 + (1 - var(--arc)) * .12 * var(--amp)),calc(1 + (.5 - var(--arc)) * .7 * var(--amp)))}
-.kw.r[data-m=fish] .kl:last-child{transform-origin:0 60%;animation:kwag .5s ease-in-out infinite alternate}
-.kw.go[data-m=fish] .kl{animation:kshape var(--dur) ease-out backwards}
-.kw.go[data-m=fish] .kl:last-child{animation:kwag .5s ease-in-out infinite alternate}
-@keyframes kdrift{from{translate:calc(-.08em * var(--amp)) 0}to{translate:calc(.1em * var(--amp)) calc(-.04em * var(--amp))}}
-@keyframes kwag{from{rotate:calc(-12deg * var(--amp))}to{rotate:calc(12deg * var(--amp))}}
 
 /* wings (bird, butterfly): both ends beat up and down, then it glides with its wings up */
 .kw.r[data-m=wings] .kl{transform:translateY(calc(var(--arc) * -.2em * var(--amp))) rotate(calc((var(--u) - .5) * -34deg * var(--amp)))}
@@ -438,6 +406,28 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw.go[data-m=smoke] .kl{animation:khush calc(var(--dur) * 1.6) ease-out backwards,kcurl 2.6s ease-in-out infinite alternate;
   animation-delay:calc(var(--i) * var(--step)),calc(var(--i) * .3s)!important}
 @keyframes kcurl{from{translate:calc(-.05em * var(--amp)) 0;rotate:calc(-5deg * var(--amp))}to{translate:calc(.06em * var(--amp)) calc(-.05em * var(--amp));rotate:calc(6deg * var(--amp))}}
+
+/* animals: the word is the animal's body, its letters bent to fill it, with a solid head, legs and tail
+   (kids.js draws it as one SVG). --body is the height of the letters; the picture carries --h (its whole height
+   in body heights) and --b (how far the legs reach below the body), so the body always sits on the line.
+   It steps in with a bounce and then rocks gently. */
+.kw[data-m=cal]{white-space:nowrap;--body:calc(.8em + .35em * var(--amp))}
+.kcalw{display:inline-block;margin:0 .1em;vertical-align:calc(var(--body) * -.06)}
+.kcal{display:block;height:calc(var(--body) * var(--h));width:auto;aspect-ratio:var(--w);margin-bottom:calc(var(--body) * var(--b) * -1);
+  overflow:visible;fill:currentColor;transform-origin:50% 100%}
+.kw.now[data-m=cal]{color:var(--kacc)}
+.kw.r[data-m=cal] .kcal{animation:krock 2.8s ease-in-out infinite alternate}
+.kw.go[data-m=cal] .kcal{animation:kcalin var(--dur) var(--spring) backwards,krock 2.8s ease-in-out var(--dur) infinite alternate}
+@keyframes kcalin{from{scale:.5;opacity:0}}
+/* grass leans over in the wind instead of rocking; the sun turns a little; a cloud and a balloon drift */
+.kw.r[data-m=cal] .k-grass,.kw.go[data-m=cal] .k-grass{animation-name:kgrass;animation-duration:2.2s}
+.kw.go[data-m=cal] .k-grass{animation-name:kcalin,kgrass;animation-duration:var(--dur),2.2s}
+@keyframes kgrass{from{transform:skewX(calc(5deg * var(--amp)))}to{transform:skewX(calc(-12deg * var(--amp)))}}
+.kw.r[data-m=cal] .k-sun{transform-origin:50% 50%;animation:kspinslow 14s linear infinite}
+@keyframes kspinslow{to{rotate:30deg}}
+.kw.r[data-m=cal] :is(.k-cloud,.k-balloon,.k-boat){animation:kfloat 3.4s ease-in-out infinite alternate}
+@keyframes kfloat{from{translate:calc(-.06em * var(--amp)) 0}to{translate:calc(.06em * var(--amp)) calc(-.07em * var(--amp))}}
+@keyframes krock{from{rotate:calc(-2.5deg * var(--amp));translate:0 0}to{rotate:calc(2.5deg * var(--amp));translate:0 calc(-.04em * var(--amp))}}
 
 /* arch (rainbow, bridge): the letters bend into an arch;  stairs (ladder): each letter a step up */
 .kw.r[data-m=arch] .kl{transform:translateY(calc((1 - var(--arc)) * -.3em * var(--amp))) rotate(calc((var(--u) - .5) * 50deg * var(--amp)))}
@@ -477,7 +467,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
   font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
 .lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
 
-@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.kw.r,.kw.r .kl,.ktext,.kpic,.ksheet{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.kw.go .kcal,.kw.r,.kw.r .kl,.kw.r .kcal,.ktext,.kpic,.ksheet{animation:none!important}}
 /* phones: the five controls must fit side by side on the narrowest iPhone */
 @media (max-width:480px){
   .kctl{gap:8px}.kreader{gap:6px}
