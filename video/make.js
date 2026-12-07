@@ -619,10 +619,15 @@ async function audio(B, plan, v, o, [from, to], file) {
     let i = 0; while (i + 1 < plan.offs.length && plan.offs[i + 1] <= s + 1e-6) i++;
     ins.push('-ss', (s - plan.offs[i]).toFixed(3), '-t', (e - s).toFixed(3), '-i', audioFile(book, i)); parts.push(parts.length);
   }
-  const lead = Math.round(v.lead * 1000);
+  // the silence under the title card before the reading starts: real samples, because adelay only shifts timestamps here
+  // and the reading came out `lead` seconds ahead of its words
+  const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
+  if (v.lead > 0) ins.push('-f', 'lavfi', '-t', v.lead.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo');
   const tempo = o.rate === 1 ? '' : `,atempo=${o.rate}`;
   const f = `${parts.map(k => `[${k}:a]`).join('')}concat=n=${parts.length}:v=0:a=1,aresample=48000${tempo},` +
-    `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,adelay=${lead}:all=1,apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
+    `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,${fmt}[r];` +
+    (v.lead > 0 ? `[${parts.length}:a]${fmt}[z];[z][r]concat=n=2:v=0:a=1,` : '[r]') +
+    `apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
   await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
 }
 
