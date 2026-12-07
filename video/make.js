@@ -18,12 +18,15 @@
      --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
                              youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
+     --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
+                             fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
      --fps N --crf N         frame rate (30) and x264 quality (18)
      --no-video              only the thumbnail, description and upload data                                   */
 
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
 
+const { drawScene, SCENE_INSET, FOOTAGE, SCENES } = require('./scenes.js');
 const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 'site');
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
@@ -34,7 +37,7 @@ const SPLIT_AFTER = 35 * 60;
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
-  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, preview: null, fps: 30, crf: 18, video: true };
+  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, scene: undefined, preview: null, fps: 30, crf: 18, video: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === '--single') o.mode = 'single';
@@ -42,6 +45,7 @@ function parseArgs(argv) {
     else if (a === '--episode') o.episodes.push(+next());
     else if (a === '--rate') o.rate = +next();
     else if (a === '--band') o.band = next();
+    else if (a === '--scene') o.scene = next() === 'none' ? null : argv[i];
     else if (a === '--preview') { const [x, y] = next().split('-').map(Number); o.preview = [x, y]; }
     else if (a === '--fps') o.fps = +next();
     else if (a === '--crf') o.crf = +next();
@@ -51,6 +55,7 @@ function parseArgs(argv) {
   }
   if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
   if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
+  if (o.scene && !SCENES.includes(o.scene)) throw new Error('--scene must be ' + SCENES.join(', ') + ' or none');
   return o;
 }
 
@@ -70,7 +75,7 @@ function stamp(s) {
 // downloads go through curl, which follows the system's proxy settings
 function curl(url, file, quiet) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  execFileSync('curl', ['-fsSL', '--retry', '4', '--retry-delay', '3', '-o', file + '.part', url], { stdio: quiet ? 'ignore' : 'inherit' });
+  execFileSync('curl', ['-fsSL', '--retry', '4', '--retry-delay', '3', '-A', 'read-along-video/1.0 (+https://librivox.org)', '-o', file + '.part', url], { stdio: quiet ? 'ignore' : 'inherit' });
   fs.renameSync(file + '.part', file);
   return file;
 }
@@ -92,7 +97,9 @@ function loadBook(o) {
   const lv = librivox(book);
   const readers = book.parts.map((p, i) => (extra.reader || lv.readers[i] || book.reader || '').replace(/\s*\(\d{4}\s*-\s*\d{4}\)/g, '').trim());
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
-  return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog,
+  const scene = o.scene !== undefined ? o.scene : extra.scene || null;
+  return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
+           kind: extra.kind || 'story', holiday: extra.holiday || '',
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
@@ -181,12 +188,15 @@ function plan(B, o) {
 /* ---------- text: titles, chapters, description ---------- */
 function names(B) {
   const { book, illustrator } = B;
-  return { title: book.title, author: book.author, illustrator, same: illustrator && illustrator === book.author };
+  // who drew the pictures: the illustrator, or the author when the book has pictures and nobody else is named
+  const pictures = illustrator || ((book.images || []).length ? book.author : '');
+  return { title: book.title, author: book.author, illustrator, pictures, same: illustrator && illustrator === book.author };
 }
 function videoTitle(B, v) {
   const N = names(B);
   const t = v.chapter ? `${N.title}, Chapter ${v.n}: ${v.chapter}` : `${N.title} by ${N.author}`;
-  for (const tail of [' | Read-Along Story for Kids', ' | Read-Along for Kids', ' | Read-Along', '']) if ((t + tail).length <= 100) return t + tail;
+  const kind = B.kind[0].toUpperCase() + B.kind.slice(1), hol = B.holiday ? B.holiday + ' ' : '';
+  for (const tail of [` | ${hol}Read-Along ${kind} for Kids`, ` | Read-Along ${kind} for Kids`, ' | Read-Along for Kids', ' | Read-Along', '']) if ((t + tail).length <= 100) return t + tail;
   return t.slice(0, 99) + '…';
 }
 function chapterMarks(B, v) {
@@ -199,19 +209,22 @@ function chapterMarks(B, v) {
 function description(B, v) {
   const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
   const L = [];
-  L.push(v.chapter ? `${N.title}, Chapter ${v.n} of ${v.count}: ${v.chapter}. A read-along story for kids.`
-                   : `${N.title}, a read-along story for kids.`);
-  L.push('', 'Each word appears as it is read, so children can follow the story and learn to read along. ' +
+  const what = `a ${B.holiday ? B.holiday + ' ' : ''}read-along ${B.kind} for kids`;
+  L.push(v.chapter ? `${N.title}, Chapter ${v.n} of ${v.count}: ${v.chapter}. ${what[0].toUpperCase() + what.slice(1)}.`
+                   : `${N.title}, ${what}.`);
+  L.push('', `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
     (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
-  L.push('', `Story: ${N.author}`, `Pictures: ${N.illustrator || N.author}`, `Read by: ${r}, for LibriVox`);
+  L.push('', `${B.kind === 'poem' ? 'Poem' : 'Story'}: ${N.author}`, ...(N.pictures ? [`Pictures: ${N.pictures}`] : []), `Read by: ${r}, for LibriVox`);
   const marks = chapterMarks(B, v);
   if (marks.length) { L.push('', 'Chapters:'); for (const m of marks) L.push(`${stamp(m.v)} ${m.t}`); }
   L.push('', 'Credits',
     `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain. ` +
     `Thank you! ${B.catalog || 'https://librivox.org'}`,
-    `The pictures are ${N.illustrator ? `${N.illustrator}'s` : 'the'} original illustrations, now in the public domain.`,
+    ...(N.pictures ? [`The pictures are ${N.pictures}'s original illustrations, now in the public domain.`] : []),
+    ...(FOOTAGE[B.scene] ? [FOOTAGE[B.scene].credit + ' ' + FOOTAGE[B.scene].page]
+      : B.scene ? [{ snow: 'The falling snow is', candles: 'The candles are' }[B.scene] + ' drawn for this video.'] : []),
     `Read along on your own device, free: ${SITE_URL}#/kids/${B.book.id}`,
-    '', 'The story, the pictures and the recording are all in the public domain.');
+    '', `The ${B.kind}${N.pictures ? ', the pictures' : ''} and the recording are all in the public domain.`);
   return L.join('\n');
 }
 
@@ -235,8 +248,8 @@ const CARD_CSS = `
 #vcard{position:fixed;inset:0;z-index:100;background:var(--kbg,#fff6e6);color:var(--kink,#2b2118);display:flex;align-items:center;
   justify-content:center;gap:90px;padding:90px 120px;box-sizing:border-box;font-family:Andika,system-ui,sans-serif;text-align:left}
 #vcard[hidden]{display:none}
-#vcard .vpic{flex:0 0 auto;height:820px;max-width:760px;display:flex;align-items:center;justify-content:center}
-#vcard .vpic img{max-height:820px;max-width:760px;border-radius:22px;box-shadow:0 18px 50px rgba(43,33,24,.22)}
+#vcard .vpic{flex:0 0 auto;height:100%;max-height:820px;max-width:760px;display:flex;align-items:center;justify-content:center}
+#vcard .vpic img{max-height:100%;max-width:760px;border-radius:22px;box-shadow:0 18px 50px rgba(43,33,24,.22)}
 #vcard .vtx{flex:0 1 860px}
 #vcard h1{font-size:96px;line-height:1.08;margin:0 0 28px;font-weight:700}
 #vcard .vch{font-size:40px;color:var(--kacc,#e8743b);font-weight:700;margin:0 0 18px}
@@ -255,7 +268,30 @@ const CARD_CSS = `
 .kids.reading .kpic img{width:100%;height:100%;object-fit:contain;border-radius:0}
 .kids.band-baby .ktext{font-size:calc(74px * var(--fit,1))}
 .kids.band-4_8 .ktext{font-size:calc(62px * var(--fit,1))}
-.kids.band-8_12 .ktext{font-size:calc(40px * var(--kscale,1))}`;
+.kids.band-8_12 .ktext{font-size:calc(46px * var(--kscale,1))}
+.kids.band-8_12 .kpage{align-items:safe center}`;
+
+// a holiday scene: the drawing fills the screen, and the reader and the cards sit on a paper panel in front of it
+function sceneCss(scene) {
+  if (!scene) return '';
+  const [t, r, b, l] = SCENE_INSET[scene], inset = `${t}px ${r}px ${b}px ${l}px`;
+  return `
+body.vscene{background:#000}${FOOTAGE[scene] ? '\nhtml,body.vscene,body.vscene.kidsmode{background:transparent!important}' : ''}
+#vscene{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0}
+body.vscene .kids.reading{inset:${inset}!important;z-index:1;border-radius:36px;box-shadow:0 18px 60px rgba(0,0,0,.45);padding:34px 56px!important}
+body.vscene #vcard{inset:${inset};border-radius:36px;box-shadow:0 18px 60px rgba(0,0,0,.45);padding:44px 90px}
+body.vscene #vcard.end h1{font-size:96px;margin-bottom:26px}
+body.vscene #vcard.end dl{margin-bottom:24px}${Math.max(r, l) > 400 ? `
+body.vscene #vcard:not(.end){flex-direction:column;gap:26px;text-align:center}
+body.vscene #vcard:not(.end) .vpic{height:40%}
+body.vscene #vcard:not(.end) .vtx{flex:none}
+body.vscene #vcard:not(.end) h1{font-size:76px;margin-bottom:18px}
+body.vscene #vcard p{font-size:36px}
+body.vscene .kids.reading .kpage{flex-direction:column;gap:28px}
+body.vscene .kids.reading .kpic{flex:1 1 0;width:100%;min-height:0}
+body.vscene .kids.reading .kpic~.ktext{flex:none;width:100%}
+body.vscene .kids.band-baby .ktext,body.vscene .kids.band-4_8 .ktext{font-size:calc(54px * var(--fit,1))}` : ''}`;
+}
 
 function titleHtml(B, v) {
   const N = names(B), r = v.readers.join(', ');
@@ -270,10 +306,11 @@ function titleHtml(B, v) {
 function endHtml(B, v) {
   const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
   return `<h1>${v.chapter && !v.last ? `End of Chapter ${v.n}` : 'The End'}</h1>
-    <dl><dt>Story</dt><dd>${esc(N.author)}</dd><dt>Pictures</dt><dd>${esc(N.illustrator || N.author)}</dd>
+    <dl><dt>${B.kind === 'poem' ? 'Poem' : 'Story'}</dt><dd>${esc(N.author)}</dd>${N.pictures ? `<dt>Pictures</dt><dd>${esc(N.pictures)}</dd>` : ''}
     <dt>Read by</dt><dd>${esc(r)}</dd></dl>
     <p class="vdim">Recorded for LibriVox, librivox.org. Thank you, volunteers!</p>
-    <p class="vdim">Story, pictures and recording are in the public domain.</p>
+    ${FOOTAGE[B.scene] ? `<p class="vdim">${esc(FOOTAGE[B.scene].card)}</p>` : ''}
+    <p class="vdim">${B.kind === 'poem' ? 'Poem' : 'Story'}${N.pictures ? ', pictures' : ''} and recording are in the public domain.</p>
     <p class="vdim">Read along at hartj77-blip.github.io/Read-and-Listen</p>`;
 }
 // the picture showing at cue c: the last one attached at or before it
@@ -296,8 +333,9 @@ function shim(css) {
     if (o && typeof o === 'object' && o.behavior === 'smooth') scrolls.set(this, { from: this.scrollTop, to: o.top, t0: window.__now });
     else scrollTo.apply(this, arguments);
   };
-  window.__step = async (t, now) => {
+  window.__step = async (t, now, lit) => {
     window.__vt = t; window.__now = now;
+    if (window.__scene) window.__scene(now, lit);
     if (kids.active) kids.tick();
     for (const [e, s] of scrolls) {
       const u = Math.min(1, (now - s.t0) / 0.45), k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
@@ -327,7 +365,20 @@ async function openReader(browser, base, B, o) {
   await page.route(`**/books/${encodeURIComponent(B.book.id)}/book.json`, r => r.fulfill({ json: B.book }));
   await page.goto(base + '#/kids', { waitUntil: 'networkidle' });
   if (o.band) await page.evaluate(([id, band]) => { const k = kids._K; k.list = (k.list || []).filter(x => x.id !== id).concat({ id, age: band }); }, [B.book.id, o.band]);
-  await page.evaluate(shim, CARD_CSS);
+  await page.evaluate(shim, CARD_CSS + sceneCss(B.scene));
+  if (B.scene && FOOTAGE[B.scene]) {          // film goes underneath in ffmpeg: the page is shot with a clear background
+    await page.evaluate(() => document.body.classList.add('vscene'));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+  } else if (B.scene) {
+    await page.addScriptTag({ content: drawScene.toString() });
+    await page.evaluate(scene => {
+      const c = document.createElement('canvas'); c.id = 'vscene'; c.width = innerWidth; c.height = innerHeight;
+      document.body.prepend(c); document.body.classList.add('vscene');
+      const ctx = c.getContext('2d');
+      window.__scene = (now, lit) => drawScene(ctx, c.width, c.height, now, { scene, lit });
+    }, B.scene);
+  }
   // every picture and typeface ready before the first frame, so nothing pops in late
   await page.evaluate(async srcs => {
     kids.loadFonts();
@@ -345,13 +396,45 @@ async function openReader(browser, base, B, o) {
 }
 
 /* ---------- frames ---------- */
+// the film for a scene, cut once from its source and made into a seamless loop at the video's frame rate
+function footage(scene, fps) {
+  const F = FOOTAGE[scene], dir = path.join(CACHE, 'footage'), src = path.join(dir, scene + '-src.mp4');
+  const loop = path.join(dir, `${scene}-loop-${fps}.mp4`);
+  if (fs.existsSync(loop)) return loop;
+  fs.mkdirSync(dir, { recursive: true });
+  if (F.image) {        // a photograph: scaled to 1080 lines, placed at x, held still
+    const img = path.join(dir, scene + '.jpg');
+    if (!fs.existsSync(img)) { log(`downloading the ${scene} photo from ${F.page}`); curl(F.url, img); }
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', String(fps), '-i', img, '-t', String(F.length),
+      // the photo sharp at x, over a blurred, darker copy of itself that fills the rest of the frame
+      '-filter_complex', `[0:v]scale=-2:1080,split[a][b];[b]scale=1920:-2,crop=1920:1080,boxblur=30,eq=brightness=-0.25[bg];` +
+        `[bg][a]overlay=${F.x}:0,format=yuv420p`,
+      '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-tune', 'stillimage', loop], { stdio: 'inherit' });
+    return loop;
+  }
+  if (!fs.existsSync(src)) {
+    log(`cutting ${F.length + 1} s of ${scene} film from ${F.page}`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(F.start), '-i', F.url, '-t', String(F.length + 1), '-an',
+      '-c:v', 'libx264', '-crf', '16', '-preset', 'fast', src], { stdio: 'inherit' });
+  }
+  const L = F.length;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-filter_complex',
+    `[0:v]fps=${fps},scale=1920:1080,split[a][b];[a]trim=1:${L},setpts=PTS-STARTPTS[m];[b]trim=0:1,setpts=PTS-STARTPTS[h];` +
+    `[m][h]xfade=transition=fade:duration=1:offset=${L - 2},crop=${1920 - F.shift}:1080:0:0,pad=1920:1080:${F.shift}:0:black[v]`,
+    '-map', '[v]', '-an', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', loop], { stdio: 'inherit' });
+  return loop;
+}
+
 async function record(browser, base, B, v, o, file) {
   const page = await openReader(browser, base, B, o);
   const cdp = await page.context().newCDPSession(page);
   const [from, to] = o.preview ? [Math.max(0, o.preview[0]), Math.min(v.length, o.preview[1])] : [0, v.length];
   const n = Math.round((to - from) * o.fps);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-r', String(o.fps), file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const film = B.scene && FOOTAGE[B.scene] ? footage(B.scene, o.fps) : null;
+  const under = film ? ['-stream_loop', '-1', '-ss', (from % (FOOTAGE[B.scene].length - 1)).toFixed(3), '-i', film] : [];
+  const mix = film ? ['-filter_complex', '[0:v][1:v]overlay=0:0:format=auto:shortest=0,format=yuv420p[v]', '-map', '[v]', '-frames:v', String(n)] : [];
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...under, '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-',
+    ...mix, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-r', String(o.fps), file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg (frames) failed')) : ok()));
   const title = titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
   for (let f = 0; f < n; f++) {
@@ -361,8 +444,9 @@ async function record(browser, base, B, v, o, file) {
     let card = null, op = 0, cls = '';
     if (now < v.titleEnd) { card = title; op = Math.min(1, (v.titleEnd - now) / 0.7); }
     else if (now >= v.endStart) { card = end; cls = 'end'; op = Math.min(1, (now - v.endStart) / 0.8); }
-    await page.evaluate(([a, now, card, cls, op, z]) => { window.__card(card, cls, op, z); return window.__step(a, now); },
-      [Math.min(a, v.a1 - 0.05), now, card, cls, op, 1 + 0.04 * Math.min(1, now / Math.max(1, v.titleEnd))]);
+    const lit = now < v.titleEnd ? 1 : 2 + Math.min(7, Math.floor(8 * (now - v.titleEnd) / Math.max(1, v.endStart - v.titleEnd)));
+    await page.evaluate(([a, now, card, cls, op, z, lit]) => { window.__card(card, cls, op, z); return window.__step(a, now, lit); },
+      [Math.min(a, v.a1 - 0.05), now, card, cls, op, 1 + 0.04 * Math.min(1, now / Math.max(1, v.titleEnd)), lit]);
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
     if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(ok => ff.stdin.once('drain', ok));
     if (f % (o.fps * 10) === 0 || f === n - 1) {
@@ -399,17 +483,31 @@ async function thumbnail(browser, base, B, v, file) {
   const N = names(B), pic = v.chapter ? picFor(B, v.picAt) || B.cover : B.cover;
   const big = v.chapter || N.title;
   const size = big.length > 40 ? 64 : big.length > 24 ? 80 : 96;
+  const film = FOOTAGE[B.scene] ? footage(B.scene, 30) : null;
+  const still = film ? 'data:image/jpeg;base64,' + execFileSync('ffmpeg', ['-loglevel', 'error', '-ss', '20', '-i', film, '-frames:v', '1',
+    '-vf', 'scale=1280:720', '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '3', '-']).toString('base64') : null;
+  const k = 720 / 1080, ins = B.scene ? SCENE_INSET[B.scene].map(x => Math.round(x * k)) : [0, 0, 0, 0];
   await page.setContent(`<!DOCTYPE html><html><head><base href="${base}">
     <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
-    <style>body{margin:0;width:1280px;height:720px;background:#fff6e6;color:#2b2118;font-family:Andika,sans-serif;display:flex;
-      align-items:center;gap:56px;padding:0 64px;box-sizing:border-box;overflow:hidden}
-      .p{flex:0 0 auto;height:620px;width:540px;display:flex;align-items:center;justify-content:center}
-      .p img{max-height:620px;max-width:540px;border-radius:18px;box-shadow:0 12px 34px rgba(43,33,24,.25)}
+    <style>body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000 ${still ? `url(${still}) center/cover` : ''}}
+      canvas{position:fixed;left:0;top:0}
+      .w{position:fixed;inset:${ins.map(x => x + 'px').join(' ')};background:#fff6e6;color:#2b2118;font-family:Andika,sans-serif;display:flex;
+        align-items:center;justify-content:center;gap:48px;padding:0 ${B.scene ? 40 : 64}px;box-sizing:border-box;overflow:hidden;
+        ${B.scene ? 'border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.45)' : ''}}
+      .p{flex:0 1 auto;height:88%;width:540px;display:flex;align-items:center;justify-content:center}
+      .p img{max-height:100%;max-width:100%;border-radius:18px;box-shadow:0 12px 34px rgba(43,33,24,.25)}
+      .t{flex:0 1 auto}${pic ? '' : '.t{text-align:center}'}
       h1{font-size:${size}px;line-height:1.05;margin:0 0 22px}p{font-size:40px;margin:0;color:#e8743b;font-weight:700}
       .c{font-size:36px;color:#8a7a66;margin:0 0 14px}</style></head>
-    <body>${pic ? `<div class="p"><img src="books/${encodeURIComponent(B.book.id)}/${esc(pic)}"></div>` : ''}
-    <div>${v.chapter ? `<p class="c">${esc(N.title)}, Chapter ${v.n}</p>` : ''}<h1>${esc(big)}</h1><p>Read-along story</p></div></body></html>`,
+    <body>${B.scene && !film ? '<canvas width="1280" height="720"></canvas>' : ''}<div class="w">
+    ${pic ? `<div class="p"><img src="books/${encodeURIComponent(B.book.id)}/${esc(pic)}"></div>` : ''}
+    <div class="t">${v.chapter ? `<p class="c">${esc(N.title)}, Chapter ${v.n}</p>` : ''}<h1>${esc(big)}</h1>
+    <p>${B.holiday ? esc(B.holiday) + ' read-along' : 'Read-along ' + esc(B.kind)}</p></div></div></body></html>`,
     { waitUntil: 'networkidle' });
+  if (B.scene && !film) {
+    await page.addScriptTag({ content: drawScene.toString() });
+    await page.evaluate(scene => { const c = document.querySelector('canvas'); drawScene(c.getContext('2d'), c.width, c.height, 4, { scene, lit: 9 }); }, B.scene);
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
   await page.close();
@@ -435,7 +533,7 @@ async function main() {
         file: path.basename(stem) + '.mp4', thumbnail: path.basename(stem) + '.jpg', title: videoTitle(B, v),
         description: description(B, v), playlist: v.chapter ? `${B.book.title} (read-along)` : null, episode: v.n || null,
         tags: ['read along', 'read-along', 'story for kids', 'learn to read', 'audiobook', 'public domain', B.book.title, B.book.author,
-               B.illustrator, 'LibriVox'].filter(Boolean),
+               B.illustrator, 'LibriVox', B.holiday, B.holiday && B.holiday + ' story for kids'].filter(Boolean),
         madeForKids: true, categoryId: '27', language: B.book.lang || 'en', length: +v.length.toFixed(2),
       }, null, 1) + '\n');
       if (!o.video) continue;
