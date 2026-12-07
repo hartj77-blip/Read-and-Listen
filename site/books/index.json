@@ -80,32 +80,6 @@
   "added": 1796655005
  },
  {
-  "id": "flatland_rg_librivox",
-  "title": "Flatland: A Romance of Many Dimensions",
-  "author": "Edwin Abbott Abbott",
-  "reader": "Ruth Golding",
-  "duration": 15217.08,
-  "match": 0.967,
-  "gutenberg": 201,
-  "item": "flatland_rg_librivox",
-  "lang": "en",
-  "chapters": 16,
-  "added": 1796660328
- },
- {
-  "id": "frankenstein_cs_librivox",
-  "title": "Frankenstein; or, The Modern Prometheus (1818)",
-  "author": "Mary Wollstonecraft Shelley",
-  "reader": "Cori Samuel",
-  "duration": 28837.12,
-  "match": 0.905,
-  "gutenberg": 84,
-  "item": "frankenstein_cs_librivox",
-  "lang": "en",
-  "chapters": 25,
-  "added": 1796660865
- },
- {
   "id": "earth_to_moon_version_2_mfs_2012_librivox",
   "title": "From the Earth to the Moon",
   "author": "Jules Verne",
