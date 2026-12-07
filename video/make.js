@@ -220,7 +220,7 @@ function spokenWindow(sp, d, info) {
   }
   // end: at the first sign-off word after the book's last line ("End of …", "read by …", "recorded in …"), else after the last word
   let e = T.length ? Math.min(d, T[T.length - 1][1] + 0.6) : d;
-  const tm = matches(T, [/\bend o(f|ff)\b/, /\brecord(ed|ing)\b/, /\b(read|recorded) (on|in|at)\b/, ...ANNOUNCE])
+  const tm = matches(T, [/\bend o(f|ff)\b/, /\band of (part|chapter|section)\b/, /\brecord(ed|ing)\b/, /\b(read|recorded) (on|in|at)\b/, ...ANNOUNCE])
     .filter(([i]) => T[i][0] > Math.max(s, lastCue + 0.5));
   if (tm.length) e = Math.min(e, T[tm[0][0]][0] - 0.3);
   // "End of the Velveteen Rabbit" misheard as "and of the Velveteen Rabbit": the book's title, said after its last line
@@ -254,7 +254,10 @@ async function spoken(B) {
     // the book's lines heard in this file, in its own time
     const inP = cues.filter(c => c[0] / 100 >= off && c[0] / 100 < off + p.d), x = sp[path.basename(files[i])];
     // the first line of the story itself (not a title), and the last one that isn't "THE END" (often timed onto "End of …")
-    const story = inP.filter(c => !/^\W*the end\W*$/i.test(c[3])), last = story[story.length - 1];
+    // and not a next chapter's heading timed into this file's last minute, with the lines after it
+    let mine = inP; const h = inP.findLastIndex((c, k) => k && c[2] && c[0] / 100 - off > p.d - 60);
+    if (h > 0) mine = inP.slice(0, h);
+    const story = mine.filter(c => !/^\W*the end\W*$/i.test(c[3])), last = story[story.length - 1];
     const info = { author: book.author || '', title: book.title || '', first: inP[0] && inP[0][0] / 100 - off,
       lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
     off += p.d;
