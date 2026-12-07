@@ -217,3 +217,10 @@ body.v-page #page .w{color:var(--ink)}
 .theend{text-align:center;padding-top:8vh;display:flex;flex-direction:column;gap:8px;align-items:center;color:var(--dim);font-style:italic}
 .theend b{font:600 2em/1.2 var(--read);color:var(--ink);font-style:normal;margin-bottom:8px}
 .theend a{margin-top:20px;font:600 15px var(--ui);font-style:normal;color:var(--bg);background:var(--ink);border-radius:999px;padding:12px 20px;text-decoration:none}
+
+/* ---------- languages ---------- */
+.search select{flex:none;max-width:42%;font:15px var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 10px;min-height:44px}
+.lang{display:inline-block;margin-top:4px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font:12px var(--ui);color:var(--dim)}
+.chips.left{justify-content:flex-start;padding:0 0 12px}
+.chips.left button{font-size:14px}
+.chips.left button.on{border-color:var(--accent);color:var(--accent);background:var(--hl)}

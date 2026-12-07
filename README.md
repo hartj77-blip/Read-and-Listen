@@ -24,6 +24,14 @@ If none reaches 80%, nothing is published and the issue explains which texts wer
 lower the bar for one request with a `min_match: 0.6` line in the issue. Books already in the
 catalog are not synced again. Change the limits in the `env:` block of [sync.yml](.github/workflows/sync.yml).
 
+**Languages:** English, German, French, Spanish, Italian, Dutch, Portuguese, Russian, Polish, Finnish,
+Swedish, Danish, Norwegian, Greek, Latin, Catalan, Czech, Hungarian, Romanian and Ukrainian. The recording's
+language comes from archive.org; the Gutenberg search looks for a text in that language, and the audio is
+transcribed with Whisper's multilingual `small` model (English uses the faster English-only `base.en`).
+Find has a language picker, the Catalog shows each book's language, and the reader sets the page language
+(hyphenation, screen readers) and looks words up in that language's Wiktionary entries. Languages written
+without spaces (Chinese, Japanese) and right-to-left scripts aren't supported yet.
+
 **How a book is synced**
 
 1. Submitting a request issue starts the [sync workflow](.github/workflows/sync.yml), which checks the limits

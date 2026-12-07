@@ -204,7 +204,7 @@ function renderShelf() {
   $('shelfGrid').innerHTML = (show.length || wait.length) ? `<div class="shelf${editing ? ' editing' : ''}">`
     + show.map(b => `<div class="slot">${x(b.id)}<a class="book${b.s.done ? ' done' : ''}" href="#/read/${encodeURIComponent(b.id)}">
       <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${progBar(b)}</a></div>`).join('')
+      <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${langTag(b.lang)}${progBar(b)}</a></div>`).join('')
     + wait.map(w => `<div class="slot">${x(w.id)}<a class="book pending ${w.state}" href="${esc(w.url)}" target="_blank" rel="noopener">
       <img class="cover" src="${coverUrl(w.id)}" alt="" loading="lazy"><div class="t">${esc(w.title)}</div>
       <small>${label[w.state]}</small></a></div>`).join('') + '</div>'
@@ -224,7 +224,7 @@ $('mine').addEventListener('click', e => {
 });
 
 /* ---------- catalog: every book anyone has synced ---------- */
-let catQ = '';
+let catQ = '', catLang = store.get('catLang') || 'all';
 async function showCatalog() {
   const el = $('catalog');
   if (!library.length) $('catList').innerHTML = '<p class="empty">Loading…</p>';
@@ -236,17 +236,42 @@ async function showCatalog() {
 }
 function renderCatalog() {
   const q = catQ.trim().toLowerCase(), mine = new Set(shelfIds());
-  const list = library.filter(b => !q || (b.title + ' ' + b.author + ' ' + (b.reader || '')).toLowerCase().includes(q))
+  const langs = [...new Set(library.map(b => b.lang || 'en'))];
+  if (!langs.includes(catLang)) catLang = 'all';
+  $('catLangs').hidden = langs.length < 2;
+  $('catLangs').innerHTML = ['all', ...langs.sort()].map(l => `<button data-l="${l}" class="${l === catLang ? 'on' : ''}">${l === 'all' ? 'All languages' : esc(LANGS[l]?.[0] || l)}</button>`).join('');
+  const list = library.filter(b => (catLang === 'all' || (b.lang || 'en') === catLang) && (!q || (b.title + ' ' + b.author + ' ' + (b.reader || '')).toLowerCase().includes(q)))
     .sort((a, b) => (b.added || 0) - (a.added || 0) || a.title.localeCompare(b.title));
   $('catList').innerHTML = list.length ? '<div class="shelf">' + list.map(b => `<div class="slot"><a class="book" href="#/read/${encodeURIComponent(b.id)}">
       <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small></a>
+      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small>${langTag(b.lang)}</a>
       ${mine.has(b.id) ? '<span class="added">✓ On my shelf</span>' : `<button class="add" data-add="${esc(b.id)}">Add</button>`}</div>`).join('') + '</div>'
     : `<p class="empty">${q ? `Nothing in the catalog matches “${esc(catQ)}”. <a href="#/find">Search LibriVox</a> instead.` : 'The catalog is empty so far.'}</p>`;
 }
 $('catQ').oninput = () => { catQ = $('catQ').value; renderCatalog(); };
+$('catLangs').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; catLang = b.dataset.l; store.set('catLang', catLang); renderCatalog(); };
 $('catList').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return;
   addToShelf(b.dataset.add); b.outerHTML = '<span class="added">✓ On my shelf</span>'; };
+
+/* ---------- languages the sync handles: code -> [name in that language, archive.org's language values] ---------- */
+const LANGS = {
+  en: ['English', 'eng English'], de: ['Deutsch', 'deu ger German'], fr: ['Français', 'fre fra French'],
+  es: ['Español', 'spa Spanish'], it: ['Italiano', 'ita Italian'], nl: ['Nederlands', 'nld dut Dutch'],
+  pt: ['Português', 'por Portuguese'], ru: ['Русский', 'rus Russian'], pl: ['Polski', 'pol Polish'],
+  fi: ['Suomi', 'fin Finnish'], sv: ['Svenska', 'swe Swedish'], da: ['Dansk', 'dan Danish'],
+  no: ['Norsk', 'nor nob nno Norwegian'], el: ['Ελληνικά', 'ell gre Greek'], la: ['Latina', 'lat Latin'],
+  ca: ['Català', 'cat Catalan'], cs: ['Čeština', 'ces cze Czech'], hu: ['Magyar', 'hun Hungarian'],
+  ro: ['Română', 'ron rum Romanian'], uk: ['Українська', 'ukr Ukrainian'],
+};
+const WIKT = { en: 'English', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', pt: 'Portuguese',
+  ru: 'Russian', pl: 'Polish', fi: 'Finnish', sv: 'Swedish', da: 'Danish', no: 'Norwegian', el: 'Greek', la: 'Latin',
+  ca: 'Catalan', cs: 'Czech', hu: 'Hungarian', ro: 'Romanian', uk: 'Ukrainian' };
+const langOfValue = v => Object.keys(LANGS).find(k => LANGS[k][1].toLowerCase().split(' ').includes(String(v || '').toLowerCase()));
+const langTag = l => l && l !== 'en' && LANGS[l] ? `<span class="lang" lang="${l}">${esc(LANGS[l][0])}</span>` : '';
+{ const sel = $('findLang'), dev = (navigator.language || 'en').slice(0, 2);
+  sel.innerHTML = Object.entries(LANGS).map(([k, [n]]) => `<option value="${k}">${esc(n)}</option>`).join('') + '<option value="all">All languages</option>';
+  sel.value = store.get('findLang') || (LANGS[dev] ? dev : 'en');
+  sel.onchange = () => { store.set('findLang', sel.value); if ($('findQ').value.trim()) search($('findQ').value); }; }
 
 /* ---------- LibriVox search (archive.org's search API allows cross-site requests) ---------- */
 let lastResults = [];
@@ -255,8 +280,9 @@ async function search(q) {
   if (!words.length) return;
   $('results').innerHTML = '<p class="empty">Searching LibriVox…</p>';
   const terms = words.map(w => `(title:${w} OR creator:${w})`).join(' AND ');
-  const p = new URLSearchParams({ q: `collection:librivoxaudio AND (language:eng OR language:English) AND ${terms}`, rows: 40, output: 'json' });
-  ['identifier', 'title', 'creator', 'runtime', 'downloads', 'description'].forEach(f => p.append('fl[]', f));
+  const fl = $('findLang').value, vals = (fl === 'all' ? Object.values(LANGS).map(l => l[1]).join(' ') : LANGS[fl][1]).split(' ');
+  const p = new URLSearchParams({ q: `collection:librivoxaudio AND language:(${vals.join(' OR ')}) AND ${terms}`, rows: 40, output: 'json' });
+  ['identifier', 'title', 'creator', 'runtime', 'downloads', 'description', 'language'].forEach(f => p.append('fl[]', f));
   p.append('sort[]', 'downloads desc');
   try {
     const r = await (await fetch('https://archive.org/advancedsearch.php?' + p)).json();
@@ -267,7 +293,9 @@ async function search(q) {
 function readerOf(d) {
   const desc = (Array.isArray(d.description) ? d.description.join(' ') : d.description || '').replace(/<[^>]+>/g, ' ');
   // a name = capitalised words and initials: "Mark F. Smith", not "Mark F. Smith. Dr."
-  const m = desc.match(/Read by:?\s+((?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On)\b)(?:[A-Z][\p{Ll}'’-]+|[A-Z]\.)){0,3})/u);
+  const name = "(?:\\p{Lu}[\\p{Ll}'’-]+|\\p{Lu}\\.)";
+  const said = 'Read by|Gelesen von|Sprecher(?:in)?|Lu par|Lue par|Lecture par|Le[ií]d[oa] por|Narrad[oa] por|Letto da|Letta da|Gelezen door|Voorgelezen door|Lid[oa] por|Читает|Читала|Читал|Czyta|Läst av|Lukija|Læst af|Lest av';
+  const m = desc.match(new RegExp(`(?:${said}):?\\s+(${name}(?:\\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On|Der|Die|Das|Le|La|Les|El|Il)\\b)${name}){0,3})`, 'u'));
   return m ? m[1] : /volunteers|various|collaborative/i.test(desc) ? 'Several readers' : '';
 }
 const hoursOf = rt => { const p = String(rt || '').split(/[:.]/).map(Number); return p.length >= 3 ? p[0] + p[1] / 60 : p.length === 2 ? p[0] / 60 : 0; };
@@ -284,7 +312,7 @@ async function renderResults() {
       : `<button data-req="${esc(id)}" data-title="${esc(title)}">Request</button>`;
     return `<div class="res"><img class="cover" src="${coverUrl(id)}" alt="" loading="lazy">
       <div class="info"><p class="t">${esc(title)}</p>
-      <small>${esc(Array.isArray(d.creator) ? d.creator.join(', ') : d.creator || '')}</small>
+      <small>${esc(Array.isArray(d.creator) ? d.creator.join(', ') : d.creator || '')} ${$('findLang').value === 'all' ? langTag(langOfValue([].concat(d.language)[0])) : ''}</small>
       <small>${[d.runtime, rd && 'read by ' + rd].filter(Boolean).map(esc).join(' · ')}${have.has(id) ? ' · <b class="in">in the catalog</b>' : ''}</small>
       <a class="more" href="https://archive.org/details/${encodeURIComponent(id)}" target="_blank" rel="noopener">archive.org ↗</a></div>
       <div class="act">${act}</div></div>`;
@@ -412,6 +440,7 @@ async function openBook(id) {
   try { book = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
   catch (e) { page.innerHTML = '<p class="opening">This book couldn’t be loaded. <a href="#/">Back to the library</a></p>'; book = null; return; }
   cues = book.cues; buildSections(); loadMarks();
+  page.lang = book.lang || 'en';
   document.title = book.title;
   $('credits').innerHTML = `<b>${esc(book.title)}</b> by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}.
     Audio: <a href="https://archive.org/details/${encodeURIComponent(book.id)}" target="_blank" rel="noopener">LibriVox</a> (public domain).
@@ -685,12 +714,13 @@ async function openDefine(w) {
   // definitions arrive as HTML: read them in an inert document, keep only the text
   const text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
   let senses = [], err = '';
-  for (const q of [...new Set([w.toLowerCase(), w])]) {
+  const bl = book?.lang || 'en';
+  for (const q of [...new Set(bl === 'de' ? [w, w.toLowerCase()] : [w.toLowerCase(), w])]) {
     try {
       const r = await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(q));
       if (!r.ok) continue;
       const j = await r.json();
-      senses = (j.en || []).filter(e => !/^(Symbol|Letter|Romanization|Number)$/i.test(e.partOfSpeech)).map(e => ({ pos: e.partOfSpeech, defs: (e.definitions || []).map(d => text(d.definition)).filter(Boolean).slice(0, 4) }))
+      senses = (j[bl] || []).filter(e => !/^(Symbol|Letter|Romanization|Number)$/i.test(e.partOfSpeech)).map(e => ({ pos: e.partOfSpeech, defs: (e.definitions || []).map(d => text(d.definition)).filter(Boolean).slice(0, 4) }))
         .filter(e => e.defs.length).slice(0, 4);
       if (senses.length) break;
     } catch (e) { err = 'Couldn’t reach Wiktionary. Check the connection.'; }
@@ -698,7 +728,7 @@ async function openDefine(w) {
   if ($('defBody').querySelector('.hw')?.textContent !== w) return;   // another lookup started meanwhile
   $('defBody').innerHTML = `<p class="hw">${esc(w)}</p>` + (senses.length
     ? senses.map(x => `<p class="pos">${esc(x.pos)}</p><ol>${x.defs.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`).join('')
-      + `<p class="note">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(w.toLowerCase())}" target="_blank" rel="noopener">Wiktionary</a></p>`
+      + `<p class="note">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(bl === 'de' ? w : w.toLowerCase())}#${WIKT[bl] || 'English'}" target="_blank" rel="noopener">Wiktionary</a></p>`
     : `<p class="note">${esc(err || 'No dictionary entry. Names, dialect spellings and old forms often have none.')}</p>`);
 }
 
