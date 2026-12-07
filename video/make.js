@@ -156,6 +156,117 @@ function librivox(book) {
   return res;
 }
 
+/* ---------- LibriVox's spoken announcements ---------- */
+function audioFile(book, i) {
+  const p = book.parts[i], name = decodeURIComponent(p.url.split('/').pop()), local = path.join(CACHE, book.id, 'audio', name);
+  if (!fs.existsSync(local)) { log('downloading', name); curl(p.url, local); }
+  return local;
+}
+// Every LibriVox file opens with "Chapter 3 of <book> by <author>. This is a LibriVox recording. All LibriVox recordings are
+// in the public domain. For more information or to volunteer, please visit librivox.org. Read by <reader>." and closes with
+// "End of chapter 3. Read by <reader>. This recording is in the public domain." Whisper listens to the first and last
+// minute of each file once (video/speech.py; cached in video/cache/<id>/speech.json), and the video keeps only the reading:
+// from the word after the announcement (most readers then say the title and author) to the end of the book's last line in
+// the file. When the reader says the title and author only before the announcement, that sentence is kept too.
+const ANNOUNCE = [
+  /\b(li|la|le)\w{0,3} ?-?v[oa]x\b/, /\bpublic domain\b/, /\bvolunteer/, /\bmore information\b/, /\bthis is an? \w+ recording\b/,
+  /\.(org|com|net)\b/, /\bwww\b/, /\b(website|blog|blogspot|podcast)\b/, /\b(l -?i -?b -?r -?i -?v -?o -?x)\b/,
+  /\b(read|red|reading|recording|recorded|narrated)( \w+){0,3} by\b/, /\b(read|red|reading|recorded) for\b/,
+];
+const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}.'-]/gu, '');
+// the words of `ws` covered by any pattern: [first index, last index] of each match
+function matches(ws, res) {
+  let text = '', at = [];
+  ws.forEach((w, k) => { if (k) text += ' '; for (const _ of norm(w[2]) + (k + 1 < ws.length ? ' ' : '')) at.push(k); text += norm(w[2]); });
+  const out = [];
+  for (const re of res) { const g = new RegExp(re.source, 'g'); let m; while ((m = g.exec(text))) out.push([at[m.index], at[m.index + m[0].length - 1]]); }
+  return out.sort((x, y) => x[0] - y[0]);
+}
+const ends = w => /[.!?,;:]["”’]?$/.test(w[2]) && !/^(st|mr|mrs|ms|dr|jr|sr|\p{L})\.$/iu.test(w[2]);
+const titleWords = t => String(t).toLowerCase().split(/[\s-]+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, '')).filter(w => w.length > 2 && !['the', 'and', 'tale', 'story', 'of'].includes(w));
+function spokenWindow(sp, d, info) {
+  if (!sp) return { s: 0, e: d };
+  const H = sp.head.filter(w => w[0] < 50), T = sp.tail, segs = [];
+  const firstCue = info.first ?? Infinity, lastCue = info.lastStart ?? -Infinity, lastEnd = info.lastEnd ?? -Infinity;
+  // start: after the announcement (its phrases follow each other from the top of the file, none more than 12 s after the
+  // last) and after a reader's name that ends it ("… by Kara Shallenberg")
+  let s = sp.head.length ? Math.max(0, sp.head[0][0] - 0.3) : 0;
+  const hm = [];
+  for (const m of matches(H, ANNOUNCE))
+    if (hm.length ? H[m[0]][0] - H[Math.max(...hm.map(x => x[1]))][1] < 12 : H[m[0]][0] < 30) hm.push(m);
+  if (hm.length) {
+    let k = Math.max(...hm.map(m => m[1]));
+    const by = norm(H[k][2]) === 'by' ? k : k + 1 < H.length && norm(H[k + 1][2]) === 'by' ? k + 1 : -1;
+    if (by >= 0 && !ends(H[k])) { k = by; for (let n = 0; n < 2 && k + 1 < H.length; n++) { k++; if (ends(H[k])) break; }
+      // "… by Phil Chenevert, August and September 2011, Baton Rouge, Louisiana." runs on to the end of the sentence
+      if (/,$/.test(H[k][2])) for (let n = 0, j = k; n < 10 && j + 1 < H.length; n++) { j++; if (/[.!?]["”’]?$/.test(H[j][2])) { k = j; break; } } }
+    s = (k + 1 < sp.head.length ? sp.head[k + 1][0] : H[k][1] + 0.3) - 0.2;
+    // the title and author said only before the announcement ("The Pied Piper of Hamelin by Robert Browning. From the …")
+    const after = sp.head.filter(w => w[0] >= s && w[0] < firstCue + 1).map(w => norm(w[2])).join(' ');
+    const author = norm(info.author.split(' ').pop());
+    if (author && !after.includes(author)) {
+      const before = H.slice(0, Math.min(...hm.map(m => m[0])));
+      const at = before.findIndex(w => norm(w[2]).replace(/[.,;:!?]+$/, '') === author);
+      if (at >= 0) {
+        let i = at; while (i > 0 && !ends(H[i - 1])) i--;
+        // a short sentence naming the book just before it ("Little Red Riding Hood. In Children's Hour … edited by …")
+        const tw = titleWords(info.title), clean = ws => ws.map(w => norm(w[2]).replace(/[.,;:!?]+$/, ''));
+        let i0 = i; if (i > 0) { let p = i - 1; while (p > 0 && !ends(H[p - 1])) p--;
+          if (i - p <= 6 && tw.some(w => clean(H.slice(p, i)).includes(w)) && !matches(H.slice(p, i), ANNOUNCE).length) i0 = p; }
+        // "A Visit from St. Nicholas by Clement Clarke Moore", but not "Chapter 2 of Nonsense Verses, by Edward Lear"
+        const name = info.author.trim().split(/\s+/).length;
+        if (at - i - (name - 1) >= 3 && !matches(H.slice(i0, at + 1), [/\b(chapter|section|part|story|poem)\b \w+ of\b/]).length)
+          segs.push([Math.max(0, H[i0][0] - 0.2), H[at][1] + 0.4]);
+      }
+    }
+  }
+  // end: at the first sign-off word after the book's last line ("End of …", "read by …", "recorded in …"), else after the last word
+  let e = T.length ? Math.min(d, T[T.length - 1][1] + 0.6) : d;
+  const tm = matches(T, [/\bend o(f|ff)\b/, /\band of (part|chapter|section)\b/, /\brecord(ed|ing)\b/, /\b(read|recorded) (on|in|at)\b/, ...ANNOUNCE])
+    .filter(([i]) => T[i][0] > Math.max(s, lastCue + 0.5));
+  if (tm.length) e = Math.min(e, T[tm[0][0]][0] - 0.3);
+  // "End of the Velveteen Rabbit" misheard as "and of the Velveteen Rabbit": the book's title, said after its last line
+  const tw = titleWords(info.title);
+  // where the reader says the last words of the book's last line (its timing in the book can run on into the sign-off)
+  const lw = String(info.lastText || '').toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}']/gu, '')).filter(Boolean).pop();
+  const said = lw ? T.filter(w => w[0] > lastCue - 1 && w[0] < e && norm(w[2]).replace(/[^\p{L}\p{N}']/gu, '') === lw).pop() : null;
+  const after = Math.max(s, said ? said[1] : Math.max(lastCue + 0.5, lastEnd - 0.3));
+  for (let j = 0; tw.length && j < T.length && T[j][0] < e; j++) {
+    if (T[j][0] <= after) continue;
+    const win = T.slice(j, j + 6).map(w => norm(w[2]).replace(/[.,;:!?]+$/, ''));
+    if (!tw.includes(win[0]) || tw.filter(w => win.includes(w)).length < Math.ceil(tw.length * 2 / 3)) continue;
+    // cut from the first word after the story's last one: "…happily ever after, | into the story of the Three Little Pigs"
+    let k = j; while (k > 0 && j - k < 5 && T[k - 1][0] > after) k--;
+    e = Math.min(e, T[k][0] - 0.3); break;
+  }
+  segs.push([s, Math.max(s + 1, e)]);
+  return { s, e: Math.max(s + 1, e), segs };
+}
+async function spoken(B) {
+  const { book } = B, file = path.join(CACHE, book.id, 'speech.json');
+  const files = book.parts.map((_, i) => audioFile(book, i));
+  const have = fs.existsSync(file) ? readJSON(file) : {};
+  if (files.some(f => !have[path.basename(f)])) {
+    const py = process.env.PYTHON || [path.join(ROOT, '.venv', 'bin', 'python')].find(f => fs.existsSync(f)) || 'python3';
+    await run(py, [path.join(HERE, 'speech.py'), file, ...files]);
+  }
+  const sp = readJSON(file), cues = book.cues;
+  let off = 0;
+  return book.parts.map((p, i) => {
+    // the book's lines heard in this file, in its own time
+    const inP = cues.filter(c => c[0] / 100 >= off && c[0] / 100 < off + p.d), x = sp[path.basename(files[i])];
+    // the first line of the story itself (not a title), and the last one that isn't "THE END" (often timed onto "End of …")
+    // and not a next chapter's heading timed into this file's last minute, with the lines after it
+    let mine = inP; const h = inP.findLastIndex((c, k) => k && c[2] && c[0] / 100 - off > p.d - 60);
+    if (h > 0) mine = inP.slice(0, h);
+    const story = mine.filter(c => !/^\W*the end\W*$/i.test(c[3])), last = story[story.length - 1];
+    const info = { author: book.author || '', title: book.title || '', first: inP[0] && inP[0][0] / 100 - off,
+      lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
+    off += p.d;
+    return spokenWindow(x, x ? x.d : p.d, info);
+  });
+}
+
 /* ---------- what goes in each video ---------- */
 // "01 - Part 1" -> "Part 1"; "Contents. · The Happy Prince." -> "The Happy Prince"; "HOW THE CAMEL GOT HIS HUMP · NOW this is…" ->
 // "How the Camel Got His Hump": a heading joins the lines run together with it, of which contents lists and body text are dropped
@@ -194,26 +305,43 @@ function plan(B, o) {
   // a part opens with LibriVox's spoken introduction; a chapter that starts near the top of a part plays it under the title card
   const near = (g, p) => startT(g.c0) - offs[p] < 45;
   const vids = groups.map((g, k) => {
-    // start where the part starts when the chapter opens it, so LibriVox's introduction plays under the title card
+    // start where the part starts when the chapter opens it (its spoken announcement is cut below)
     const p = partAt(startT(g.c0));
     const opens = near(g, p) && !groups.some((h, j) => j < k && partAt(startT(h.c0)) === p);
     const a0 = k === 0 ? 0 : opens ? offs[p] : Math.max(0, startT(g.c0) - 1);
     const a1 = k + 1 < groups.length ? (() => { const h = groups[k + 1], q = partAt(startT(h.c0));
       return q !== p && near(h, q) && !groups.some((x, j) => j <= k && partAt(startT(x.c0)) === q) ? offs[q] : Math.max(startT(h.c0) - 1, cueEnd(g.c1 - 1)); })() : total;
-    const first = Math.max(a0, startT(g.c0)), last = cueEnd(g.c1 - 1);
-    // the video clock: v = lead + (a - a0) / rate
-    const lead = Math.max(0, TITLE_MIN - (first - a0) / o.rate);
-    const toV = a => lead + (a - a0) / o.rate;
+    // the stretches of audio that are kept: each part's reading, without LibriVox's announcements before and after it
+    const segs = [];
+    book.parts.forEach((pt, i) => {
+      for (const [ws, we] of (B.spoken[i] || { segs: [[0, pt.d]] }).segs) {
+        const s = Math.max(a0, offs[i] + ws), e = Math.min(a1, offs[i] + we);
+        if (e - s > 0.3) segs.push([s, e]);
+      }
+    });
+    if (!segs.length) segs.push([a0, a1]);
+    const kept = a => segs.reduce((t, [s, e]) => t + Math.min(Math.max(a - s, 0), e - s), 0);
+    const first = Math.max(segs[0][0], startT(g.c0)), last = Math.min(cueEnd(g.c1 - 1), segs[segs.length - 1][1]);
+    // the video clock: v = lead + (audio kept before a) / rate
+    const lead = Math.max(0, TITLE_MIN - kept(first) / o.rate);
+    const toV = a => lead + kept(a) / o.rate;
     const titleEnd = toV(first) - 0.25;
     const endStart = Math.min(toV(last) + 1.8, toV(a1));
     const length = Math.max(endStart + END_LEN, toV(a1) + 1.5);
     const chs = g.chs.map(c => ({ t: chapterName(c.t), v: Math.max(titleEnd, toV(startT(c.c)) - 0.6) }));
     const readers = [...new Set(book.parts.map((_, i) => i).filter(i => offs[i] < a1 && offs[i] + book.parts[i].d > a0)
       .map(i => B.readers[i]).filter(Boolean))];
-    return { n: g.n || 0, a0, a1, lead, titleEnd, endStart, length, chs, readers, picAt: g.c0,
+    return { n: g.n || 0, a0: segs[0][0], a1: segs[segs.length - 1][1], segs, lead, titleEnd, endStart, length, chs, readers, picAt: g.c0,
              chapter: g.n ? chapterName(g.main.t) || `Chapter ${g.n}` : null, last: k === groups.length - 1, count: groups.length };
   });
   return { total, offs, vids };
+}
+
+// the audio time heard at video time `now` (the inverse of plan's toV)
+function audioAt(v, now, rate) {
+  let x = Math.max(0, now - v.lead) * rate;
+  for (const [s, e] of v.segs) { if (x <= e - s) return s + x; x -= e - s; }
+  return v.a1;
 }
 
 /* ---------- text: titles, chapters, description ---------- */
@@ -246,15 +374,12 @@ function description(B, v) {
   L.push('', `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
     (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
   L.push('', `${B.kind === 'poem' ? 'Poem' : 'Story'}: ${N.author}`, ...(N.pictures ? [`Pictures: ${N.pictures}`] : []), `Read by: ${r}, for LibriVox`);
-  const marks = chapterMarks(B, v);
-  if (marks.length) { L.push('', 'Chapters:'); for (const m of marks) L.push(`${stamp(m.v)} ${m.t}`); }
   L.push('', 'Credits',
-    `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain. ` +
-    `Thank you! ${B.catalog || 'https://librivox.org'}`,
+    `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain.`,
+    '', B.catalog || 'https://librivox.org',
     ...(N.pictures ? [`The pictures are ${N.pictures}'s original illustrations, now in the public domain.`] : []),
     ...(FOOTAGE[B.scene] ? [FOOTAGE[B.scene].credit + ' ' + FOOTAGE[B.scene].page]
       : B.scene ? [{ snow: 'The falling snow is', candles: 'The candles are' }[B.scene] + ' drawn for this video.'] : []),
-    `Read along on your own device, free: ${SITE_URL}#/kids/${B.book.id}`,
     '', `The ${B.kind}${N.pictures ? ', the pictures' : ''} and the recording are all in the public domain.`);
   return L.join('\n');
 }
@@ -332,7 +457,7 @@ function titleHtml(B, v) {
     ${v.chapter ? `<p>from <b>${esc(N.title)}</b></p>` : ''}
     <p>${N.same ? 'Words and pictures by' : 'By'} <b>${esc(N.author)}</b></p>
     ${N.illustrator && !N.same ? `<p>Pictures by <b>${esc(N.illustrator)}</b></p>` : ''}
-    ${r ? `<p>Read by <b>${esc(r)}</b></p>` : ''}<p class="vdim">A LibriVox recording</p></div>`;
+    ${r ? `<p>Read by <b>${esc(r)}</b></p>` : ''}</div>`;
 }
 function endHtml(B, v) {
   const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
@@ -469,7 +594,7 @@ async function record(browser, base, B, v, o, file) {
   const title = titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
   for (let f = 0; f < n; f++) {
     const now = from + f / o.fps;
-    const a = v.a0 + Math.max(0, now - v.lead) * o.rate;
+    const a = audioAt(v, now, o.rate);
     // title card until the reading starts (a slow push in on the picture), fading into the reader; end card fading in
     let card = null, op = 0, cls = '';
     if (now < v.titleEnd) { card = title; op = Math.min(1, (v.titleEnd - now) / 0.7); }
@@ -491,18 +616,20 @@ async function record(browser, base, B, v, o, file) {
 /* ---------- sound ---------- */
 async function audio(B, plan, v, o, [from, to], file) {
   const { book } = B, ins = [], parts = [];
-  // the parts this video's stretch of the book covers, each cut to its piece
-  book.parts.forEach((p, i) => {
-    const s = Math.max(v.a0, plan.offs[i]), e = Math.min(v.a1, plan.offs[i] + p.d);
-    if (e - s < 0.01) return;
-    const name = decodeURIComponent(p.url.split('/').pop()), local = path.join(CACHE, book.id, 'audio', name);
-    if (!fs.existsSync(local)) { log('downloading', name); curl(p.url, local); }
-    ins.push('-ss', (s - plan.offs[i]).toFixed(3), '-t', (e - s).toFixed(3), '-i', local); parts.push(parts.length);
-  });
-  const lead = Math.round(v.lead * 1000);
+  // the kept stretches of the parts this video covers, end to end
+  for (const [s, e] of v.segs) {
+    let i = 0; while (i + 1 < plan.offs.length && plan.offs[i + 1] <= s + 1e-6) i++;
+    ins.push('-ss', (s - plan.offs[i]).toFixed(3), '-t', (e - s).toFixed(3), '-i', audioFile(book, i)); parts.push(parts.length);
+  }
+  // the silence under the title card before the reading starts: real samples, because adelay only shifts timestamps here
+  // and the reading came out `lead` seconds ahead of its words
+  const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
+  if (v.lead > 0) ins.push('-f', 'lavfi', '-t', v.lead.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo');
   const tempo = o.rate === 1 ? '' : `,atempo=${o.rate}`;
   const f = `${parts.map(k => `[${k}:a]`).join('')}concat=n=${parts.length}:v=0:a=1,aresample=48000${tempo},` +
-    `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,adelay=${lead}:all=1,apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
+    `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,${fmt}[r];` +
+    (v.lead > 0 ? `[${parts.length}:a]${fmt}[z];[z][r]concat=n=2:v=0:a=1,` : '[r]') +
+    `apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
   await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
 }
 
@@ -546,7 +673,9 @@ async function thumbnail(browser, base, B, v, file) {
 /* ---------- main ---------- */
 async function main() {
   const o = parseArgs(process.argv.slice(2));
-  const B = loadBook(o), P = plan(B, o);
+  const B = loadBook(o);
+  B.spoken = await spoken(B);
+  const P = plan(B, o);
   const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
   const todo = P.vids.filter(v => !o.episodes.length || o.episodes.includes(v.n));
   log(`${B.book.title}: ${P.vids.length} video(s), band ${B.band}, rate ${o.rate}, read by ${[...new Set(B.readers)].join(', ') || '?'}`);
@@ -579,4 +708,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });
-module.exports = { serve, openReader, loadBook, parseArgs, plan, description, chapterMarks, videoTitle, titleCase, stamp };
+module.exports = { serve, openReader, loadBook, parseArgs, plan, description, chapterMarks, videoTitle, titleCase, stamp, spoken };

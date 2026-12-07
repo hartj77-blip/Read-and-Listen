@@ -98,7 +98,7 @@ cd site && python3 -m http.server 8000                                         #
 exactly as on the site, with the LibriVox recording, a title card and an end card with credits.
 
 ```
-cd video && npm install          # Playwright; also needs ffmpeg and curl
+cd video && npm install          # Playwright; also needs ffmpeg, curl and the pipeline's Python packages (faster-whisper)
 npx playwright install chromium
 node make.js peter_rabbit_potter                     # → video/out/peter_rabbit_potter/
 node make.js peter_rabbit_potter --preview 10-40     # just seconds 10–40, to check the look
@@ -109,16 +109,19 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   audio time it will be heard at (from the word timings in `book.json`), and every animation is stepped to that
   time too, so the words keep in step with the voice however slowly the frames are taken (about 20 a second).
   The audio is then cut from the archive.org mp3s, levelled and added with ffmpeg.
-- **Cards:** the title card (cover, title, author, illustrator, reader) plays over LibriVox's spoken
-  introduction; the end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for YouTube's
-  end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
+- **Cards and announcements:** the title card shows the cover, title, author, illustrator and reader while the reader says
+  the title and author. LibriVox's spoken announcements ("This is a LibriVox recording…", "End of chapter 3…") are cut:
+  [`video/speech.py`](video/speech.py) has Whisper listen to the first and last minute of each file once (cached in
+  `video/cache/<id>/speech.json`), and only the reading is kept. When a reader says the title and author only before the
+  announcement, that sentence is kept. The end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for
+  YouTube's end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
 - **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
   chapter (`--single` or `--episodes` to choose); a chapter with under 4 minutes of reading (a title page, a closing
   note) joins its neighbour. Title-page lines the reader skipped are left out.
 - **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
-  credits and YouTube chapter times (`.txt`), and the upload data (`.json`). The reader for each part comes
+  credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
   correct the author (`author`) when the LibriVox recording files a poem under its anthology's editor.
 - **Holiday scenes** (`--scene`, or `scene` in `video/credits.json`): the page sits on a paper panel in front of
@@ -184,7 +187,8 @@ Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell
 IM Fell English SC, Rubik Glitch, Rubik Wet Paint, Rubik Gemstones, Rubik 80s Fade, Rubik Bubbles, Rubik Distressed,
 Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny and
 Snowburst One, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
-The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org),
+The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org), with
+[faster-whisper](https://github.com/SYSTRAN/faster-whisper) finding LibriVox's spoken announcements to cut,
 uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3) and copied to Google Drive through the
 [Google Drive API](https://developers.google.com/drive/api); the readers' names come from
 the [LibriVox API](https://librivox.org/api/info). The fireplace is cut from
