@@ -70,119 +70,121 @@ const kids = (() => {
   /* Animals and things are drawn as calligrams: the word is the body, its letters bent to fill the body's outline
      (kids-glyphs.js holds the letter shapes), and the head, legs and tail grow out of it as solid shapes.
      Everything is measured in hundredths of the body's height, x from the body's left end (the head end), y down.
-       w: body width for a six-letter word;  top / bot: the body's upper and lower edge, [across 0..1, down 0..1];
+       top / bot: the body's upper and lower edge, [across 0..1, down 0..1];
        head: outline drawn left of the body;  tail: outline drawn from the body's right end;
-       legs: [across, length, thickness];  dots: solid circles on the head (ears);  eye: [x, y] on the head, or
-       eyeIn: [across, down] on the body;  spikes: how many prickles stand on its back;  words: who gets the shape.
+       legs: [across, length, thickness];  dots: solid circles on the head (ears);  eye: [x, y] on the head;
+       spikes: how many prickles stand on its back;  words: who gets the shape.
      Things use the same pieces, and a few more:  over / under: [across, outline] standing on the upper edge or
        hanging from the lower one (a mast, a trunk);  wheels: [across, size];  blades: grass growing from the top;
        rays: points all round;  roof: a line along the upper edge;  line: 0 for no line under the letters;
-       straight: edges with corners;  fixed: the same width however long the word. */
+       straight: edges with corners;  sq: a narrower body (the sun, an egg). */
   const BACK = [[0, .12], [.5, .05], [1, .14]], BELLY = [[0, .88], [.5, .94], [1, .86]];
   const CAL = {
-    rabbit: { words: 'rabbit bunny hare', w: 1.9, eye: [-46, 36], legs: [[.1, 20, 15], [.24, 20, 15], [.7, 24, 24], [.9, 24, 24]],
+    rabbit: { words: 'rabbit bunny hare', eye: [-46, 36], legs: [[.1, 20, 15], [.24, 20, 15], [.7, 24, 24], [.9, 24, 24]],
       head: 'M-4 40 C-4 56 -18 64 -34 64 C-52 64 -64 54 -62 38 C-61 28 -54 20 -46 17 L-56 -48 C-57 -58 -45 -60 -42 -50 L-33 14 L-30 14 L-27 -50 C-26 -60 -14 -59 -14 -49 L-14 18 C-8 24 -4 32 -4 40 Z',
       tail: 'M-2 30 C-2 14 22 14 22 30 C22 46 -2 46 -2 30 Z' },
-    cat: { words: 'cat kitten pussy pussycat', w: 2, eye: [-48, 44], legs: [[.1, 34, 12], [.24, 34, 12], [.76, 34, 12], [.9, 34, 12]],
+    cat: { words: 'cat kitten pussy pussycat', eye: [-48, 44], legs: [[.1, 34, 12], [.24, 34, 12], [.76, 34, 12], [.9, 34, 12]],
       head: 'M-4 44 C-4 64 -20 74 -38 74 C-56 74 -70 62 -70 44 L-72 6 L-53 23 C-46 20 -32 20 -25 23 L-6 6 Z',
       tail: 'M-3 66 C22 70 36 48 32 16 C31 2 44 0 45 14 C50 56 28 92 -3 84 Z' },
-    mouse: { words: 'mouse mice rat', w: 1.8, eye: [-50, 46], legs: [[.15, 12, 12], [.85, 12, 12]], dots: [[-22, 12, 18]],
+    mouse: { words: 'mouse mice rat', eye: [-50, 46], legs: [[.15, 12, 12], [.85, 12, 12]], dots: [[-22, 12, 18]],
       head: 'M-3 50 C-3 68 -20 76 -36 72 L-80 57 C-85 55 -85 49 -80 48 L-50 30 C-44 22 -30 20 -20 24 C-10 28 -3 38 -3 50 Z',
       tail: 'M-3 60 C30 70 52 38 84 52 C89 54 88 61 83 60 C54 50 34 82 -3 72 Z' },
-    pig: { words: 'pig piggy', w: 1.9, eye: [-42, 42], legs: [[.14, 20, 16], [.28, 20, 16], [.72, 20, 16], [.86, 20, 16]],
+    pig: { words: 'pig piggy', eye: [-42, 42], legs: [[.14, 20, 16], [.28, 20, 16], [.72, 20, 16], [.86, 20, 16]],
       top: [[0, .1], [.5, .02], [1, .12]], bot: [[0, .88], [.5, .98], [1, .86]],
       head: 'M-3 50 C-3 72 -22 80 -40 76 C-52 74 -58 66 -60 61 L-74 61 C-82 61 -82 39 -74 39 L-62 39 C-60 28 -52 20 -44 18 L-36 -6 L-20 20 C-10 26 -3 36 -3 50 Z',
       tail: 'M-3 36 C8 34 20 30 18 20 C17 14 9 15 10 20 C11 24 16 23 15 20 C18 14 26 20 23 28 C20 36 8 42 -3 44 Z' },
-    dog: { words: 'dog puppy wolf wolves fox', w: 2, eye: [-38, 42], legs: [[.1, 36, 12], [.24, 36, 12], [.76, 36, 12], [.9, 36, 12]],
+    dog: { words: 'dog puppy wolf wolves fox', eye: [-38, 42], legs: [[.1, 36, 12], [.24, 36, 12], [.76, 36, 12], [.9, 36, 12]],
       head: 'M-3 50 C-3 66 -16 73 -30 71 L-72 63 C-80 61 -80 50 -73 48 L-50 36 L-46 2 L-28 25 C-14 26 -3 36 -3 50 Z',
       tail: 'M-3 38 C20 38 42 20 46 -8 C54 20 42 62 -3 66 Z' },
-    bear: { words: 'bear', w: 2, eye: [-48, 44], legs: [[.14, 26, 22], [.32, 26, 22], [.68, 26, 22], [.86, 26, 22]], dots: [[-58, 22, 11], [-20, 20, 11]],
+    bear: { words: 'bear', eye: [-48, 44], legs: [[.14, 26, 22], [.32, 26, 22], [.68, 26, 22], [.86, 26, 22]], dots: [[-58, 22, 11], [-20, 20, 11]],
       top: [[0, .1], [.5, .02], [1, .12]],
       head: 'M-3 50 C-3 70 -20 79 -38 77 C-58 75 -74 64 -74 50 C-74 34 -58 22 -38 22 C-20 22 -3 32 -3 50 Z',
       tail: 'M-3 30 C-3 20 12 20 12 30 C12 40 -3 40 -3 30 Z' },
-    horse: { words: 'horse pony donkey', w: 2, eye: [-46, -12], legs: [[.08, 48, 11], [.2, 48, 11], [.8, 48, 11], [.92, 48, 11]],
+    horse: { words: 'horse pony donkey', eye: [-46, -12], legs: [[.08, 48, 11], [.2, 48, 11], [.8, 48, 11], [.92, 48, 11]],
       head: 'M-2 16 L-28 -32 L-34 -52 L-42 -34 L-76 6 C-82 14 -78 26 -68 24 L-42 14 L-12 72 L-2 72 Z',
       tail: 'M-3 18 C20 18 28 50 24 100 C12 84 8 52 -3 40 Z' },
-    elephant: { words: 'elephant', w: 2, eye: [-38, 34], legs: [[.1, 36, 24], [.32, 36, 24], [.68, 36, 24], [.9, 36, 24]],
+    elephant: { words: 'elephant', eye: [-38, 34], legs: [[.1, 36, 24], [.32, 36, 24], [.68, 36, 24], [.9, 36, 24]],
       top: [[0, .08], [.5, .02], [1, .12]],
       head: 'M-2 12 C-22 2 -52 8 -60 34 C-64 50 -62 72 -64 104 C-64 118 -50 118 -50 104 C-50 84 -46 68 -36 64 C-20 72 -8 70 -2 64 Z',
       tail: 'M-3 22 C10 24 14 50 10 70 L4 70 C6 52 4 36 -3 34 Z' },
-    giraffe: { words: 'giraffe', w: 1.5, eye: [-50, -90], legs: [[.08, 70, 9], [.2, 70, 9], [.8, 70, 9], [.92, 70, 9]],
+    giraffe: { words: 'giraffe', eye: [-50, -90], legs: [[.08, 70, 9], [.2, 70, 9], [.8, 70, 9], [.92, 70, 9]],
       head: 'M-2 18 L-36 -96 L-38 -118 L-46 -100 L-72 -90 C-80 -88 -80 -76 -72 -75 L-46 -72 L-16 62 L-2 62 Z',
       tail: 'M-3 20 C8 22 10 44 8 60 L3 60 C4 46 3 34 -3 32 Z' },
-    duck: { words: 'duck duckling swan goose geese', w: 1.9, eye: [-32, -22], legs: [[.42, 16, 8], [.58, 16, 8]],
-      top: [[0, .3], [.4, .16], [1, .1]], bot: [[0, .82], [.5, .96], [1, .7]],
+    duck: { words: 'duck duckling swan goose geese', eye: [-32, -22], legs: [[.42, 16, 8], [.58, 16, 8]],
+      top: [[0, .18], [.4, .1], [1, .08]], bot: [[0, .9], [.5, .96], [1, .84]],
       head: 'M-2 34 C-8 14 -10 -4 -12 -18 C-14 -42 -46 -44 -50 -24 L-74 -17 C-79 -15 -79 -9 -74 -9 L-48 -8 C-42 6 -32 34 -22 70 L-2 78 Z',
       tail: 'M-3 12 L30 -8 L20 30 L-3 64 Z' },
-    flamingo: { words: 'flamingo', w: 1.7, eye: [-56, -72], legs: [[.42, 120, 6], [.56, 120, 6]],
+    flamingo: { words: 'flamingo', eye: [-56, -72], legs: [[.42, 120, 6], [.56, 120, 6]],
       top: [[0, .28], [.4, .08], [1, .3]], bot: [[0, .78], [.5, .96], [1, .66]],
       head: 'M-2 32 C-12 22 -22 2 -18 -28 C-14 -58 -30 -92 -52 -86 C-70 -82 -76 -64 -72 -54 L-84 -36 L-64 -50 C-62 -66 -50 -72 -42 -64 C-30 -50 -40 -22 -36 4 C-34 32 -20 58 -2 74 Z',
       tail: 'M-3 32 L30 40 L12 48 L28 60 L-3 64 Z' },
-    frog: { words: 'frog toad', w: 1.8, eye: [-36, 6], legs: [[.18, 16, 14], [.8, 16, 26]],
+    frog: { words: 'frog toad', eye: [-36, 6], legs: [[.18, 16, 14], [.8, 16, 26]],
       top: [[0, .16], [.4, .06], [1, .4]], bot: [[0, .88], [.5, .94], [1, .9]],
       head: 'M-2 18 C-10 8 -22 -10 -36 -8 C-50 -6 -52 10 -47 18 C-64 26 -74 46 -70 60 C-64 76 -30 80 -2 78 Z',
       tail: 'M-3 44 L16 56 L26 80 L10 104 L-30 104 L-30 94 L0 92 L8 78 L-3 70 Z' },
-    tortoise: { words: 'tortoise turtle', w: 2, eye: [-40, 58], legs: [[.16, 20, 18], [.84, 20, 18]],
-      top: [[0, .46], [.5, .0], [1, .46]], bot: [[0, .86], [.5, .86], [1, .86]],
+    tortoise: { words: 'tortoise turtle', eye: [-40, 58], legs: [[.16, 20, 18], [.84, 20, 18]],
+      top: [[0, .26], [.5, .0], [1, .26]], bot: [[0, .9], [.5, .9], [1, .9]],
       head: 'M-2 60 C-12 52 -30 42 -46 48 C-58 53 -58 72 -46 76 C-30 80 -12 80 -2 84 Z',
       tail: 'M-3 70 L22 82 L-3 86 Z' },
-    hedgehog: { words: 'hedgehog porcupine', w: 2, eye: [-22, 62], legs: [[.2, 12, 12], [.8, 12, 12]], spikes: 9,
-      top: [[0, .44], [.5, .1], [1, .44]], bot: [[0, .88], [.5, .9], [1, .88]],
+    hedgehog: { words: 'hedgehog porcupine', eye: [-22, 62], legs: [[.2, 12, 12], [.8, 12, 12]], spikes: 9,
+      top: [[0, .28], [.5, .06], [1, .28]], bot: [[0, .92], [.5, .94], [1, .92]],
       head: 'M-2 44 C-12 42 -32 54 -54 70 C-60 74 -57 82 -50 81 L-2 88 Z' },
-    fish: { words: 'fish minnow trout carp salmon', w: 2, eyeIn: [.1, .4],
-      top: [[0, .34], [.3, .04], [.75, .18], [1, .36]], bot: [[0, .66], [.3, .96], [.75, .82], [1, .64]],
-      tail: 'M-6 50 L36 8 C28 36 28 64 36 92 Z' },
-    whale: { words: 'whale', w: 2.2, eyeIn: [.1, .52],
-      top: [[0, .2], [.3, .02], [.7, .18], [1, .42]], bot: [[0, .8], [.3, .96], [.7, .88], [1, .68]],
+    fish: { words: 'fish minnow trout carp salmon', line: 0, eye: [-22, 42],
+      head: 'M-2 22 C-24 24 -44 40 -46 50 C-44 60 -24 76 -2 78 Z',
+      top: [[0, .2], [.3, .04], [.75, .14], [1, .26]], bot: [[0, .8], [.3, .96], [.75, .86], [1, .74]],
+      tail: 'M-4 50 L38 6 C30 36 30 64 38 94 Z' },
+    whale: { words: 'whale', line: 0, eye: [-26, 46],
+      head: 'M-2 10 C-34 10 -56 30 -56 52 C-56 72 -34 88 -2 88 Z',
+      top: [[0, .1], [.3, .02], [.7, .12], [1, .3]], bot: [[0, .9], [.3, .98], [.7, .92], [1, .78]],
       tail: 'M-6 54 C10 50 20 30 14 4 C26 16 36 14 44 0 C48 30 30 68 -6 66 Z' },
-    snake: { words: 'snake serpent worm eel caterpillar', w: 2.6, eye: [-14, 22],
-      top: [[0, .06], [.25, .3], [.5, .04], [.75, .3], [1, .26]], bot: [[0, .66], [.25, .96], [.5, .66], [.75, .96], [1, .78]],
+    snake: { words: 'snake serpent worm eel caterpillar', eye: [-14, 22],
+      top: [[0, .04], [.25, .18], [.5, .04], [.75, .18], [1, .12]], bot: [[0, .82], [.25, .96], [.5, .82], [.75, .96], [1, .9]],
       head: 'M-2 4 C-16 0 -32 12 -32 30 C-32 46 -16 62 -2 66 Z M-31 28 L-52 20 L-42 30 L-52 40 L-31 33 Z',
       tail: 'M-3 28 C20 34 40 52 58 58 C40 66 18 76 -3 76 Z' },
-    crocodile: { words: 'crocodile alligator lizard', w: 2.4, eye: [-28, 30], legs: [[.12, 18, 12], [.26, 18, 12], [.74, 18, 12], [.88, 18, 12]],
+    crocodile: { words: 'crocodile alligator lizard', eye: [-28, 30], legs: [[.12, 18, 12], [.26, 18, 12], [.74, 18, 12], [.88, 18, 12]],
       top: [[0, .2], [.5, .12], [1, .22]], bot: [[0, .82], [.5, .86], [1, .8]],
       head: 'M-2 22 C-12 16 -24 14 -36 20 L-100 40 C-106 42 -106 50 -100 51 L-62 54 L-100 60 C-106 62 -104 69 -98 69 L-2 78 Z',
       tail: 'M-3 24 C30 28 62 50 96 72 C62 80 30 80 -3 80 Z' },
-    squirrel: { words: 'squirrel', w: 1.9, eye: [-36, 34], legs: [[.2, 16, 14], [.8, 16, 20]],
+    squirrel: { words: 'squirrel', eye: [-36, 34], legs: [[.2, 16, 14], [.8, 16, 20]],
       head: 'M-2 26 C-12 18 -22 16 -26 18 L-22 -6 L-36 16 C-40 18 -44 22 -46 26 L-62 42 C-65 48 -58 54 -52 52 L-30 58 C-18 64 -8 64 -2 62 Z',
       tail: 'M-3 84 C30 92 62 60 56 18 C52 -14 20 -24 8 -2 C22 -2 32 12 28 32 C24 50 10 56 -3 54 Z' },
   };
   Object.assign(CAL, {
-    grass: { words: 'grass grassy meadow lawn reed hay straw', w: 1.9, blades: 1, top: [[0, .34], [.5, .28], [1, .34]], bot: [[0, 1], [1, 1]] },
-    tree: { words: 'tree forest oak pine fir willow elm beech', w: 1.9, line: 0,
+    grass: { words: 'grass grassy meadow lawn reed hay straw', blades: 1, top: [[0, .34], [.5, .28], [1, .34]], bot: [[0, 1], [1, 1]] },
+    tree: { words: 'tree forest oak pine fir willow elm beech', line: 0,
       top: [[0, .42], [.2, .1], [.5, 0], [.8, .1], [1, .42]], bot: [[0, .6], [.2, .9], [.5, .96], [.8, .9], [1, .6]],
       under: [[.5, 'M-9 -8 L-11 54 L-26 64 L26 64 L11 54 L9 -8 Z']] },
-    house: { words: 'house cottage hut', w: 1.7, straight: 1, roof: 1, top: [[0, .46], [.5, 0], [1, .46]], bot: [[0, 1], [1, 1]],
+    house: { words: 'house cottage hut', straight: 1, roof: 1, top: [[0, .46], [.5, 0], [1, .46]], bot: [[0, 1], [1, 1]],
       over: [[.8, 'M-8 8 L-8 -34 L8 -34 L8 8 Z']] },
-    boat: { words: 'boat ship', w: 2.2, line: 0, top: [[0, .3], [1, .3]], bot: [[0, .46], [.16, .94], [.84, .94], [1, .46]],
+    boat: { words: 'boat ship', line: 0, top: [[0, .3], [1, .3]], bot: [[0, .72], [.14, .96], [.86, .96], [1, .72]],
       over: [[.5, 'M-3 4 L-3 -96 L3 -96 L3 4 Z M9 -92 L62 -12 L9 -12 Z M-9 -80 L-48 -12 L-9 -12 Z']] },
-    sun: { words: 'sun sunshine sunny', w: 1.5, fixed: 1, rays: 12, line: 0,
+    sun: { words: 'sun sunshine sunny', sq: .8, rays: 12, line: 0,
       top: [[0, .3], [.22, .05], [.5, 0], [.78, .05], [1, .3]], bot: [[0, .7], [.22, .95], [.5, 1], [.78, .95], [1, .7]] },
-    cloud: { words: 'cloud cloudy', w: 2.2, line: 0,
-      top: [[0, .56], [.12, .3], [.25, .38], [.4, .05], [.6, .14], [.74, 0], [.88, .3], [1, .56]], bot: [[0, .82], [.1, .96], [.9, .96], [1, .82]] },
-    umbrella: { words: 'umbrella parasol', w: 1.7, line: 0,
-      top: [[0, .46], [.2, .12], [.5, 0], [.8, .12], [1, .46]], bot: [[0, .78], [.125, .64], [.25, .78], [.375, .64], [.5, .78], [.625, .64], [.75, .78], [.875, .64], [1, .78]],
+    cloud: { words: 'cloud cloudy', line: 0,
+      top: [[0, .3], [.14, .14], [.28, .2], [.42, .03], [.6, .1], [.74, 0], [.88, .14], [1, .3]], bot: [[0, .9], [.1, .98], [.9, .98], [1, .9]] },
+    umbrella: { words: 'umbrella parasol', line: 0,
+      top: [[0, .26], [.2, .08], [.5, 0], [.8, .08], [1, .26]], bot: [[0, .96], [.125, .88], [.25, .96], [.375, .88], [.5, .96], [.625, .88], [.75, .96], [.875, .88], [1, .96]],
       under: [[.5, 'M-3 -8 L3 -8 L3 60 C3 86 -30 86 -30 60 L-23 60 C-23 77 -3 77 -3 60 Z']] },
-    key: { words: 'key', w: 2.2, line: 0, eye: [-34, 50, 13], top: [[0, .24], [1, .24]], bot: [[0, .76], [1, .76]],
+    key: { words: 'key', line: 0, eye: [-34, 50, 13], top: [[0, .24], [1, .24]], bot: [[0, .76], [1, .76]],
       head: 'M-3 50 C-3 92 -65 92 -65 50 C-65 8 -3 8 -3 50 Z', under: [[.72, 'M-7 -3 L-7 30 L7 30 L7 -3 Z'], [.93, 'M-7 -3 L-7 22 L7 22 L7 -3 Z']] },
-    egg: { words: 'egg', w: 1.35, fixed: 1, line: 0, top: [[0, .3], [.25, .05], [.6, 0], [1, .26]], bot: [[0, .7], [.25, .95], [.6, 1], [1, .74]] },
-    apple: { words: 'apple', w: 1.4, line: 0, top: [[0, .28], [.25, .04], [.5, .1], [.75, .04], [1, .28]], bot: [[0, .7], [.25, .96], [.5, 1], [.75, .96], [1, .7]],
+    egg: { words: 'egg', sq: .8, line: 0, top: [[0, .3], [.25, .05], [.6, 0], [1, .26]], bot: [[0, .7], [.25, .95], [.6, 1], [1, .74]] },
+    apple: { words: 'apple', line: 0, top: [[0, .28], [.25, .04], [.5, .1], [.75, .04], [1, .28]], bot: [[0, .7], [.25, .96], [.5, 1], [.75, .96], [1, .7]],
       over: [[.5, 'M-3 8 L-1 -24 L5 -24 L3 8 Z M5 -15 C15 -33 36 -33 43 -20 C30 -6 13 -6 5 -15 Z']] },
-    basket: { words: 'basket bucket pail', w: 1.7, line: 0, top: [[0, .22], [1, .22]], bot: [[0, .6], [.13, 1], [.87, 1], [1, .6]],
+    basket: { words: 'basket bucket pail', line: 0, top: [[0, .22], [1, .22]], bot: [[0, .82], [.1, 1], [.9, 1], [1, .82]],
       over: [[.5, 'M-56 8 C-56 -70 56 -70 56 8 L47 8 C47 -56 -47 -56 -47 8 Z']] },
-    cart: { words: 'cart wagon carriage coach', w: 2, line: 0, wheels: [[.2, 24], [.8, 24]], top: [[0, .06], [1, .06]], bot: [[0, .74], [1, .74]],
+    cart: { words: 'cart wagon carriage coach', line: 0, wheels: [[.2, 24], [.8, 24]], top: [[0, .06], [1, .06]], bot: [[0, .74], [1, .74]],
       head: 'M-2 52 L-64 70 L-62 78 L-2 64 Z' },
-    crown: { words: 'crown', w: 1.9, straight: 1, bot: [[0, .92], [1, .92]],
-      top: [[0, 0], [.125, .4], [.25, .04], [.375, .4], [.5, 0], [.625, .4], [.75, .04], [.875, .4], [1, 0]] },
-    balloon: { words: 'balloon', w: 1.4, line: 0, top: [[0, .3], [.25, .04], [.6, 0], [1, .28]], bot: [[0, .7], [.25, .96], [.6, 1], [1, .72]],
+    crown: { words: 'crown', straight: 1, bot: [[0, .92], [1, .92]],
+      top: [[0, 0], [.125, .2], [.25, .02], [.375, .2], [.5, 0], [.625, .2], [.75, .02], [.875, .2], [1, 0]] },
+    balloon: { words: 'balloon', line: 0, top: [[0, .3], [.25, .04], [.6, 0], [1, .28]], bot: [[0, .7], [.25, .96], [.6, 1], [1, .72]],
       under: [[.5, 'M-7 -3 L0 9 L7 -3 Z M-2 7 C10 32 -12 54 0 82 L4 81 C-8 54 14 32 2 7 Z']] },
-    teapot: { words: 'teapot kettle', w: 1.6, top: [[0, .3], [.25, .06], [.5, .02], [.75, .06], [1, .3]], bot: [[0, .8], [.2, .96], [.8, .96], [1, .8]],
+    teapot: { words: 'teapot kettle', top: [[0, .3], [.25, .06], [.5, .02], [.75, .06], [1, .3]], bot: [[0, .8], [.2, .96], [.8, .96], [1, .8]],
       head: 'M-2 62 C-20 60 -32 42 -46 20 L-58 27 C-44 52 -32 80 -2 82 Z', tail: 'M-3 22 C44 12 44 88 -3 78 L-3 66 C24 72 24 28 -3 34 Z',
       over: [[.5, 'M-12 6 C-12 -16 12 -16 12 6 Z']] },
-    bed: { words: 'bed', w: 3, top: [[0, .32], [1, .32]], bot: [[0, .8], [1, .8]],
+    bed: { words: 'bed', top: [[0, .32], [1, .32]], bot: [[0, .8], [1, .8]],
       head: 'M-2 86 L-2 -12 C-2 -26 -18 -26 -18 -12 L-18 122 L-7 122 L-7 86 Z', tail: 'M-3 86 L-3 12 C-3 0 12 0 12 12 L12 122 L2 122 L2 86 Z',
       over: [[.13, 'M-16 4 C-16 -18 20 -18 20 4 Z']] },
-    table: { words: 'table', w: 2.4, legs: [[.07, 72, 10], [.93, 72, 10]], roof: 1, top: [[0, .2], [1, .2]], bot: [[0, .7], [1, .7]] },
+    table: { words: 'table', legs: [[.07, 72, 10], [.93, 72, 10]], roof: 1, top: [[0, .2], [1, .2]], bot: [[0, .7], [1, .7]] },
   });
   // how far down an edge is at a point across the body, with rounded joins between its points (or corners)
   function edge(pts, u) {
@@ -190,16 +192,24 @@ const kids = (() => {
     const [a, ya] = pts[k - 1], [b, yb] = pts[k], t = Math.min(1, Math.max(0, (u - a) / (b - a || 1)));
     return ya + (yb - ya) * (pts.straight ? t : t * t * (3 - 2 * t));
   }
-  // the word drawn as the animal: an SVG picture whose body is nothing but the word's letters
+  // the word drawn as the animal: an SVG picture whose body is the word, in full ink, with the rest of the
+  // drawing in a lighter tone so that the letters are what the eye reads first
   function calligram(word, kind) {
     const A = CAL[kind], G = typeof KGLYPHS !== 'undefined' ? KGLYPHS : null, chars = [...word];
     if (!A || !G || !chars.length || chars.some(c => !G[c])) return null;
-    const top = A.top || BACK, bot = A.bot || BELLY, W = 100 * A.w * (A.fixed ? 1 : Math.min(1.5, Math.max(.7, chars.length / 6))), gap = .014;
+    const top = A.top || BACK, bot = A.bot || BELLY;
     if (A.straight) top.straight = bot.straight = true;
+    /* Reading comes first. The letters keep the proportions of ordinary (narrow) type: the body is as wide as the
+       word, tall letters stay taller than small ones, and the body never gets thinner than THIN of its height,
+       however the outline pinches. */
+    const ASC = -G.l[2], DESC = G.g[4], LINE = .86, THIN = .64, natural = chars.reduce((n, c) => n + G[c][0], 0) / ASC * 100;
+    const W = natural * (A.sq || 1) * Math.min(.7, Math.max(.44, .5 + (5 - chars.length) * .04)), gap = 7 / W;
     const box = [0, 0, W, 100];                                   // grows to hold the head, legs and tail
     const see = (x, y) => { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); };
     const f = n => (Math.round(n * 10) / 10).toString();
-    const pt = (u, v) => { const t = edge(top, u), b = edge(bot, u); return f(u * W) + ' ' + f((t + v * (b - t)) * 100); };
+    const span = u => { let t = edge(top, u), b = edge(bot, u); if (b - t < THIN) { const m = Math.min(1 - THIN / 2, Math.max(THIN / 2, (t + b) / 2)); t = m - THIN / 2; b = m + THIN / 2; } return [t, b]; };
+    const upper = u => span(u)[0] * 100, lower = u => span(u)[1] * 100;
+    const pt = (u, v) => { const [t, b] = span(u); return f(u * W) + ' ' + f((t + v * (b - t)) * 100); };
     // an outline written for the left end, moved along the body; its points widen the picture
     const place = (d, dx, dy = 0) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => { see(+x + dx, +y + dy); return f(+x + dx) + ' ' + f(+y + dy); });
     const dot = (x, y, r) => { see(x - r, y - r); see(x + r, y + r); return `M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; };
@@ -208,7 +218,10 @@ const kids = (() => {
     for (const c of chars) {
       const [adv, l, tp, r, bt, path] = G[c], x1 = x0 + adv / total;
       // each letter fills its own slice of the body, from the upper edge to the lower edge
-      const at = (x, y) => [x0 + gap / 2 + (x - l) / (r - l) * (x1 - x0 - gap), (y - tp) / (bt - tp)];
+      // every letter stands on the same line, as in ordinary type: small letters reach most of the way up, and
+      // the tails of g, p and y hang in the strip kept for them underneath
+      const up = Math.max(0, (tp + ASC) / ASC) * .6;
+      const at = (x, y) => [x0 + gap / 2 + (x - l) / (r - l) * (x1 - x0 - gap), y <= 0 ? up + (y - tp) / -tp * (LINE - up) : LINE + Math.min(1, y / DESC) * (1 - LINE)];
       let cur = [0, 0], start = [0, 0];
       for (const m of path.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
         const n = m[2].trim() ? m[2].trim().split(' ').map(Number) : [];
@@ -228,49 +241,48 @@ const kids = (() => {
       }
       x0 = x1;
     }
-    if (A.eyeIn) d += dot(A.eyeIn[0] * W, (edge(top, A.eyeIn[0]) + A.eyeIn[1] * (edge(bot, A.eyeIn[0]) - edge(top, A.eyeIn[0]))) * 100, 3);
     const parts = [];
     // the belly: a thin line under the letters that ties head, legs and tail together
     if (A.line !== 0 && (A.legs || A.head || A.line === undefined)) {
       let b = ''; const N = 16;
-      for (let k = 0; k <= N; k++) b += (k ? 'L' : 'M') + f(k / N * W) + ' ' + f(edge(bot, k / N) * 100 - 1);
-      for (let k = N; k >= 0; k--) b += 'L' + f(k / N * W) + ' ' + f(edge(bot, k / N) * 100 + 4);
+      for (let k = 0; k <= N; k++) b += (k ? 'L' : 'M') + f(k / N * W) + ' ' + f(lower(k / N) + 4);
+      for (let k = N; k >= 0; k--) b += 'L' + f(k / N * W) + ' ' + f(lower(k / N) + 9);
       parts.push(b + 'Z');
     }
     for (const [u, len, wd] of A.legs || []) {
-      const x = u * W, y = edge(bot, u) * 100, r = wd / 2; see(x - r, y + len); see(x + r, y + len);
+      const x = u * W, y = lower(u) + 5, r = wd / 2; see(x - r, y + len); see(x + r, y + len);
       parts.push(`M${f(x - r)} ${f(y)}V${f(y + len - r)}a${r} ${r} 0 0 0 ${wd} 0V${f(y)}Z`);
     }
     for (let k = 0; k < (A.spikes || 0); k++) {                    // prickles standing on the back
-      const u = (k + .5) / A.spikes, x = u * W, y = edge(top, u) * 100, lean = (u - .5) * 26; see(x + lean, y - 22);
-      parts.push(`M${f(x - 7)} ${f(y + 3)}L${f(x + lean)} ${f(y - 22)}L${f(x + 7)} ${f(y + 3)}Z`);
+      const u = (k + .5) / A.spikes, x = u * W, y = upper(u) - 4, lean = (u - .5) * 26; see(x + lean, y - 24);
+      parts.push(`M${f(x - 7)} ${f(y)}L${f(x + lean)} ${f(y - 24)}L${f(x + 7)} ${f(y)}Z`);
     }
     if (A.roof) {                                                  // a line along the upper edge, a little wider than the body
       let b = ''; const N = 16, o = 9, at = k => f(-o + k / N * (W + 2 * o)) + ' ';
-      for (let k = 0; k <= N; k++) b += (k ? 'L' : 'M') + at(k) + f(edge(top, k / N) * 100 - 7);
-      for (let k = N; k >= 0; k--) b += 'L' + at(k) + f(edge(top, k / N) * 100 - 1);
-      see(-o, 0); see(W + o, -7); parts.push(b + 'Z');
+      for (let k = 0; k <= N; k++) b += (k ? 'L' : 'M') + at(k) + f(upper(k / N) - 10);
+      for (let k = N; k >= 0; k--) b += 'L' + at(k) + f(upper(k / N) - 4);
+      see(-o, 0); see(W + o, -10); parts.push(b + 'Z');
     }
     for (let k = 0, n = A.blades ? chars.length * 2 + 3 : 0; k < n; k++) {   // blades of grass, each its own height and lean
-      const u = (k + .5) / n, x = u * W, y = edge(top, u) * 100 + 5, h = 46 + (k * 37) % 7 * 10, lean = 10 + ((k * 53) % 9 - 4) * 5;
+      const u = (k + .5) / n, x = u * W, y = upper(u) - 3, h = 46 + (k * 37) % 7 * 10, lean = 10 + ((k * 53) % 9 - 4) * 5;
       see(x + lean, y - h); see(x - 5, y);
       parts.push(`M${f(x - 4.5)} ${f(y)}Q${f(x - 3)} ${f(y - h * .6)} ${f(x + lean)} ${f(y - h)}Q${f(x + 4)} ${f(y - h * .5)} ${f(x + 4.5)} ${f(y)}Z`);
     }
     for (let k = 0; k < (A.rays || 0); k++) {                      // points all round, like the sun's rays
       const a = k / A.rays * 2 * Math.PI, cx = W / 2, c = Math.cos(a), sn = Math.sin(a), p = (r, t) => [cx + (W / 2 + r) * c - t * sn, 50 + (50 + r) * sn + t * c];
-      const q = [p(8, -6), p(34, 0), p(8, 6)]; q.forEach(z => see(...z));
+      const q = [p(10, -7), p(38, 0), p(10, 7)]; q.forEach(z => see(...z));
       parts.push('M' + q.map(z => f(z[0]) + ' ' + f(z[1])).join('L') + 'Z');
     }
-    for (const [u, r] of A.wheels || []) parts.push(dot(u * W, edge(bot, u) * 100 + r * .55, r) + dot(u * W, edge(bot, u) * 100 + r * .55, r * .36));
-    for (const [u, q] of A.over || []) parts.push(place(q, u * W, edge(top, u) * 100));
-    for (const [u, q] of A.under || []) parts.push(place(q, u * W, edge(bot, u) * 100));
-    if (A.head) parts.push(place(A.head, -3) + (A.eye ? dot(A.eye[0] - 3, A.eye[1], A.eye[2] || 3.6) : ''));
-    for (const [x, y, r] of A.dots || []) parts.push(dot(x - 3, y, r));
-    if (A.tail) parts.push(place(A.tail, W + 3));
+    for (const [u, r] of A.wheels || []) parts.push(dot(u * W, lower(u) + r + 6, r) + dot(u * W, lower(u) + r + 6, r * .36));
+    for (const [u, q] of A.over || []) parts.push(place(q, u * W, upper(u) - 4));
+    for (const [u, q] of A.under || []) parts.push(place(q, u * W, lower(u) + 5));
+    if (A.head) parts.push(place(A.head, -5) + (A.eye ? dot(A.eye[0] - 5, A.eye[1], A.eye[2] || 4) : ''));
+    for (const [x, y, r] of A.dots || []) parts.push(dot(x - 5, y, r));
+    if (A.tail) parts.push(place(A.tail, W + 5));
     const [bx, by, bx2, by2] = [box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], h = by2 - by;
     // --h: how tall the whole animal is in body heights;  --b: how far it reaches below the body
     return `<svg class="kcal k-${kind}" viewBox="${f(bx)} ${f(by)} ${f(bx2 - bx)} ${f(h)}" style="--w:${((bx2 - bx) / h).toFixed(3)};--h:${(h / 100).toFixed(3)};--b:${((by2 - 100) / 100).toFixed(3)}" aria-hidden="true">`
-      + `<path fill-rule="evenodd" d="${d}"/>` + parts.map(q => `<path fill-rule="evenodd" d="${q}"/>`).join('') + '</svg>';
+      + `<path fill-rule="evenodd" d="${d}"/>` + '<g class="kpart">' + parts.map(q => `<path fill-rule="evenodd" d="${q}"/>`).join('') + '</g>' + '</svg>';
   }
   // size words describe things rather than act, so they only move for the younger bands
   const SIZE = { grow: 'big bigger biggest large larger largest huge enormous giant gigantic immense tremendous',

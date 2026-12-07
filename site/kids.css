@@ -415,6 +415,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kcalw{display:inline-block;margin:0 .1em;vertical-align:calc(var(--body) * -.06)}
 .kcal{display:block;height:calc(var(--body) * var(--h));width:auto;aspect-ratio:var(--w);margin-bottom:calc(var(--body) * var(--b) * -1);
   overflow:visible;fill:currentColor;transform-origin:50% 100%}
+.kcal .kpart{opacity:.42}   /* the word is what you read; the head, legs and tail stand back */
 .kw.now[data-m=cal]{color:var(--kacc)}
 .kw.r[data-m=cal] .kcal{animation:krock 2.8s ease-in-out infinite alternate}
 .kw.go[data-m=cal] .kcal{animation:kcalin var(--dur) var(--spring) backwards,krock 2.8s ease-in-out var(--dur) infinite alternate}
