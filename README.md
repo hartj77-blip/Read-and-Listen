@@ -68,7 +68,7 @@ owner only). Decorations (drop caps, ornaments, repeats) are skipped and the fir
 
 ## Use
 
-- Site: https://hartj77-blip.github.io/ReadListn/ (forks: `https://<owner>.github.io/<repo>/`)
+- Site: https://hartj77-blip.github.io/Read-and-Listen/ (forks: `https://<owner>.github.io/<repo>/`)
 - Request a book from the site, or run the **Sync a LibriVox book** workflow by hand from the Actions tab
   (fields: archive.org id, optional Gutenberg number, Whisper model).
 - If the match is poor (a different translation or edition), request again with a Gutenberg number on the
