@@ -33,7 +33,7 @@ const kids = (() => {
     crack: 'crack cracked snap smash split shatter break broke broken burst',
     sharp: 'sharp sharply sharpen needle pointy pointed claw jagged',
     spiky: 'spike spiky prickly prickle prick thorn thorny bristle bristly hedgehog porcupine thistle holly cactus spine spiny',
-    leafy: 'leaf leaves leafy flower flowery blossom bloom petal bud sprout garden ivy vine fern moss mossy grass grassy meadow ' +
+    leafy: 'leaf leaves leafy flower flowery blossom bloom petal bud sprout garden ivy vine fern moss mossy ' +
            'daisy tulip clover lettuce cabbage parsley',
     snow: 'snow snowy snowflake snowball frost frosty ice icy icicle freeze froze frozen chilly',
     quiet: 'whisper softly quiet quietly quieter hush murmur mutter rustle sigh silent silently silence gently',
@@ -55,15 +55,32 @@ const kids = (() => {
     hug: 'hug cuddle snuggle nestle kiss cling clung clasp',
     flip: 'upside topsy',
   };
+  // silhouettes: the word takes the shape of the thing it names (grass stands in blades and blows in the wind)
+  const SHAPE = {
+    grass: 'grass grassy meadow lawn reed hay straw',
+    tree: 'tree forest oak pine fir willow elm beech',
+    peak: 'hill mountain peak',
+    sea: 'sea ocean river brook tide billow lake pond',
+    snake: 'snake serpent worm eel caterpillar',
+    fish: 'fish minnow trout carp salmon',
+    wings: 'bird butterfly moth wing sparrow robin owl eagle dove lark gull',
+    fire: 'fire fiery flame blaze bonfire candle burn burnt',
+    rain: 'rain rainy raindrop drizzle shower',
+    wind: 'wind windy breeze gale gust',
+    smoke: 'smoke smoky steam mist misty fog foggy',
+    arch: 'rainbow arch bridge',
+    stairs: 'stair staircase ladder',
+  };
   // size words describe things rather than act, so they only move for the younger bands
   const SIZE = { grow: 'big bigger biggest large larger largest huge enormous giant gigantic immense tremendous',
                  tall: 'tall taller tallest high higher highest',
                  shrink: 'small smaller smallest tiny tinier tiniest little littlest wee short shorter shortest',
                  stretch: 'long longer longest wide wider widest', round: 'round', slow: 'slow slowly slower slowest' };
   // words an ending would wrongly turn into a moving word: hoped is not hop + ed, weed is not wee + d
-  const NOT = new Set('hope hoped hopes hoping weed weeds shed sheds winged wing wings longed longing longs'.split(' '));
+  const NOT = new Set('hope hoped hopes hoping weed weeds shed sheds longed longing longs winding winded pined pining'.split(' '));
   const LEX = new Map(), SIZES = new Set();
   for (const [k, ws] of Object.entries(MOVES)) for (const w of ws.split(' ')) LEX.set(w, k);
+  for (const [k, ws] of Object.entries(SHAPE)) for (const w of ws.split(' ')) LEX.set(w, k);
   for (const [k, ws] of Object.entries(SIZE)) for (const w of ws.split(' ')) { LEX.set(w, k); SIZES.add(w); }
   const PRONOUN = new Set('he she they it i we you the a his her their out aloud'.split(' '));
   const ROMAN = /^[IVXLC]+$/;
@@ -98,7 +115,7 @@ const kids = (() => {
   for (const o of Object.values(OFF)) for (const k in o) if (k !== 'exact') o[k] = set(o[k]);
   // some words only move with the right word after them: turned round, but not "it was her turn"
   const ONLY = { turn: set('round around about over somersault somersaults cartwheels') };
-  const NEG = set('not never cannot neither nor without'), GOES = set('help only stopped stop ceased'), THING = set('leafy snow spiky sharp');   // things stay what they are when denied
+  const NEG = set('not never cannot neither nor without'), GOES = set('help only stopped stop ceased'), THING = set('leafy snow spiky sharp ' + Object.keys(SHAPE).join(' '));   // things stay what they are when denied
   const DET = set('the a an his her its their my your our this that these those him them it me us you');
   // size words that are stressed, or said of the thing itself: so big, how small, it was tiny
   const STRESS = set('so very too such how quite most more as was were is are am be been grew grow grows grown became become looked seemed got');
@@ -137,7 +154,8 @@ const kids = (() => {
                  threw: 'throw', thrown: 'throw', ran: 'run' };
   const base = (w, l) => BASE[w] || BASE[l] || l;
   // the effect for word j of a sentence, looking at the words around it. Size words come back as "size:…" when
-  // they are stressed and "plain:…" when they just describe (the little door): the reader plays those more sparingly.
+  // they are stressed and "plain:…" when they just describe (the little door), and silhouettes as "shape:…":
+  // the reader plays those more sparingly.
   function effectAt(ws, j) {
     const raw = ws[j] || '';
     // "sneezed—'Kertyschoo!'" is one token: use the first piece that has an effect
@@ -189,9 +207,9 @@ const kids = (() => {
       const stressed = !named && STRESS.has(prev) || twice || stop || /(er|est)$/.test(l) || !next;
       return (stressed ? 'size:' : 'plain:') + kind;
     }
-    return kind;
+    return SHAPE[kind] ? 'shape:' + kind : kind;
   }
-  const moveOf = w => { const m = effectAt([w], 0); return m && m.replace(/^(size|plain):/, ''); };
+  const moveOf = w => { const m = effectAt([w], 0); return m && m.replace(/^(size|plain|shape):/, ''); };
 
   // "THE TALE OF PETER RABBIT" -> "The Tale of Peter Rabbit"; "BY" -> "by"
   const SMALL = new Set('a an and as at by for in of on or the to with'.split(' '));
@@ -429,7 +447,9 @@ const kids = (() => {
         if (j > u.a) s.append(' ');
         const e = document.createElement('span'); e.className = 'kw'; e.textContent = ws[j] ?? '';
         let mv = kind === 1 ? null : effectAt(ws, j);
-        if (mv && /^(size|plain):/.test(mv)) {
+        if (mv && mv.startsWith('shape:')) {   // a silhouette is a strong picture: each kind once a page
+          mv = mv.slice(6); if (sized.has(mv)) mv = null; else sized.add(mv);
+        } else if (mv && /^(size|plain):/.test(mv)) {
           // size words move for the younger bands only; one that just describes (the little door) moves once a page
           const said = mv.startsWith('plain:'); mv = K.band !== '8-12' ? mv.slice(mv.indexOf(':') + 1) : null;
           if (mv && said) { if (sized.has(mv)) mv = null; else sized.add(mv); }
