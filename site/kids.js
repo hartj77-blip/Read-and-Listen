@@ -31,7 +31,11 @@ const kids = (() => {
           'shriek thunder rumble clang clatter hurrah hooray thud slam bellow screech loud loudly louder loudest bawl grunt ' +
           'groan snarl snort whistle cheer slap smack spank whack',
     crack: 'crack cracked snap smash split shatter break broke broken burst',
-    sharp: 'sharp sharply sharpen spike spiky prickly prickle prick thorn thorny needle pointy claw jagged',
+    sharp: 'sharp sharply sharpen needle pointy pointed claw jagged',
+    spiky: 'spike spiky prickly prickle prick thorn thorny bristle bristly hedgehog porcupine thistle holly cactus spine spiny',
+    leafy: 'leaf leaves leafy flower flowery blossom bloom petal bud sprout garden ivy vine fern moss mossy grass grassy meadow ' +
+           'daisy tulip clover lettuce cabbage parsley',
+    snow: 'snow snowy snowflake snowball frost frosty ice icy icicle freeze froze frozen chilly',
     quiet: 'whisper softly quiet quietly quieter hush murmur mutter rustle sigh silent silently silence gently',
     creep: 'creep crept sneak sneaked tiptoe crawl prowl slink slunk',
     drowsy: 'sleep slept asleep sleepy yawn snore doze dream dreamt drowsy slumber nap snooze tired weary',
@@ -103,6 +107,7 @@ const kids = (() => {
     if (mid && /^\p{Lu}\p{Ll}/u.test(core) && !['loud', 'sneeze'].includes(LEX.get(l))) return null;   // a name: the March Hare
     const next = letters(ws[j + 1] || ''), prev = letters(ws[j - 1] || '');
     if (w === 'fast' && next === 'asleep') return 'drowsy';
+    if (w === 'leaves' && ['he', 'she', 'it', 'who', 'that', 'never', 'then'].includes(prev)) return null;   // she leaves the room
     if (w === 'bark' && ['of', 'birch', 'tree'].includes(prev)) return null;                    // a piece of bark
     if (l === 'long' && (['as', 'so', 'how'].includes(prev) || ['ago', 'as'].includes(next))) return null;   // as long as, long ago
     if (w === 'longer' && ['no', 'any'].includes(prev)) return null;
@@ -179,9 +184,11 @@ const kids = (() => {
   }
 
   // typefaces for the word effects: free Google Fonts, fetched the first time kids mode opens
-  const FONTS = 'https://fonts.googleapis.com/css2?family=Germania+One&family=Lilita+One&family=Titan+One&family=Fredoka:wght@600'
-    + '&family=Big+Shoulders+Display:wght@700&family=Racing+Sans+One&family=Shantell+Sans:wght@600&family=Poiret+One'
-    + '&family=Black+Ops+One&family=IM+Fell+English+SC&display=swap';
+  const FAMILIES = ['Germania One', 'Lilita One', 'Titan One', 'Fredoka:wght@600', 'Big Shoulders Display:wght@700', 'Racing Sans One',
+    'Shantell Sans:wght@600', 'Poiret One', 'Black Ops One', 'IM Fell English SC', 'Rubik Glitch', 'Rubik Wet Paint', 'Rubik Gemstones',
+    'Rubik 80s Fade', 'Rubik Bubbles', 'Rubik Distressed', 'Rubik Vinyl', 'Rubik Spray Paint', 'Comfortaa:wght@400', 'Akronim',
+    'Krona One', 'Sniglet:wght@800', 'Mystery Quest', 'Rubik Beastly', 'Henny Penny', 'Snowburst One'];
+  const FONTS = 'https://fonts.googleapis.com/css2?' + FAMILIES.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap';
   function loadFonts() {
     if (document.getElementById('kidsFonts')) return;
     const l = document.createElement('link'); l.id = 'kidsFonts'; l.rel = 'stylesheet'; l.href = FONTS; document.head.appendChild(l);
@@ -482,5 +489,6 @@ const kids = (() => {
   }
   function onHoldEnd() { clearTimeout(holdT); holdEl?.classList.remove('holding'); holdEl = null; }
 
-  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, loadFonts, get active() { return !!K.book; }, _K: K };
+  // tick is exposed for the video recorder (video/make.js), which drives the reader frame by frame
+  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, loadFonts, fonts: FAMILIES.map(f => f.split(':')[0]), tick, get active() { return !!K.book; }, _K: K };
 })();

@@ -1,5 +1,6 @@
 [
  {"id": "peter_rabbit_potter", "age": "baby"},
+ {"id": "night_before_christmas_ks", "age": "4-8", "cover": "img/14.jpg"},
  {"id": "velveteen_rabbit_librivox", "age": "4-8"},
  {"id": "just_so_kara_librivox", "age": "4-8"},
  {"id": "wizardofoz_pc_librivox", "age": "8-12", "cover": "img/12.jpg"},
@@ -19,5 +20,6 @@
  {"id": "pied_piper_browning", "age": "8-12"},
  {"id": "rip_van_winkle_irving", "age": "8-12"},
  {"id": "sleepyhollow_1206_librivox", "age": "8-12"},
- {"id": "happyprinceothertales_1705_librivox", "age": "8-12"}
+ {"id": "happyprinceothertales_1705_librivox", "age": "8-12"},
+  {"id": "feast_of_lights_lkp", "age": "8-12"}
 ]

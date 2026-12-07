@@ -2,3 +2,9 @@
 __pycache__/
 *.pyc
 .claude/
+video/node_modules/
+video/cache/
+video/out/
+video/youtube-client.json
+video/.youtube-token.json
+video/.drive-token.json

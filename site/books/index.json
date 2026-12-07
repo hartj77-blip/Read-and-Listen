@@ -1,5 +1,19 @@
 [
  {
+  "id": "night_before_christmas_ks",
+  "title": "'Twas the Night Before Christmas",
+  "author": "Clement C. Moore",
+  "reader": "Kara Shallenberg",
+  "duration": 221.07,
+  "match": 0.942,
+  "gutenberg": 17135,
+  "item": "nightbeforechristmas_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 3,
+  "added": 1796655769
+ },
+ {
   "id": "night_before_christmas_moore",
   "title": "'Twas the Night Before Christmas",
   "author": "Clement Clarke Moore",
@@ -11,7 +25,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 0,
-  "added": 1796655045
+  "added": 1796658133
  },
  {
   "id": "princess_of_mars_librivox",
@@ -24,7 +38,7 @@
   "item": "princess_of_mars_librivox",
   "lang": "en",
   "chapters": 29,
-  "added": 1796661300
+  "added": 1796665028
  },
  {
   "id": "alices_adventures_1003",
@@ -51,7 +65,7 @@
   "item": "beyondliesthewub_pc_librivox",
   "lang": "en",
   "chapters": 2,
-  "added": 1796660373
+  "added": 1796665028
  },
  {
   "id": "dead_souls_0910_librivox1",
@@ -77,7 +91,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796655005
+  "added": 1796658123
  },
  {
   "id": "flatland_rg_librivox",
@@ -90,7 +104,7 @@
   "item": "flatland_rg_librivox",
   "lang": "en",
   "chapters": 23,
-  "added": 1796662218
+  "added": 1796665028
  },
  {
   "id": "frankenstein_cs_librivox",
@@ -103,7 +117,7 @@
   "item": "frankenstein_cs_librivox",
   "lang": "en",
   "chapters": 28,
-  "added": 1796662903
+  "added": 1796665028
  },
  {
   "id": "earth_to_moon_version_2_mfs_2012_librivox",
@@ -116,7 +130,7 @@
   "item": "earth_to_moon_version_2_mfs_2012_librivox",
   "lang": "en",
   "chapters": 28,
-  "added": 1796660877
+  "added": 1796665028
  },
  {
   "id": "herland_0806_librivox",
@@ -129,7 +143,7 @@
   "item": "herland_0806_librivox",
   "lang": "en",
   "chapters": 12,
-  "added": 1796660359
+  "added": 1796665028
  },
  {
   "id": "jaccuse_librivox",
@@ -154,7 +168,7 @@
   "item": "journey_centre_earth_1108_librivox",
   "lang": "en",
   "chapters": 44,
-  "added": 1796660922
+  "added": 1796665028
  },
  {
   "id": "just_so_kara_librivox",
@@ -181,7 +195,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 2,
-  "added": 1796655194
+  "added": 1796658158
  },
  {
   "id": "max_und_moritz_librivox",
@@ -206,7 +220,7 @@
   "item": "omnilingual_librivox",
   "lang": "en",
   "chapters": 5,
-  "added": 1796660079
+  "added": 1796665028
  },
  {
   "id": "rip_van_winkle_irving",
@@ -220,7 +234,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 5,
-  "added": 1796656994
+  "added": 1796658241
  },
  {
   "id": "second_variety_1004_librivox",
@@ -233,7 +247,7 @@
   "item": "second_variety_1004_librivox",
   "lang": "en",
   "chapters": 2,
-  "added": 1796660043
+  "added": 1796665028
  },
  {
   "id": "call_of_the_wild",
@@ -258,7 +272,7 @@
   "item": "country_of_the_blind_and_other_stories_2301_librivox",
   "lang": "en",
   "chapters": 1,
-  "added": 1796660003
+  "added": 1796665028
  },
  {
   "id": "defenders_pc_librivox",
@@ -271,7 +285,7 @@
   "item": "defenders_pc_librivox",
   "lang": "en",
   "chapters": 4,
-  "added": 1796659916
+  "added": 1796665028
  },
  {
   "id": "emperors_new_clothes_andersen",
@@ -284,7 +298,20 @@
   "item": "andersensfairy_1307_librivox",
   "lang": "en",
   "chapters": 1,
-  "added": 1796656420
+  "added": 1796658178
+ },
+ {
+  "id": "feast_of_lights_lkp",
+  "title": "The Feast of Lights",
+  "author": "Emma Lazarus",
+  "reader": "Lucy Perry",
+  "duration": 176.88,
+  "match": 0.867,
+  "gutenberg": 3473,
+  "item": "feastoflights_1112_librivox",
+  "lang": "en",
+  "chapters": 1,
+  "added": 1796656035
  },
  {
   "id": "men_moon_mfs_librivox",
@@ -297,7 +324,7 @@
   "item": "men_moon_mfs_librivox",
   "lang": "en",
   "chapters": 26,
-  "added": 1796660842
+  "added": 1796665028
  },
  {
   "id": "giftofmagi",
@@ -323,7 +350,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796655138
+  "added": 1796658150
  },
  {
   "id": "happyprinceothertales_1705_librivox",
@@ -348,7 +375,7 @@
   "item": "invisible_man_librivox",
   "lang": "en",
   "chapters": 29,
-  "added": 1796660720
+  "added": 1796665028
  },
  {
   "id": "island_moreau_librivox",
@@ -361,7 +388,7 @@
   "item": "island_moreau_librivox",
   "lang": "en",
   "chapters": 24,
-  "added": 1796660434
+  "added": 1796665028
  },
  {
   "id": "sleepyhollow_1206_librivox",
@@ -374,7 +401,7 @@
   "item": "sleepyhollow_1206_librivox",
   "lang": "en",
   "chapters": 3,
-  "added": 1796656224
+  "added": 1796658197
  },
  {
   "id": "lost_world_mfs_librivox",
@@ -387,7 +414,7 @@
   "item": "lost_world_mfs_librivox",
   "lang": "en",
   "chapters": 20,
-  "added": 1796661535
+  "added": 1796665028
  },
  {
   "id": "owl_and_pussycat_lear",
@@ -401,7 +428,7 @@
   "cover": "img/01.png",
   "lang": "en",
   "chapters": 1,
-  "added": 1796655075
+  "added": 1796658139
  },
  {
   "id": "pied_piper_browning",
@@ -415,7 +442,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 17,
-  "added": 1796656452
+  "added": 1796658214
  },
  {
   "id": "the_star_wells",
@@ -428,7 +455,7 @@
   "item": "country_of_the_blind_and_other_stories_2301_librivox",
   "lang": "en",
   "chapters": 1,
-  "added": 1796659904
+  "added": 1796665028
  },
  {
   "id": "three_little_pigs_librivox",
@@ -442,7 +469,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796654940
+  "added": 1796658114
  },
  {
   "id": "benjamin_bunny_potter",
@@ -456,7 +483,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796654711
+  "added": 1796658074
  },
  {
   "id": "jemima_puddleduck_potter",
@@ -470,7 +497,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 2,
-  "added": 1796654802
+  "added": 1796658087
  },
  {
   "id": "jeremy_fisher_potter",
@@ -484,7 +511,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796654863
+  "added": 1796658101
  },
  {
   "id": "peter_rabbit_potter",
@@ -512,7 +539,7 @@
   "cover": "img/01.jpg",
   "lang": "en",
   "chapters": 1,
-  "added": 1796654636
+  "added": 1796658060
  },
  {
   "id": "time_machine_ms_librivox",
@@ -525,7 +552,7 @@
   "item": "time_machine_ms_librivox",
   "lang": "en",
   "chapters": 18,
-  "added": 1796660532
+  "added": 1796665028
  },
  {
   "id": "ugly_duckling_andersen",
@@ -539,7 +566,7 @@
   "cover": "img/01.png",
   "lang": "en",
   "chapters": 1,
-  "added": 1796655434
+  "added": 1796658170
  },
  {
   "id": "variable_man_1005_librivox",
@@ -552,7 +579,7 @@
   "item": "variable_man_1005_librivox",
   "lang": "en",
   "chapters": 4,
-  "added": 1796660240
+  "added": 1796665028
  },
  {
   "id": "velveteen_rabbit_librivox",
@@ -593,7 +620,7 @@
   "item": "20000_leagues_under_the_seas_librivox",
   "lang": "en",
   "chapters": 47,
-  "added": 1796664706
+  "added": 1796665028
  },
  {
   "id": "war_worlds_solo_librivox",
@@ -606,6 +633,6 @@
   "item": "war_worlds_solo_librivox",
   "lang": "en",
   "chapters": 27,
-  "added": 1796660635
+  "added": 1796665028
  }
 ]
