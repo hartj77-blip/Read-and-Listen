@@ -34,6 +34,7 @@ const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
 const TITLE_MIN = 6;        // seconds the title card shows at least
 const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
 const SPLIT_AFTER = 35 * 60;
+const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins its neighbour
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
@@ -156,6 +157,13 @@ function librivox(book) {
 }
 
 /* ---------- what goes in each video ---------- */
+// "01 - Part 1" -> "Part 1"; "Contents. · The Happy Prince." -> "The Happy Prince"; "HOW THE CAMEL GOT HIS HUMP · NOW this is…" ->
+// "How the Camel Got His Hump": a heading joins the lines run together with it, of which contents lists and body text are dropped
+function chapterName(t) {
+  const bits = String(t).split(' · ').map(b => b.replace(/^\d+\s*[-.:]?\s*/, '').replace(/[.:]\s*$/, '').trim())
+    .filter(b => b && b.length <= 60 && !/^(contents|illustrations|list of illustrations)$/i.test(b));
+  return (bits.length ? bits : [String(t)]).map(titleCase).join(' · ');
+}
 // Times on the book's audio timeline (all parts end to end, in seconds) and on the video's own clock.
 function plan(B, o) {
   const { book } = B, cues = book.cues, total = book.parts.reduce((s, p) => s + p.d, 0);
@@ -164,28 +172,46 @@ function plan(B, o) {
   const cueT = i => cues[i][0] / 100;
   const cueEnd = i => (cues[i][0] + cues[i][4][cues[i][4].length - 1]) / 100 + 0.6;
   const chapters = (book.chapters || []).filter(c => c.c < cues.length);
+  // When a heading is timed into the end of the previous file (LibriVox's closing words), the chapter really starts
+  // with the file its first line is in.
+  const startT = c => { const n = c + 1 < cues.length ? c + 1 : c, q = partAt(cueT(n));
+    return cues[c][2] && q > partAt(cueT(c)) ? offs[q] : cueT(c); };
   const mode = o.mode || (total > SPLIT_AFTER && chapters.length > 1 ? 'episodes' : 'single');
-  const groups = mode === 'single' || chapters.length < 2 ? [{ c0: 0, c1: cues.length, chs: chapters }]
-    : chapters.map((c, k) => ({ c0: c.c, c1: k + 1 < chapters.length ? chapters[k + 1].c : cues.length, chs: [c], n: k + 1 }));
+  let groups = mode === 'single' || chapters.length < 2 ? [{ c0: 0, c1: cues.length, chs: chapters }]
+    : chapters.map((c, k) => ({ c0: c.c, c1: k + 1 < chapters.length ? chapters[k + 1].c : cues.length, chs: [c] }));
+  // a title page, contents or a one-minute chapter is no episode of its own: it joins the next one (the last, the one before)
+  const spoken = g => cueEnd(g.c1 - 1) - startT(g.c0);
+  for (let k = 0; groups.length > 1 && k < groups.length; ) {
+    if (spoken(groups[k]) >= MIN_EPISODE) { k++; continue; }
+    const j = k + 1 < groups.length ? k + 1 : k - 1, [a, b] = j > k ? [groups[k], groups[j]] : [groups[j], groups[k]];
+    groups.splice(Math.min(j, k), 2, { c0: a.c0, c1: b.c1, chs: [...a.chs, ...b.chs] });
+    k = Math.max(0, Math.min(j, k) - 1);
+  }
+  if (groups.length > 1) groups.forEach((g, k) => { g.n = k + 1;
+    // the episode is named after its longest chapter
+    const len = c => { const i = g.chs.indexOf(c), e = i + 1 < g.chs.length ? g.chs[i + 1].c : g.c1; return cueEnd(e - 1) - cueT(c.c); };
+    g.main = g.chs.reduce((m, c) => len(c) > len(m) ? c : m, g.chs[0]); });
+  // a part opens with LibriVox's spoken introduction; a chapter that starts near the top of a part plays it under the title card
+  const near = (g, p) => startT(g.c0) - offs[p] < 45;
   const vids = groups.map((g, k) => {
     // start where the part starts when the chapter opens it, so LibriVox's introduction plays under the title card
-    const p = partAt(cueT(g.c0));
-    const opens = !groups.some((h, j) => j < k && partAt(cueT(h.c0)) === p);
-    const a0 = k === 0 ? 0 : opens ? offs[p] : Math.max(0, cueT(g.c0) - 1);
-    const a1 = k + 1 < groups.length ? (() => { const q = partAt(cueT(groups[k + 1].c0));
-      return q !== p && !groups.some((h, j) => j <= k && partAt(cueT(h.c0)) === q) ? offs[q] : Math.max(cueT(groups[k + 1].c0) - 1, cueEnd(g.c1 - 1)); })() : total;
-    const first = cueT(g.c0), last = cueEnd(g.c1 - 1);
+    const p = partAt(startT(g.c0));
+    const opens = near(g, p) && !groups.some((h, j) => j < k && partAt(startT(h.c0)) === p);
+    const a0 = k === 0 ? 0 : opens ? offs[p] : Math.max(0, startT(g.c0) - 1);
+    const a1 = k + 1 < groups.length ? (() => { const h = groups[k + 1], q = partAt(startT(h.c0));
+      return q !== p && near(h, q) && !groups.some((x, j) => j <= k && partAt(startT(x.c0)) === q) ? offs[q] : Math.max(startT(h.c0) - 1, cueEnd(g.c1 - 1)); })() : total;
+    const first = Math.max(a0, startT(g.c0)), last = cueEnd(g.c1 - 1);
     // the video clock: v = lead + (a - a0) / rate
     const lead = Math.max(0, TITLE_MIN - (first - a0) / o.rate);
     const toV = a => lead + (a - a0) / o.rate;
     const titleEnd = toV(first) - 0.25;
     const endStart = Math.min(toV(last) + 1.8, toV(a1));
     const length = Math.max(endStart + END_LEN, toV(a1) + 1.5);
-    const chs = g.chs.map(c => ({ t: titleCase(c.t.replace(/^\d+\s*[-.:]?\s*/, '')), v: Math.max(titleEnd, toV(cueT(c.c)) - 0.6) }));
+    const chs = g.chs.map(c => ({ t: chapterName(c.t), v: Math.max(titleEnd, toV(startT(c.c)) - 0.6) }));
     const readers = [...new Set(book.parts.map((_, i) => i).filter(i => offs[i] < a1 && offs[i] + book.parts[i].d > a0)
       .map(i => B.readers[i]).filter(Boolean))];
     return { n: g.n || 0, a0, a1, lead, titleEnd, endStart, length, chs, readers, picAt: g.c0,
-             chapter: g.n ? chs[0]?.t || `Chapter ${g.n}` : null, last: k === groups.length - 1, count: groups.length };
+             chapter: g.n ? chapterName(g.main.t) || `Chapter ${g.n}` : null, last: k === groups.length - 1, count: groups.length };
   });
   return { total, offs, vids };
 }
