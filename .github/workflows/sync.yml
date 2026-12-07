@@ -171,8 +171,8 @@ jobs:
           git config user.name "read-along-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # other syncs may have pushed meanwhile: start from the newest main each try, add the book, rebuild the index
-          for n in 1 2 3 4 5 6; do
-            git fetch -q origin main && git checkout -q -B publish origin/main
+          for n in $(seq 1 12); do
+            git fetch -q origin main && git checkout -q -f -B publish origin/main && git clean -fdq site/books   # the Sync step left its own index.json edit behind; the book is safe in RUNNER_TEMP
             rm -rf "site/books/$LV" && cp -r "$RUNNER_TEMP/book" "site/books/$LV"
             python3 pipeline/sync.py --reindex
             git add site/books
