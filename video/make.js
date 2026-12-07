@@ -135,7 +135,9 @@ function librivox(book) {
     if (one) res.readers = book.parts.map(() => one[1]);
     const title = String(Array.isArray(meta.title) ? meta.title[0] : meta.title || '');
     let lb = null;
-    for (const t of [...new Set([title, title.replace(/\s*\([^)]*\)\s*$/, '')])]) {
+    // LibriVox sometimes files a title without its leading article ("Visit From Saint Nicholas")
+    const bare = title.replace(/\s*\([^)]*\)\s*$/, '');
+    for (const t of [...new Set([title, bare, bare.replace(/^(A|An|The)\s+/i, '')])]) {
       let api = {};
       try { api = getJSON('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&title=' + encodeURIComponent('^' + t),
                           path.join(dir, 'librivox-' + crypto.createHash('md5').update(t).digest('hex').slice(0, 8) + '.json')); } catch (e) { continue; }
