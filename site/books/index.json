@@ -250,6 +250,19 @@
   "added": 1796665028
  },
  {
+  "id": "taras_bulba_gogol",
+  "title": "Taras Bulba",
+  "author": "Nikolai Vasilievich Gogol",
+  "reader": "",
+  "duration": 17082.57,
+  "match": 0.864,
+  "gutenberg": 1197,
+  "item": "taras_bulba_1703_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796669246
+ },
+ {
   "id": "boxcarchildren_1310_librivox",
   "title": "The Box-Car Children",
   "author": "Gertrude Chandler Warner",
