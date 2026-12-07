@@ -1,0 +1,701 @@
+# Word effects in context: the effect each [[marked]] word should get in kids mode ("-" = none).
+# Sentences are from the kids' books; "…" marks one cut short. Size words are "size:" when stressed and
+# "plain:" when they only describe. Run with: node --test
+
+# the word means something else here, or it did not happen: no effect
+-	But [[round]] the end of a cucumber frame,
+-	… too small for Mr. McGregor, and he was [[tired]] of running after Peter.
+-	… like a flash, Tore open the shutters and [[threw]] up the sash.
+-	For a [[long]] time he lived in the toy
+-	When a child loves you for a long, [[long]] time, not just to play with,
+-	It takes a [[long]] time.
+-	He thought it would be a [[long]] time before this magic called Real
+-	He [[longed]] to become Real, to know what
+-	… it felt like; and yet the idea of [[growing]] shabby and losing his eyes and
+-	But very soon he [[grew]] to like it, for the Boy
+-	… and dream, with the Boy's hands clasped close [[round]] him all night long.
+-	… Boy's hands clasped close round him all night [[long.]]
+-	… Rabbit was left out on the lawn until [[long]] after dusk, and Nana had to
+-	… the candle because the Boy couldn't go to [[sleep]] unless he was there.
+-	"I don't like [[dancing,"]] he said.
+-	But all the while he was [[longing]] to dance, for a funny new
+-	For a [[long]] time he lay very still, watching
+-	Weeks passed, and the little Rabbit [[grew]] very old and shabby, but the
+-	His face [[grew]] very flushed, and he talked in
+-	… rather dull with nothing to do all day [[long.]]
+-	… of pearl and dew-drops, and there were flowers [[round]] her neck and in her hair,
+-	[["Little]] Rabbit," she said, "don't you know
+-	And he might have sat there a [[long]] time, too shy to move, if
+-	… whirling round as the others did, and he [[grew]] so excited that when at last
+-	… Winter, and in the Spring, when the days [[grew]] warm and sunny, the Boy went
+-	… grating in his throat, which he could neither [[cough]] up nor swallow down, prevented him
+-	He won’t [[trot.’]]
+-	Because, five weeks later, there was a heat [[wave]] in the Red Sea, and everybody
+-	He waddled straight into the water and [[blew]] bubbles through his nose, leaving his
+-	Then he danced three times [[round]] the skin and rubbed his hands.
+-	and after another [[long]] time, what with standing half in
+-	… of the trees falling on them, the Giraffe [[grew]] blotchy, and the Zebra grew stripy,
+-	… them, the Giraffe grew blotchy, and the Zebra [[grew]] stripy, and the Eland and the
+-	… grew stripy, and the Eland and the Koodoo [[grew]] darker, with little wavy grey lines
+-	… little wavy grey lines on their backs like [[bark]] on a tree trunk;
+-	‘It’s a [[long]] time since we’ve hunted ‘em.
+-	‘The long and the [[little]] of it is that we don’t
+-	… him immediately and directly, without stopping, for a [[long]] time.
+-	… thing that he found was a Bi-Coloured-Python-Rock-Snake curled [[round]] a rock.
+-	Then the Elephant’s Child [[grew]] all breathless, and panted, and kneeled
+-	… the bank, and knotted himself in a double-clove-hitch [[round]] the Elephant’s Child’s hind legs, and
+-	‘Then you will have to wait a [[long]] time, said the Bi-Coloured-Python-Rock-Snake.
+-	But it never [[grew]] any shorter, and, besides, it made
+-	… Child spanked all his dear families for a [[long]] time, till they were very warm
+-	… shouted at his broad aunt, the Hippopotamus, and [[blew]] bubbles into her ear when she
+-	At last things [[grew]] so exciting that his dear families
+-	They could not [[run]] away, and so Stickly-Prickly curled himself
+-	‘I don’t like this old lady one [[little]] bit,’ said Stickly-Prickly, under the shadow
+-	It’s a great pity that you can’t [[swim,]] Stickly-Prickly.’
+-	Curls up, but can’t [[swim—]] Stickly-Prickly, that’s him!’
+-	‘A [[little]] more practice will make you a
+-	A [[little]] more expression, please, and don’t grunt
+-	A little more expression, please, and don’t [[grunt]] quite so much, or Painted Jaguar
+-	… try that exercise of putting my hind legs [[round]] my ears which you say is
+-	‘But it’s straining your back-plates a [[little.]]
+-	… be melting into one another, and that you’re [[growing]] to look rather more like a
+-	Curls up, but can’t [[swim—]] Slow-Solid, that’s him!’
+-	… to-day, and the one that you said couldn’t [[swim,]] swims, and the one that you
+-	It’s a [[little]] bit of both, and I don’t
+-	I’VE never [[sailed]] the Amazon, I’ve never reached Brazil;
+-	… O Best Beloved, will call him Tegumai, for [[short.]]
+-	… O Best Beloved, will call her Teshumai, for [[short.]]
+-	… own Mummy’s Best Beloved, and she was not [[spanked]] half as much as was good
+-	… busy with his spear-mending that he did not [[turn]] round.
+-	… legs are longer than mine, and you won’t [[fall]] into the beaver-swamp, and ask for
+-	… that his heart was as white as the [[birch-bark]] and that he meant no harm;
+-	… the beautiful bead and seed and shark-tooth necklace [[round]] his neck.
+-	… swell up or burst, but this child doesn’t [[swell]] up or burst, and that important
+-	… my magic shark’s tooth but who does not [[swell]] up or burst, is telling me
+-	Mind you don’t [[fall]] in!
+-	… into the bushes like the wind, with the [[birch-bark]] in his hand, and Taffy sat
+-	… a pure Tewara—smiled politely and handed Teshumai the [[birch-bark.]]
+-	… trouble,’ said her Daddy, and put his arm [[round]] her, so she didn’t care.
+-	… stuck into Daddy’s head—there wasn’t room on the [[birch-bark;]] and those things that Mummy called
+-	The only people who did not [[laugh]] were Teshumai Tewindrow and all the
+-	THERE [[runs]] a road by Merrow Down— A
+-	But long and [[long]] before that time (When bison used
+-	… to stay at home and help hang up [[hides]] to dry on the big drying-poles
+-	… you see?’ said Taffy, scratching away on the [[bark.]]
+-	‘That’s quite easy,’ she said, scratching on the [[bark.]]
+-	… walk most most mousy-quiet, so as not to [[shake]] the banks.’
+-	… yet,’ said Tegumai; ‘not till we’ve gone a [[little]] further.
+-	… sho means the drying-poles where we hang our [[hides.’]]
+-	‘I hate helping to hang heavy, hot, hairy [[hides]] on them.
+-	… I was to help Mummy hang the two [[hides]] on the drying-poles, what would I
+-	Just then a [[drop]] fell on her hand, for the
+-	She got up and danced [[round]] him.
+-	‘Hadn’t we better put a [[little]] bit of stick or something between
+-	… the house and filled the tank from a [[bark]] bucket, and then she ran down
+-	… they were drawn over and over again on [[birch-bark,]] they became plainer and easier, till
+-	and they drew pictures of a [[little]] bit of the winding Wagai river
+-	But towards evening, when people and things [[grow]] restless and tired, there came up
+-	… rocks and lumps of earth that All-the-Elephant-there-was had [[thrown]] up, and they became the great
+-	… ready for her, and she licked her tongue [[round]] a whole forest at a time,
+-	… taken up your attention I should not have [[grown]] tired of waiting and run away,
+-	… up your attention I should not have grown [[tired]] of waiting and run away, and
+-	… children can eat cocoa-nuts like this all day [[long]] when you come up from the
+-	… the twelfth month of every year it shall [[grow]] soft again, to remind you and
+-	… under the water and on land, you will [[grow]] too bold;
+-	… and dig holes with your scissors, you will [[grow]] too greedy, Pau Amma.’
+-	… old Pau Amma was stupidly rude a very [[long]] time ago.
+-	… wild head, and the Woman slipped the plaited [[hide]] halter over it, and Wild Horse
+-	Cat [[grew]] very angry and said, ‘Has Wild
+-	… Wild Woods by his wild lone for a [[long]] time till the Woman forgot all
+-	… had gone away, and the Woman could not [[hush]] it, for it struggled and kicked
+-	… hush it, for it struggled and kicked and [[grew]] black in the face.
+-	… and frolicked all over the Cave till it [[grew]] tired and settled down to sleep
+-	… Still Magic; and by and by the Cave [[grew]] so still that a little wee-wee
+-	Even the First Friend is not [[quick]] enough to catch little mice as
+-	… the Cave, as long as he does not [[pull]] my tail too hard, for always
+-	… house, just as long as they do not [[pull]] his tail too hard.
+-	… oranges are just ripening,—he asked me not to [[stamp,]] and I promised I wouldn’t.’
+-	… quite quiet; but Suleiman-bin-Daoud laughed till the tears [[ran]] down his face at the impudence
+-	‘I don’t believe you one [[little]] bit,’ said the Butterfly’s Wife.
+-	… said the Butterfly, ‘and I don’t want to [[break]] my promise.’
+-	‘No, little brother,’ said Suleiman-bin-Daoud, ‘she will never [[laugh]] at you again,’ and he turned
+-	… there was a most awful thunder-clap, and everything [[grew]] inky-black.
+-	… the Palace and the gardens, without even a [[bump.]]
+-	Not a tree nor a house [[broke]] the broad sweep of flat country
+-	She was thin and gaunt, and never [[smiled,]] now.
+-	Uncle Henry never [[laughed.]]
+-	… that made Dorothy laugh, and saved her from [[growing]] as gray as her other surroundings.
+-	Toto played all day [[long,]] and Dorothy played with him, and
+-	Aunt Em, badly frightened, [[threw]] open the trap-door in the floor
+-	… keeping him up so that he could not [[fall.]]
+-	… and wore well polished boots with a deep [[roll]] of blue at the tops.
+-	… standing silently by, gave a loud shout and [[pointed]] to the corner of the house
+-	Within a [[short]] time she was walking briskly toward
+-	… shall not mind it, for I can't get [[tired.]]
+-	… road began to be rough, and the walking [[grew]] so difficult that the Scarecrow often
+-	… to think of, having been made such a [[little]] while before.
+-	… to eat the corn too, so in a [[short]] time there was a great flock
+-	The Scarecrow, who was never [[tired,]] stood up in another corner and
+-	… girls who was so beautiful that I soon [[grew]] to love her with all my
+-	… close to Dorothy's side, and did not even [[bark]] in return.
+-	[[Little]] Toto, now that he had an
+-	… against the tin it made a cold shiver [[run]] down my back.
+-	… and presently Toto and the Cowardly Lion had [[grown]] to be good friends.
+-	These tears [[ran]] slowly down his face and over
+-	… that she would not be hungry for a [[long]] time.
+-	"We cannot [[fly,]] that is certain; neither can we
+-	… cannot fly, that is certain; neither can we [[climb]] down into this great ditch.
+-	Therefore, if we cannot [[jump]] over it, we must stop where
+-	… "for, if you found that you could not [[jump]] over the gulf, Dorothy would be
+-	… the Lion knew at once he could not [[leap]] across it.
+-	… "I see we are going to live a [[little]] while longer, and I am glad
+-	… the road of yellow brick; and the water [[grew]] so deep that the long poles
+-	… hard on his long pole that it stuck [[fast]] in the mud at the bottom
+-	… raft after me, if you will only hold [[fast]] to the tip of my tail."
+-	… into the water and the Tin Woodman caught [[fast]] hold of his tail, when the
+-	… that were everywhere about; so presently her eyes [[grew]] heavy and she felt she must
+-	… mice came creeping back, and Toto did not [[bark]] again, although he tried to get
+-	She had [[grown]] so fond of the big Lion
+-	… for he had lain among the poppies a [[long]] while, breathing in their deadly fragrance;
+-	… the soft, fresh grass; and it was not [[long]] before they reached the road of
+-	Toto ate a [[little]] of everything, and was glad to
+-	… all night, although of course they could not [[sleep.]]
+-	They had to wait a [[long]] time before the soldier returned.
+-	The soldier now [[blew]] upon a green whistle, and at
+-	… to find them in her country; so she [[blew]] upon a silver whistle that hung
+-	This made her angrier than before, and she [[blew]] her silver whistle twice.
+-	… with a circle of diamonds and rubies running [[round]] it.
+-	… and dented that he could neither move nor [[groan.]]
+-	Dorothy's life became very sad as she [[grew]] to understand that it would be
+-	Now the Wicked Witch had a great [[longing]] to have for her own the
+-	… she had lost one of her pretty shoes, [[grew]] angry, and said to the Witch,
+-	… Tin Woodman began to chop, and in a [[short]] time the tree fell over with
+-	… sorry to have them go, and they had [[grown]] so fond of the Tin Woodman
+-	Dorothy [[blew]] the little whistle she had always
+-	This was many years ago, [[long]] before Oz came out of the
+-	Gayelette made up her mind that when he [[grew]] to be a man she would
+-	When he [[grew]] to manhood, Quelala, as he was
+-	Quelala was much too wise not to [[swim,]] and he was not in the
+-	… was tiresome and wearing, and at last they [[grew]] vexed that Oz should treat them
+-	… the Voice, and Dorothy thought it trembled a [[little.]]
+-	"Hush, my dear," he said; "don't speak so [[loud,]] or you will be overheard—and I
+-	He [[pointed]] to one corner, in which lay
+-	"After a time," continued Oz, "I [[tired]] of that, and became a balloonist."
+-	… I will bear all the unhappiness without a [[murmur,]] if you will give me the
+-	… I may as well continue the part a [[little]] longer."
+-	… the little party was satisfied except Dorothy, who [[longed]] more than ever to get back
+-	"If it won't [[float,"]] remarked Dorothy, "it will be of
+-	"I am [[tired]] of being such a humbug.
+-	… in weight than the air without that it [[pulled]] hard to rise into the sky.
+-	When I remember that a [[short]] time ago I was up on
+-	… are wild beasts in the woods, and a [[race]] of queer men who do not
+-	… with Dorothy," declared the Lion, "for I am [[tired]] of your city and long for
+-	… found the ladder so heavy they could not [[pull]] it up, so the Scarecrow fell
+-	A [[little]] farther on Dorothy met a most
+-	"Don't [[chase]] me! don't chase me!"
+-	"Don't chase me! don't [[chase]] me!"
+-	It was difficult to walk far without [[falling]] into muddy holes, for the grass
+-	ALICE was beginning to get very [[tired]] of sitting by her sister on
+-	How she [[longed]] to get out of that dark
+-	… thought poor Alice, "it would be of very [[little]] use without my shoulders.
+-	… was not here before," said Alice,) and tied [[round]] the neck of the bottle was
+-	… a candle looks like after the candle is [[blown]] out, for she could not remember
+-	Soon her eye [[fell]] on a little glass box that
+-	She ate a [[little]] bit, and said anxiously to herself,
+-	… else'—but, oh dear!" cried Alice with a sudden [[burst]] of tears, "I do wish they
+-	I am so very [[tired]] of being all alone here!"
+-	I am very [[tired]] of swimming about here, O Mouse!"
+-	… "The race is over!" and they all crowded [[round]] it, panting, and asking "But who
+-	… deal of thought, and it stood for a [[long]] time with one finger pressed upon
+-	… finger; and the whole party at once crowded [[round]] her, calling out in a confused
+-	Then they all crowded [[round]] her once more, while the Dodo
+-	… so grave that she did not dare to [[laugh;]] and, as she could not think
+-	In a [[little]] while, however, she again heard a
+-	… ran off at once in the direction it [[pointed]] to, without trying to explain the
+-	She went in without [[knocking,]] and hurried up stairs, in great
+-	… going to leave the room, when her eye [[fell]] upon a little bottle that stood
+-	… me grow large again, for really I'm quite [[tired]] of being such a tiny little
+-	… to herself "That's quite enough—I hope I sha'n't [[grow]] any more—As it is, I can't
+-	… against the door, and the other arm curled [[round]] her head.
+-	… sure; but I think I can kick a [[little!"]]
+-	… knowing what she did, she picked up a [[little]] bit of stick, and held it
+-	… moment to be trampled under its feet, ran [[round]] the thistle again;
+-	However, at last she stretched her arms [[round]] it as far as they would
+-	… which?" she said to herself, and nibbled a [[little]] of the right-hand bit to try
+-	… only things in the kitchen that did not [[sneeze,]] were the cook, and a large
+-	… to get an opportunity of showing off a [[little]] of her knowledge.
+-	"Don't [[grunt,"]] said Alice; "that's not at all
+-	… that," said the Cat, "if you only walk [[long]] enough."
+-	" I call it purring, not [[growling,"]] said Alice.
+-	I've often seen a cat without a [[grin,"]] thought Alice; "but a grin without
+-	The Hatter was the first to [[break]] the silence.
+-	… it stays the same year for such a [[long]] time together."
+-	"I'm getting [[tired]] of this.
+-	"I wasn't [[asleep,"]] he said in a hoarse, feeble
+-	Don't go [[splashing]] paint over me like that!"
+-	… the unjust things——" when his eye chanced to [[fall]] upon Alice, as she stood watching
+-	… pointing to the three gardeners who were lying [[round]] the rose-tree; for, you see, as
+-	… a puzzled expression that she could not help [[bursting]] out laughing:
+-	… fighting for the hedgehogs; and in a very [[short]] time the Queen was in a
+-	… not escape again, and went back for a [[little]] more conversation with her friend.
+-	… surprised to find quite a large crowd collected [[round]] it: there was a dispute going
+-	… by way of keeping up the conversation a [[little.]]
+-	… you're wondering why I don't put my arm [[round]] your waist," the Duchess said after
+-	… Mock Turtle recovered his voice, and, with tears [[running]] down his cheeks, went on again:
+-	"Would you like to see a [[little]] of it?" said the Mock Turtle.
+-	… whiting kindly, but he would not join the [[dance.]]
+-	… would not, could not, would not join the [[dance.]]
+-	… would not, could not, could not join the [[dance.]]
+-	… was dreadfully puzzled by the whole thing, and [[longed]] to change the subject.
+-	… get the trial done," she thought, "and hand [[round]] the refreshments!"
+-	… of the day; and this was of very [[little]] use, as it left no mark
+-	On this the White Rabbit [[blew]] three blasts on the trumpet, and
+-	… first witness," said the King; and the Rabbit [[blew]] three blasts on the trumpet, and
+-	"I wish you wouldn't [[squeeze]] so," said the Dormouse, who was
+-	… a good character, But said I could not [[swim.]]
+-	… them after all. '—— said I could not [[swim]] —' you can't swim can you?"
+-	… said I could not swim —' you can't [[swim]] can you?" he added, turning to
+-	… words don't fit you," said the King, looking [[round]] the court with a smile.
+-	… lies in the beck, With a white counterpane [[round]] his neck, Forty doctors and forty
+-	When they came back very cautiously, peeping [[round]] the tree—there was Old Brown sitting
+-	[[Little]] Benjamin did not very much want
+-	[[Little]] Benjamin sat down beside his cousin
+-	[[Little]] Benjamin said: "It spoils people's clothes
+-	[[Little]] Benjamin said that the first thing
+-	[[Little]] Benjamin said that it was not
+-	This is what those little rabbits saw [[round]] that corner!
+-	[[Little]] Benjamin took one look, and then,
+-	… he sniffed the air, and kept glancing uneasily [[round]] the wood.
+-	While she was inside she heard pattering feet [[round]] the back of the shed.
+-	… with a rustle and a splash amongst the [[rushes]] at the side of the pond.
+-	A [[long]] time ago in a cottage on
+-	… to play and was merry the whole day [[long.]]
+-	… of sunshine in the dusky room; then they [[burst]] into loud laughter and made her
+-	[[“Little]] Fairy Help-You-Out,
+-	[[Little]] Red Riding Hood wandered from her
+-	[[Little]] Red Riding Hood turned around and
+-	[["Little]] Red Riding Hood," said the wicked
+-	In a [[short]] while Little Red Riding Hood knocked
+-	It was a [[long]] time to stay so much by
+-	I'm really beginning to be [[tired]] of it;" but for all that
+-	The shell is hard and will not [[break,"]] said the fond mother, who sat
+-	"Let me see the egg that will not [[break,"]] said the old duck.
+-	"I think I will sit a [[little]] while longer," said the mother.
+-	… a duck are you?" they all said, coming [[round]] him.
+-	… he wanted was permission to lie among the [[rushes]] and drink some of the water
+-	… the two wild geese fell dead among the [[rushes,]] and the water was tinged with
+-	… flocks of wild geese rose up from the [[rushes.]]
+-	… even seated on branches of trees, overlooking the [[rushes.]]
+-	… number of sporting dogs bounded in among the [[rushes,]] which bent beneath them wherever they
+-	… quite still, while the shot rattled through the [[rushes,]] and gun after gun was fired
+-	… door, he began to feel such a great [[longing]] for a swim that he could
+-	The winter [[grew]] colder and colder; he was obliged
+-	… lying one morning in a moor, amongst the [[rushes.]]
+-	… green branches down to the stream, which wound [[round]] a smooth lawn.
+-	… happiness around him; for the great swans swam [[round]] the newcomer and stroked his neck
+-	… from the depths of his heart, "I never [[dreamed]] of such happiness as this while
+-	… glorious colors!” and at the same time they [[pointed]] to the empty frames; for they
+-	… mantle; and how gracefully the scarf hangs!” in [[short,]] no one would allow that he
+-	… they sate in council, At length the Mayor [[broke]] silence: "For a guilder I'd my
+-	… too-long-opened oyster, Save when at noon his paunch [[grew]] mutinous For a plate of turtle
+-	(And here they noticed [[round]] his neck A scarf of red
+-	The world is [[grown]] to one vast drysaltery!
+-	The Piper's face [[fell,]] and he cried, "No trifling!
+-	… last, The door in the mountain side shut [[fast.]]
+-	No; One was lame, And could not [[dance]] the whole of the way; And
+-	He inherited, however, but [[little]] of the martial character of his
+-	… Tartar’s lance, and fish all day without a [[murmur,]] even though he should not be
+-	… his management, acre by acre, until there was [[little]] more left than a mere patch
+-	Times [[grew]] worse and worse with Rip Van
+-	… sharp tongue is the only edged tool that [[grows]] keener with constant use.
+-	For a [[long]] while he used to console himself,
+-	… routed by his termagant wife, who would suddenly [[break]] in upon the tranquillity of the
+-	Panting and fatigued, he [[threw]] himself, late in the afternoon, on
+-	… valleys; he saw that it would be dark [[long]] before he could reach the village,
+-	… the antique Dutch fashion: a cloth jerkin strapped [[round]] the waist—several pair of breeches, the
+-	“Surely,” thought Rip, “I have not [[slept]] here all night.”
+-	They crowded [[round]] him, eyeing him from head to
+-	There was a silence for a [[little]] while, when an old man replied,
+-	“Oh, she too had died but a [[short]] time since; she broke a blood
+-	There was a [[drop]] of comfort, at least, in this
+-	To make a long story short, the company [[broke]] up and returned to the more
+-	… castles in the clouds that pass, Forever flushing [[round]] a summer sky.
+-	… woodpecker is almost the only sound that ever [[breaks]] in upon the uniform tranquillity.
+-	… the roar of my own gun, as it [[broke]] the Sabbath stillness around and was
+-	… witching influence of the air, and begin to [[grow]] imaginative, to dream dreams, and see
+-	… broad-skirted Dutch urchin, who sulked and swelled and [[grew]] dogged and sullen beneath the birch.
+-	… mortal man than ghosts, goblins, and the whole [[race]] of witches put together, and that
+-	She was withal a [[little]] of a coquette, as might be
+-	… all his overbearing roughness, there was a strong [[dash]] of waggish good humor at bottom.
+-	… every scene of feud or merriment for miles [[round.]]
+-	… supple-jack—yielding, but tough; though he bent, he never [[broke;]] and though he bowed beneath the
+-	… his singing school by stopping up the chimney; [[broke]] into the schoolhouse at night, in
+-	… motion of his arms was not unlike the [[flapping]] of a pair of wings.
+-	The sons, in [[short]] square-skirted coats, with rows of stupendous
+-	… could not help, too, rolling his large eyes [[round]] him as he ate, and chuckling
+-	… sword, insomuch that he absolutely felt it whiz [[round]] the blade, and glance off at
+-	The revel now gradually [[broke]] up.
+-	The night [[grew]] darker and darker; the stars seemed
+-	… time to save himself by clasping old Gunpowder [[round]] the neck, when the saddle fell
+-	… the story of Ichabod was related, and always [[burst]] into a hearty laugh at the
+-	… a favorite story often told about the neighborhood [[round]] the winter evening fire.
+-	… was one of your wary men, who never [[laugh]] but upon good grounds—when they have
+-	“The Happy Prince never [[dreams]] of crying for anything.”
+-	“The Happy Prince never dreams of [[crying]] for anything.”
+-	All day [[long]] he flew, and at night-time he
+-	… putting his head under his wing a large [[drop]] of water fell on him.
+-	… answered the statue, “I did not know what [[tears]] were, for I lived in the
+-	[[Round]] the garden ran a very lofty
+-	… made of lead yet I cannot chose but [[weep.”]]
+-	[[Round]] his neck is a chain of
+-	Then he flew gently [[round]] the bed, fanning the boy’s forehead
+-	When day [[broke]] he flew down to the river
+-	… visited all the public monuments, and sat a [[long]] time on top of the church
+-	All night [[long]] he watches the stars, and when
+-	… his hands, so he did not hear the [[flutter]] of the bird’s wings, and when
+-	… brought to the poor, and the children’s faces [[grew]] rosier, and they laughed and played
+-	The poor little Swallow [[grew]] colder and colder, but he would
+-	… longer,” said the Mayor in fact, “he is [[little]] better than a beggar!”
+-	[[“Little]] better than a beggar,” said the
+-	“This [[broken]] lead heart will not melt in
+-	“This broken lead heart will not [[melt]] in the furnace.
+-	… the courtiers in their gay dresses will throng [[round]] her.
+-	But with me she will not [[dance,]] for I have no red rose
+-	But go to my brother who grows [[round]] the old sun-dial, and perhaps he
+-	… flew over to the Rose-tree that was growing [[round]] the old sun-dial.
+-	All night [[long]] you must sing to me, and
+-	All night [[long]] she sang with her breast against
+-	All night [[long]] she sang, and the thorn went
+-	… closer against the thorn, and louder and louder [[grew]] her song, for she sang of
+-	… bitter was the pain, and wilder and wilder [[grew]] her song, for she sang of
+-	But the Nightingale’s voice [[grew]] fainter, and her little wings began
+-	Fainter and fainter [[grew]] her song, and she felt something
+-	Then she gave one last [[burst]] of music.
+-	… there were twelve peach-trees that in the spring-time [[broke]] out into delicate blossoms of pink
+-	They used to wander [[round]] the high wall when their lessons
+-	Only the little boy did not [[run,]] for his eyes were so full
+-	… stretched out his two arms and flung them [[round]] the Giant’s neck, and kissed him.
+-	All day [[long]] they played, and in the evening
+-	… very kind to all the children, yet he [[longed]] for his first little friend, and
+-	Years went over, and the Giant [[grew]] very old and feeble.
+-	And when he came quite close his face [[grew]] red with anger, and he said,
+-	[[“Little]] Hans had a great many friends,
+-	… himself that he hung his head down, and [[grew]] quite scarlet, and began to cry
+-	… other day from a critic who was walking [[round]] the pond with a young man.
+-	Of course I should not [[dream]] of doing so if I were
+-	“He worked there all day [[long,]] till sunset, and at sunset the
+-	[[Little]] Hans was very much distressed at
+-	… night, and the wind was blowing and roaring [[round]] the house so terribly that at
+-	… his warm scarlet cap, and tied a muffler [[round]] his throat, and started off.
+-	[[“‘Little]] Hans, Doctor.’
+-	“But the storm [[grew]] worse and worse, and the rain
+-	[[“‘Little]] Hans is certainly a great loss
+-	… never look at a confirmed bachelor without the [[tears]] coming into my eyes.”
+-	… cup, for if false lips touched it, it [[grew]] grey and dull and cloudy.
+-	… in early life, and prided herself on her [[broken]] heart; “but love is not fashionable
+-	… laughing at?” inquired the Rocket; “I am not [[laughing.”]]
+-	… shall weep if I choose”; and he actually [[burst]] into real tears, which flowed down
+-	… appreciated some day”; and he sank down a [[little]] deeper into the mud.
+-	… a decidedly middle-class mind”; and he sank a [[little]] deeper still into the mud, and
+-	… Rocket was very damp, so he took a [[long]] time to burn.
+
+# the words around it change the effect
+spin	Then they both curled themselves up and rolled [[round]] and round Painted Jaguar till his
+spin	… both curled themselves up and rolled round and [[round]] Painted Jaguar till his eyes turned
+spin	and, besides that, they are rolling [[round]] and round in circles, and I
+spin	and, besides that, they are rolling round and [[round]] in circles, and I don’t feel
+spin	… and threes and tens till his eyes turned [[round]] and round.
+spin	… and tens till his eyes turned round and [[round.]]
+drowsy	… is so powerful that anyone who breathes it [[falls]] asleep, and if the sleeper is
+spin	So they began solemnly dancing [[round]] and round Alice, every now and
+spin	So they began solemnly dancing round and [[round]] Alice, every now and then treading
+spin	So he flew [[round]] and round her, touching the water
+spin	So he flew round and [[round]] her, touching the water with his
+spin	… most of the slates, and then he ran [[round]] and round the garden as fast
+spin	… the slates, and then he ran round and [[round]] the garden as fast as he
+spin	Whizz! went the Catherine Wheel, as she spun [[round]] and round.
+spin	… the Catherine Wheel, as she spun round and [[round.]]
+
+# the word means what it says: the effect plays
+zoom	Peter was most dreadfully frightened; he [[rushed]] all over the garden, for he
+hide	It would have been a beautiful thing to [[hide]] in, if it had not had
+shake	… to rest; he was out of breath and [[trembling]] with fright, and he had not
+plain:shrink	With a [[little]] old driver, so lively and quick,
+spin	… myself; A wink of his eye and a [[twist]] of his head, Soon gave me
+spin	… Boy hugged him very tight, and sometimes he [[rolled]] over on him, and sometimes he
+plain:shrink	"I have!" cried the [[little]] Rabbit.
+zoom	… there was no answer, only the little ants [[ran]] to and fro, and the bracken
+quiet	… ran to and fro, and the bracken swayed [[gently]] where the two strangers had passed.
+leafy	… than the other, the fairy huts in the [[flower-bed,]] the quiet evenings in the wood
+plain:shrink	… a tear, a real tear, trickled down his [[little]] shabby velvet nose and fell to
+fall	For where the tear had [[fallen]] a flower grew out of the
+leafy	… flower grew out of the ground, a mysterious [[flower,]] not at all like any that
+wobble	… open glade between the tree-trunks the wild rabbits [[danced]] with their shadows on the velvet
+bounce	… hind legs was so great that he went [[springing]] about the turf on them, jumping
+plain:round	And about his little soft nose and his [[round]] black eyes there was something familiar,
+plain:shrink	‘Nice,’ said the [[small]] ‘Stute Fish.
+plain:shrink	… whales nowadays never eat men or boys or [[little]] girls.
+plain:shrink	The [[small]] ‘Stute Fish went and hid himself
+zoom	Then he [[ran]] to the palm-tree and rubbed and
+laugh	They were inside his skin and they [[tickled.]]
+sharp	… and the Leopard ‘sclusively with his teeth and [[claws—till]] the Giraffe and the Eland and
+plain:shrink	… the Eland and the Koodoo grew darker, with [[little]] wavy grey lines on their backs
+wobble	… as big as a boot, that he could [[wriggle]] about from side to side; but
+plain:tall	… Giraffe, what made his skin spotty, and his [[tall]] uncle, the Giraffe, spanked him with
+loud	… were red, and his broad aunt, the Hippopotamus, [[spanked]] him with her broad, broad hoof;
+loud	… and my other uncle, the Baboon, have all [[spanked]] me for my ‘satiable curtiosity—and I
+plain:shrink	… on the rock again, and went on, a [[little]] warm, but not at all astonished,
+pull	Then the Crocodile winked the other eye, and [[lifted]] half his tail out of the
+pull	… back on his little haunches, and pulled, and [[pulled,]] and pulled, and his nose began
+pull	… with great sweeps of his tail, and he [[pulled,]] and pulled, and pulled.
+pull	… pulled; but the Elephant’s Child and the Bi-Coloured-Python-Rock-Snake [[pulled]] hardest; and at last the Crocodile
+shrink	… for three days waiting for his nose to [[shrink.]]
+loud	… himself down his trunk, and the noise was [[louder]] than several brass bands.
+bounce	Up [[jumped]] Nqa from his seat on the
+bounce	Up [[jumped]] Dingo—Yellow-Dog Dingo—and said, ‘What, that cat-rabbit?’
+zoom	… the desert; he ran through the mountains; he [[ran]] through the salt-pans; he ran through
+bounce	… the Flinders; he hopped through the Cinders; he [[hopped]] through the deserts in the middle
+fall	… son, when you find a Hedgehog you must [[drop]] him into the water and then
+fall	… Slow-Solid Tortoise sitting under the trunk of a [[fallen]] tree.
+bounce	… he wouldn’t believe it, and he made me [[jump]] into the river to see if
+spiky	… curls himself up into a ball and his [[prickles]] stick out every which way at
+stamp	She [[stamps]] her foot at me and she
+hide	He feared that his enemies were [[hiding]] in the bushes and would see
+zoom	‘Well, you have been [[quick!’]] said Taffy.
+bounce	They were all there, [[prancing]] and shouting, and they frightened every
+zoom	Then Teshumai Tewindrow [[ran]] down and kissed and hugged Taffy
+pull	… then she ran down to the river and [[pulled]] her Daddy’s left ear—the one that
+size:shrink	And the Eldest Magician said, ‘How wise are [[little]] children who see and are silent!
+plain:shrink	And the [[little]] girl-daughter said, ‘He was round and
+hide	… he was so tiny that he could have [[hidden]] under the shadow of a dry
+pull	… that day to this the Moon has always [[pulled]] the sea up and down and
+pull	… Mr. Lloyds would come With a wire and [[drag]] them home!
+fly	… at the wonderful marks on it, and she [[threw]] more wood on the fire, and
+plain:shrink	But when he had gone a [[little]] way the Cat said to himself,
+laugh	… Woman, looking at the blade-bone, heard him, and [[laughed,]] and said, ‘Here comes the first.
+hide	Cat went far and far away and [[hid]] himself in the Wet Wild Woods
+cry	But the Baby [[cried]] because the Cat had gone away,
+smile	The Woman [[smiled]] as she looked down upon the
+fly	… and always; but I am now going to [[throw]] my two boots and my little
+shake	But Suleiman-bin-Daoud [[shook]] his head and said, ‘O my
+loud	… this garden here would immediately vanish in a [[clap]] of thunder.’
+leafy	… all your stamping wouldn’t bend one blade of [[grass.]]
+twinkle	… Balkis, and saw the most beautiful Queen’s eyes [[shining]] like deep pools with starlight on
+vanish	… that I believe he can make Suleiman-bin-Daoud’s Palace [[disappear]] by stamping his foot, I’m sure
+stamp	… (that was where the impudent Butterfly was sitting) [[‘stamps]] his left front forefoot you will
+shake	The Djinns [[jerked]] the Palace and the gardens a
+loud	… into the air: there was a most awful [[thunder-clap,]] and everything grew inky-black.
+laugh	Suleiman-bin-Daolld could hardly speak for [[laughing.]]
+plain:stretch	… a Queen like Balkis, From here to the [[wide]] world’s end; But Balkis talked to
+plain:shrink	… big bed in one corner, and Dorothy a [[little]] bed in another corner.
+plain:shrink	… the plowed land into a gray mass, with [[little]] cracks running through it.
+plain:stretch	… Uncle Henry and Dorothy could see where the [[long]] grass bowed in waves before the
+loud	… about the room, now here, now there, barking [[loudly;]] but Dorothy sat quite still on
+quiet	The cyclone had set the house down, very [[gently—for]] a cyclone—in the midst of a
+plain:shrink	A little way off was a [[small]] brook, rushing and sparkling along between
+plain:shrink	But the [[little]] woman was doubtless much older: her
+plain:shrink	"Who is Aunt Em?" inquired the [[little]] old woman.
+plain:stretch	… would be just the thing to take a [[long]] walk in, for they could not
+fall	… walking grew so difficult that the Scarecrow often [[stumbled]] over the yellow bricks, which were
+crack	Sometimes, indeed, they were [[broken]] or missing altogether, leaving holes that
+fall	… ahead, and so stepped into the holes and [[fell]] at full length on the hard
+drowsy	"I am all [[tired]] out."
+hide	… came a deep growl from some wild animal [[hidden]] among the trees.
+plain:shrink	These sounds made the [[little]] girl's heart beat fast, for she
+scratch	"When they [[scratched]] against the tin it made a
+shake	… I roared very loudly every living thing was [[frightened]] and got out of my way.
+zoom	… ever tried to fight me, I should have [[run]] myself—I'm such a coward; but just
+cry	… and as he walked along he wept several [[tears]] of sorrow and regret.
+bounce	"I think I could [[jump]] over it," said the Cowardly Lion,
+sharp	… will surely tear us to pieces with their [[sharp]] claws.
+leafy	It was a lovely country, with plenty of [[flowers]] and fruit trees and sunshine to
+size:grow	"If he wasn't so [[big]] and heavy I would get him
+leafy	… big yellow and white and blue and purple [[blossoms,]] besides great clusters of scarlet poppies,
+twinkle	But there are none in the forest so [[bright]] as these."
+drowsy	… so powerful that anyone who breathes it falls [[asleep,]] and if the sleeper is not
+drowsy	… away from the scent of the flowers he [[sleeps]] on and on forever.
+zoom	"Run [[fast,"]] said the Scarecrow to the Lion,
+drowsy	… came upon their friend the Lion, lying fast [[asleep]] among the poppies.
+leafy	… greatly astonished to find herself lying upon the [[grass,]] with thousands of mice standing around
+size:tall	It was [[high,]] and thick, and of a bright
+plain:shrink	… head, where they were locked together by a [[little]] key that was at the end
+plain:shrink	It was the sweetest [[little]] room in the world, with a
+fall	… wicked Witch of the East, when my house [[fell]] on her and killed her," she
+sharp	Again the eyes looked at her [[sharply,]] and they saw she was telling
+plain:shrink	… Great Wizard and I am only a helpless [[little]] girl," she answered.
+plain:shrink	The [[little]] girl was quite frightened when she
+fly	… commanded the Witch, and the bees turned and [[flew]] rapidly until they came to where
+plain:tall	… was placed in a small yard with a [[high]] iron fence around it, so that
+cry	Dorothy's life became very [[sad]] as she grew to understand that
+fall	… in wonder, the Witch began to shrink and [[fall]] away.
+cry	… end of me?" asked the Witch, in a [[wailing,]] despairing voice.
+fly	… the branches of which the Winged Monkeys had [[tossed]] the Scarecrow's clothes.
+loud	… the Wizard, so he gave a large, loud [[roar,]] which was so fierce and dreadful
+loud	"Oh, thank you—thank you!" [[cried]] the Scarecrow.
+cry	These were [[sad]] days for the little girl, although
+loud	… around them and chased the moths and butterflies, [[barking]] merrily all the time.
+plain:shrink	… injury, except Toto, who was caught by a [[small]] branch and shaken until he howled.
+plain:shrink	… promptly chopped off the branch and set the [[little]] dog free.
+twinkle	There were milk-maids and shepherdesses, with [[bright-colored]] bodices and golden spots all over
+zoom	… also stopping, a safe distance away, "if I [[run]] I may fall down and break
+sharp	… had a great mouth, with a row of [[sharp]] teeth a foot long; but its
+size:shrink	He was quite [[short]] and stout and had a big
+hug	… threw her arms around the Lion's neck and [[kissed]] him, patting his big head tenderly.
+cry	… kissing his painted face, and found she was [[crying]] herself at this sorrowful parting from
+fall	… heap of sticks and dry leaves, and the [[fall]] was over.
+plain:shrink	… to be no use in waiting by the [[little]] door, so she went back to
+plain:shrink	… or not;" for she had read several nice [[little]] stories about children who had got
+drowsy	and when she had [[tired]] herself out with trying, the poor
+plain:shrink	Soon her eye fell on a [[little]] glass box that was lying under
+cry	… (she might well say this), "to go on [[crying]] in this way!
+fall	As she said these words her foot [[slipped,]] and in another moment, splash! she
+cry	… out that she was in the pool of [[tears]] which she had wept when she
+size:shrink	… walrus or hippopotamus, but then she remembered how [[small]] she was now, and she soon
+zoom	"Not I!" said the Lory [[hastily.]]
+bounce	IT was the White Rabbit, [[trotting]] slowly back again, and looking anxiously
+plain:shrink	… great hall, with the glass table and the [[little]] door, had vanished completely.
+zoom	And Alice was so much frightened that she [[ran]] off at once in the direction
+stamp	… to be sure; but I think I can [[kick]] a little!"
+grow	… she wandered about in the wood, "is to [[grow]] to my right size again; and
+size:shrink	… only difficulty was, that she had not the [[smallest]] idea how to set about it;
+loud	… each time and a long way back, and [[barking]] hoarsely all the while, till at
+plain:grow	There was a [[large]] mushroom growing near her, about the
+stamp	Be off, or I'll [[kick]] you down stairs!"
+size:shrink	… and the other side will make you grow [[shorter."]]
+leafy	… a stalk out of a sea of green [[leaves]] that lay far below her.
+zoom	… sharp hiss made her draw back in a [[hurry:]] a large pigeon had flown into
+scratch	… hands, and she set to work very carefully, [[nibbling]] first at one and then at
+plain:shrink	… what it was all about, and crept a [[little]] way out of the wood to
+plain:grow	… there goes his precious nose"; as an unusually [[large]] saucepan flew close by it, and
+zoom	… growl, "the world would go round a deal [[faster]] than it does."
+plain:shrink	The poor [[little]] thing was snorting like a steam-engine
+plain:shrink	"Once upon a time there were three [[little]] sisters," the Dormouse began in a
+drowsy	… were learning to draw," the Dormouse went on, [[yawning]] and rubbing its eyes, for it
+leafy	… LARGE rose-tree stood near the entrance of the [[garden:]] the roses growing on it were
+stamp	… or two, looking for them, and then quietly [[marched]] off after the others.
+loud	"Yes!" [[shouted]] Alice.
+loud	… places!" shouted the Queen in a voice of [[thunder,]] and people began running about in
+spiky	… quarrelling all the while, and fighting for the [[hedgehogs;]] and in a very short time
+plain:shrink	… the Duchess by this time, and was a [[little]] startled when she heard her voice
+size:shrink	"When we were [[little,"]] the Mock Turtle went on at
+fall	… looked at poor Alice, who felt ready to [[sink]] into the earth.
+loud	"Two lines!" [[cried]] the Mock Turtle.
+wobble	"It must be a very pretty [[dance,"]] said Alice, timidly.
+zoom	… but the Gryphon only answered "Come on!" and [[ran]] the faster, while more and more
+plain:grow	… Queen, and in his confusion he bit a [[large]] piece out of his teacup instead
+twinkle	"The [[twinkling]] of what? " said the King.
+size:tall	" I'm not a mile [[high,"]] said Alice.
+grow	… them can explain it," said Alice, (she had [[grown]] so large in the last few
+fly	"Never!" said the Queen furiously, [[throwing]] an inkstand at the Lizard as
+loud	"Stuff and nonsense!" said Alice [[loudly.]]
+loud	"Off with her head!" the Queen [[shouted]] at the top of her voice.
+shake	… her feet as the White Rabbit hurried by—the [[frightened]] Mouse splashed his way through the
+plain:shrink	and how she would gather about her other [[little]] children, and make their eyes bright
+spiky	He [[pricked]] his ears and listened to the
+bounce	… down into the road, and set off—with a [[hop,]] skip, and a jump—to call upon
+plain:shrink	They left a great many odd [[little]] footmarks all over the bed, especially
+plain:shrink	They went along a [[little]] walk on planks, under a sunny,
+loud	… than ever; his eyes were as big as [[lolly-pops!]]
+plain:grow	… himself and Peter and the onions underneath a [[large]] basket....
+plain:shrink	… by the ears, and whipped him with the [[little]] switch.
+hide	She tried to [[hide]] her eggs; but they were always
+bounce	… few yards flapping her shawl, and then she [[jumped]] off into the air.
+plain:tall	She rather fancied a tree-stump amongst some [[tall]] fox-gloves.
+leafy	… great big water-beetle came up underneath the lily [[leaf]] and tweaked the toe of one
+size:shrink	… knocked at the door, and said, "Little Pig, [[little]] Pig, let me come in."
+fly	And he [[threw]] it so far that, while the
+size:round	… to hide, and in doing so turned it [[round,]] and it began to roll, and
+leafy	… early autumn time, as she was gathering bright [[leaves]] and golden rod, she strayed farther
+hide	With that, the dimples began to play [[hide]] and seek upon her face, and
+fly	… their hands with delight as three little baskets [[sailed]] down on the kitchen floor.
+wobble	… so happy that at first she wanted to [[dance]] through the wood.
+plain:grow	… she came nearer the bed she said, "What [[big]] ears you have, Grandmother."
+plain:tall	… all about them on every side at the [[tall]] green leaves.
+plain:grow	"Really," she said, "this is an [[enormous]] duckling, and it is not at
+swim	… and swam about quite prettily, with their legs [[paddling]] under them as easily as possible;
+size:grow	… his wing, and at the same moment a [[large,]] terrible dog passed quite near him.
+fall	… a poor little cottage that seemed ready to [[fall,]] and only seemed to remain standing
+fly	… cry as they spread their glorious wings and [[flew]] away from those cold regions to
+plain:shrink	… and higher in the air, and the ugly [[little]] duckling had a strange sensation as
+shake	… and uttered a cry so strange that it [[frightened]] even himself.
+size:shrink	… space on which he swam became smaller and [[smaller.]]
+fly	… felt that his wings were strong, as he [[flapped]] them against his sides and rose
+fly	"I will [[fly]] to these royal birds," he exclaimed,
+zoom	… new one;" and the rest were delighted, and [[ran]] to their father and mother, dancing
+loud	By drowning their speaking With shrieking and [[squeaking]] In fifty different sharps and flats.
+quiet	… sate in council, At length the Mayor broke [[silence:]] "For a guilder I'd my ermine
+bounce	and [[skipping,]]
+plain:shrink	… is its scrupulous accuracy, which indeed was a [[little]] questioned on its first appearance, but
+stamp	… chance for immortality, almost equal to the being [[stamped]] on a Waterloo medal, or a
+loud	If left to himself, he would have [[whistled]] life away in perfect contentment; but
+plain:shrink	… Derrick Van Bummel, the schoolmaster, a dapper, learned [[little]] man, who was not to be
+quiet	… Rip and his companion had laboured on in [[silence;]] for though the former marvelled greatly
+cry	… night,” thought he, “has addled my poor head [[sadly!”]]
+sharp	when a knowing, self-important old gentleman, in a [[sharp]] cocked hat, made his way through
+loud	… courage to ask after any more friends, but [[cried]] out in despair: “Does nobody here
+peek	… woman pressed through the throng to get a [[peep]] at the grey-bearded man.
+plain:shrink	I was then but a [[little]] girl.”
+crack	… had died but a short time since; she [[broke]] a blood vessel in a fit
+drowsy	… or a deer, lead the bewildered hunter a [[weary]] chase through tangled forests and among
+plain:shrink	They are like those [[little]] nooks of still water, which border
+plain:grow	… small, and flat at top, with huge ears, [[large]] green glassy eyes, and a long
+leafy	… barrel; and then stole sparkling away through the [[grass,]] to a neighboring brook, that babbled
+size:round	… Brom Van Brunt, the hero of the country [[round,]] which rang with his feats of
+size:tall	… was as erect, and carried his head as [[high]] as ever.
+plain:round	… a negro in tow-cloth jacket and trowsers, a [[round-crowned]] fragment of a hat, like the
+plain:round	… pumpkins lying beneath them, turning up their fair [[round]] bellies to the sun, and giving
+plain:shrink	… garnished with honey or treacle, by the delicate [[little]] dimpled hand of Katrina Van Tassel.
+fall	A sloop was loitering in the distance, [[dropping]] slowly down with the tide, her
+plain:shrink	… brisk, withered little dames, in close-crimped caps, long-waisted [[short]] gowns, homespun petticoats, with scissors and
+drowsy	… away among the hills—but it was like a [[dreaming]] sound in his ear.
+loud	… midst of the tree: he paused and ceased [[whistling]] but, on looking more narrowly, perceived
+fall	His heart began to [[sink]] within him; he endeavored to resume
+bounce	… companion the slip; but the spectre started full [[jump]] with him.
+fall	… old Gunpowder round the neck, when the saddle [[fell]] to the earth, and he heard
+fall	… encountered his cranium with a tremendous crash,—he was [[tumbled]] headlong into the dust, and Gunpowder,
+plain:shrink	Brom Bones, too, who, [[shortly]] after his rival’s disappearance conducted the
+leafy	… who, shortly after his rival’s disappearance conducted the [[blooming]] Katrina in triumph to the altar,
+plain:slow	… air of infinite deference, and, lowering the glass [[slowly]] to the table, observed that the
+quiet	… one in the world who is quite happy,” [[muttered]] a disappointed man as he gazed
+plain:shrink	One night there flew over the city a [[little]] Swallow.
+fly	… her early in the spring as he was [[flying]] down the river after a big
+shake	… he said finally to her; but the Reed [[shook]] her head, she was so attached
+cry	“Why are you [[weeping]] then?” asked the Swallow; “you have
+plain:shrink	… bed in the corner of the room her [[little]] boy is lying ill.
+fly	“My friends are [[flying]] up and down the Nile, and
+drowsy	… Swallow began to think, and then he fell [[asleep.]]
+plain:shrink	“Swallow, Swallow, [[little]] Swallow,” said the Prince, “do as
+drowsy	… with you always,” said the Swallow, and he [[slept]] at the Prince’s feet.
+plain:shrink	Fly over my city, [[little]] Swallow, and tell me what you
+leafy	… said the Prince, “you must take it off, [[leaf]] by leaf, and give it to
+plain:shrink	The poor [[little]] Swallow grew colder and colder, but
+plain:shrink	… into his room, and lay down on his [[little]] pallet-bed, and began to think of
+leafy	… was a large lovely garden, with soft green [[grass.]]
+leafy	… I will knock down the wall, and my [[garden]] shall be the children’s playground for
+plain:grow	… about any more, so he sat in a [[huge]] armchair, and watched the children at
+leafy	… dead under the tree, all covered with white [[blossoms.]]
+leafy	… winter came, and he had no fruit or [[flowers]] to bring to the market, he
+plain:grow	… he will be able to give me a [[large]] basket of primroses and that will
+plain:shrink	… house, and wear a gold ring on his [[little]] finger.’
+leafy	… take the big basket with you for the [[flowers.’]]
+plain:shrink	“‘Well, really, that is generous of you,’ said [[little]] Hans, and his funny round face
+plain:shrink	“‘My dear friend, my best friend,’ cried [[little]] Hans, ‘you are welcome to all
+leafy	… little Hans, ‘you are welcome to all the [[flowers]] in my garden.
+leafy	… are welcome to all the flowers in my [[garden.]]
+leafy	… jumped off the ladder, and ran down the [[garden,]] and looked over the wall.
+plain:grow	“There was the Miller with a [[large]] sack of flour on his back.
+loud	“‘Oh, don’t say that,’ [[cried]] little Hans, ‘I wouldn’t be unfriendly
+drowsy	… had reached the sixth milestone he was so [[tired]] that he had to sit down
+plain:shrink	“‘It has certainly been a hard day,’ said [[little]] Hans to himself as he was
+plain:shrink	“Now it happened that one evening [[little]] Hans was sitting by his fireside
+loud	… a second rap came, and then a third, [[louder]] than any of the others.
+sneeze	… soon as there was perfect silence, the Rocket [[coughed]] a third time and began.
+plain:shrink	… perhaps they may have one only son, a [[little]] fair-haired boy with violet eyes like
+wobble	The Prince and Princess were leading the [[dance.]]
+cry	He was so damp with [[crying]] that he could not go off
+leafy	… into the sky like wonderful golden flowers with [[blossoms]] of fire.
+crack	My nerves are certainly very much [[shattered,]] and I require rest.”
+swim	… daughters in the distance;” and the little Frog [[swam]] away.
+fall	… sure to be appreciated some day”; and he [[sank]] down a little deeper into the
+size:tall	In fact, I shall go so [[high]] that—”
+loud	[[Bang!]] went the gunpowder.
