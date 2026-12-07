@@ -273,6 +273,19 @@
   "added": 1796612348
  },
  {
+  "id": "invisible_man_librivox",
+  "title": "The Invisible Man",
+  "author": "H.G. Wells",
+  "reader": "Alex Foster",
+  "duration": 17651.8,
+  "match": 0.949,
+  "gutenberg": 5230,
+  "item": "invisible_man_librivox",
+  "lang": "en",
+  "chapters": 29,
+  "added": 1796660720
+ },
+ {
   "id": "island_moreau_librivox",
   "title": "The Island of Dr. Moreau",
   "author": "H. G. Wells",
