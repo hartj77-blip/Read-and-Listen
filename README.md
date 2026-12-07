@@ -41,7 +41,7 @@ age band; edit that file to add or remove books.
 | Band | Pages | Effects |
 |---|---|---|
 | `baby` (0–3) | one short line, the picture fills the screen | words appear one at a time as they're read, a gentle pop on the key words; tap the picture to hear the page |
-| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, every *small* shrinks |
+| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, every *small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters) |
 | `8-12` | about 100 words (60 on a phone), bigger than the adult reader | subtler movement, chapter progress, and an **Aa** sheet of reading options |
 
 The two younger bands read at 0.85× so new readers can follow. Older readers choose in **Aa**: speed
@@ -178,8 +178,10 @@ The recordings and texts are public domain in the USA. ReadListn is not affiliat
 Gutenberg or the Internet Archive. Each book's reading options sheet links its exact recording and text.
 Gutenberg texts are used without the Project Gutenberg trademark header and licence, which the sync drops.
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
-Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One and
-IM Fell English SC, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
+Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One,
+IM Fell English SC, Rubik Glitch, Rubik Wet Paint, Rubik Gemstones, Rubik 80s Fade, Rubik Bubbles, Rubik Distressed,
+Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny and
+Snowburst One, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
 The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org),
 uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3) and copied to Google Drive through the
 [Google Drive API](https://developers.google.com/drive/api); the readers' names come from

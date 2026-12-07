@@ -129,6 +129,22 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw[data-m=quiet]{font-family:"Poiret One","Andika",sans-serif;font-weight:400}
 .kw[data-m=stamp]{font-family:"Black Ops One","Andika",sans-serif}
 .kw[data-m=sign]{font-family:"IM Fell English SC","Andika",serif}
+.kw[data-m=shake]{font-family:"Rubik Glitch","Andika",sans-serif;font-weight:400}
+.kw[data-m=cry]{font-family:"Rubik Wet Paint","Andika",sans-serif;font-weight:400}
+.kw[data-m=twinkle]{font-family:"Rubik Gemstones","Andika",sans-serif;font-weight:400}
+.kw[data-m=vanish]{font-family:"Rubik 80s Fade","Andika",sans-serif;font-weight:400}
+.kw[data-m=fly]{font-family:"Rubik Bubbles","Andika",sans-serif;font-weight:400}
+.kw[data-m=crack]{font-family:"Rubik Distressed","Andika",sans-serif;font-weight:400}
+.kw[data-m=spin]{font-family:"Rubik Vinyl","Andika",sans-serif;font-weight:400}
+.kw[data-m=sneeze]{font-family:"Rubik Spray Paint","Andika",sans-serif;font-weight:400}
+.kw[data-m=drowsy]{font-family:"Comfortaa","Andika",sans-serif;font-weight:400}
+.kw[data-m=scratch]{font-family:"Akronim","Andika",sans-serif;font-weight:400;font-size:1.12em}
+.kw[data-m=stretch]{font-family:"Krona One","Andika",sans-serif;font-weight:400}
+.kw[data-m=hug],.kw[data-m=smile]{font-family:"Sniglet","Andika",sans-serif;font-weight:800}
+.kw[data-m=hide],.kw[data-m=peek]{font-family:"Mystery Quest","Andika",serif;font-weight:400}
+.kw[data-m=spiky]{font-family:"Rubik Beastly","Andika",sans-serif;font-weight:400}
+.kw[data-m=leafy]{font-family:"Henny Penny","Andika",serif;font-weight:400}
+.kw[data-m=snow]{font-family:"Snowburst One","Andika",sans-serif;font-weight:400}
 .kl{display:inline-block;white-space:pre}
 .kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step))!important}
 .kw.now[data-m]{background:none;box-shadow:none}
@@ -224,6 +240,22 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw.go[data-m=sharp] .kl{animation:kslice calc(var(--dur) * .7) cubic-bezier(.2,.9,.2,1) backwards}
 @keyframes kslice{0%{transform:translateX(calc(.5em * var(--amp))) skewX(calc(-40deg * var(--amp)));opacity:0}60%{opacity:1;text-shadow:0 0 .2em #fff,0 0 .4em #ffffffaa}}
 
+/* spiky (prickly, thorn, hedgehog): bristly letters that prickle up out of the line and stay bristling */
+.kw.r[data-m=spiky] .kl{transform:rotate(calc(var(--z) * 3deg * var(--amp)))}
+.kw.go[data-m=spiky] .kl{animation:kbristle calc(var(--dur) * .8) cubic-bezier(.3,1.8,.5,1) backwards}
+@keyframes kbristle{0%{transform:scale(.4) rotate(calc(var(--z) * 12deg * var(--amp)));opacity:0}60%{transform:scale(calc(1 + .25 * var(--amp)));opacity:1}}
+
+/* leafy (leaves, flower, garden): the letters sprout from the line and sway like leaves in a breeze */
+.kw.r[data-m=leafy] .kl{transform:rotate(calc(var(--z) * 2.5deg * var(--amp)));transform-origin:50% 90%}
+.kw.go[data-m=leafy] .kl{animation:ksprout calc(var(--dur) * 1.4) ease-out backwards;transform-origin:50% 90%}
+@keyframes ksprout{0%{transform:scaleY(.2);opacity:0}40%{transform:scaleY(1.05) rotate(calc(-9deg * var(--amp)));opacity:1}70%{transform:rotate(calc(7deg * var(--amp)))}}
+
+/* snow (snow, frost, frozen): the letters drift down like flakes and settle a little uneven */
+.kw.r[data-m=snow] .kl{transform:translateY(calc(var(--z) * .015em * var(--amp)))}
+.kw.go[data-m=snow]{--step:calc(var(--dur) * .4 / var(--n, 4))}
+.kw.go[data-m=snow] .kl{animation:kflake calc(var(--dur) * 1.6) ease-out backwards}
+@keyframes kflake{0%{transform:translate(calc(.15em * var(--amp)),calc(-.8em * var(--amp))) rotate(calc(-40deg * var(--amp)));opacity:0}50%{transform:translate(calc(-.1em * var(--amp)),calc(-.3em * var(--amp))) rotate(calc(20deg * var(--amp)));opacity:1}}
+
 /* quiet (whispered, softly): fades in small and light, and stays that way */
 .kw.r[data-m=quiet]{font-size:.9em;letter-spacing:.04em;opacity:.7}
 .kw.go[data-m=quiet] .kl{animation:khush calc(var(--dur) * 1.4) ease-out backwards}
@@ -258,7 +290,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 @keyframes ksag{from{transform:none}}
 
 /* sneeze (achoo, Kertyschoo!): winds up, then bursts apart */
-.kw.r[data-m=sneeze]{font-weight:700;letter-spacing:calc(.08em * var(--amp))}
+.kw.r[data-m=sneeze]{letter-spacing:calc(.08em * var(--amp))}
 .kw.go[data-m=sneeze]{animation:kachoo var(--dur) cubic-bezier(.3,0,.2,1)}
 @keyframes kachoo{0%{transform:none;letter-spacing:0}45%{transform:scale(.85) translateX(calc(-.12em * var(--amp)));letter-spacing:-.04em}60%{transform:scale(calc(1 + .35 * var(--amp))) translateX(calc(.15em * var(--amp)));letter-spacing:calc(.3em * var(--amp))}}
 
@@ -307,7 +339,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 @keyframes kglint{0%{text-shadow:none}35%{text-shadow:0 0 .3em #ffd24a,0 0 .7em #ffd24a;transform:scale(calc(1 + .22 * var(--amp)))}}
 
 /* vanish (vanished, disappeared): the letters fade away one by one, leaving a ghost */
-.kw.r[data-m=vanish]{opacity:.28}
+.kw.r[data-m=vanish]{opacity:.5}   /* the fading typeface already looks half gone */
 .kw.go[data-m=vanish]{animation:kgone calc(var(--dur) * 1.6) ease-in}
 @keyframes kgone{from{opacity:1}}
 .kw.go[data-m=vanish] .kl{animation:kfadeout calc(var(--dur) * 1.6) ease-in backwards}
