@@ -293,6 +293,14 @@ def repair_dropcaps(blocks, gid, work):
     out, fixed = [], 0
     for text, head, doc, brk, imgs in blocks:
         m = re.match(r'([“"‘\']?)([A-Z][A-Z\']*)\b', text)
+        # the rest of the word in small letters ("T" + "he children"): only when the picture says which letter
+        low = re.match(r'([“"‘\']?)([a-z][a-z\']*)\b', text)
+        if imgs and not head and low and not m:
+            a = re.fullmatch(r'([“"‘\']?)([A-Z])', imgs[-1][2].replace('&quot;', '"'))
+            if a:
+                text = (a.group(1) or low.group(1)) + a.group(2) + text[len(low.group(1)):]
+                imgs = imgs[:-1]
+                fixed += 1
         if imgs and not head and m:
             path, floats, alt = imgs[-1]
             word = m.group(2)

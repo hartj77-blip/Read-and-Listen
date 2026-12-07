@@ -1,5 +1,19 @@
 [
  {
+  "id": "night_before_christmas_ks",
+  "title": "'Twas the Night Before Christmas",
+  "author": "Clement C. Moore",
+  "reader": "Kara Shallenberg",
+  "duration": 221.07,
+  "match": 0.942,
+  "gutenberg": 17135,
+  "item": "nightbeforechristmas_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 3,
+  "added": 1796655769
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
@@ -73,6 +87,19 @@
   "lang": "en",
   "chapters": 7,
   "added": 1796590561
+ },
+ {
+  "id": "feast_of_lights_lkp",
+  "title": "The Feast of Lights",
+  "author": "Emma Lazarus",
+  "reader": "Lucy Perry",
+  "duration": 176.88,
+  "match": 0.867,
+  "gutenberg": 3473,
+  "item": "feastoflights_1112_librivox",
+  "lang": "en",
+  "chapters": 1,
+  "added": 1796656035
  },
  {
   "id": "giftofmagi",
