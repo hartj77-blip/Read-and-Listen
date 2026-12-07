@@ -512,10 +512,13 @@ def align_book(blocks, spoken, parts):
             runs.append(cur); cur = []
         cur.append(b)
     runs.append(cur)
-    main = max(runs, key=len)
-    if len(main) < len(idx):
-        log(f'  kept the main run of matches: {len(main)} of {len(idx)} (dropped {len(runs) - 1} stray run(s))')
-        keep_i = set(main)
+    # only small clusters are strays (a handful of common words); a long novel can have real sections split by a long
+    # unmatched stretch (a different edition's preface, a passage the reader skipped), and those must stay
+    biggest = max(runs, key=len)
+    keep = [r for r in runs if len(r) >= 40 or r is biggest]
+    if len(keep) < len(runs):
+        keep_i = {i for r in keep for i in r}
+        log(f'  dropped {len(runs) - len(keep)} stray run(s) of matches ({len(idx) - len(keep_i)} of {len(idx)} matched words)')
         m = {i: j for i, j in m.items() if i in keep_i}
 
     # time for every book token: matched -> spoken start; others interpolated
