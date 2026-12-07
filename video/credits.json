@@ -17,7 +17,6 @@
   },
   "night_before_christmas_ks": {
     "illustrator": "Jessie Willcox Smith",
-    "scene": "fireplace",
     "kind": "poem",
     "holiday": "Christmas"
   },
@@ -26,5 +25,31 @@
     "scene": "menorah",
     "kind": "poem",
     "holiday": "Hanukkah"
+  },
+  "night_before_christmas_moore": {
+    "illustrator": "Jessie Willcox Smith",
+    "kind": "poem",
+    "holiday": "Christmas"
+  },
+  "owl_and_pussycat_lear": {
+    "illustrator": "Edward Lear",
+    "kind": "poem"
+  },
+  "gingerbread_boy_smith": {
+    "illustrator": "Mildred Lyon Hetherington"
+  },
+  "ugly_duckling_andersen": {
+    "illustrator": "Edna F. Hart"
+  },
+  "pied_piper_browning": {
+    "author": "Robert Browning",
+    "illustrator": "Kate Greenaway",
+    "kind": "poem"
+  },
+  "rip_van_winkle_irving": {
+    "illustrator": "Arthur Rackham"
+  },
+  "red_riding_hood_piper": {
+    "illustrator": "an unknown artist"
   }
 }
