@@ -127,7 +127,9 @@ function librivox(book) {
   const res = { readers: [], catalog: '' };
   try {
     const dir = path.join(CACHE, book.id);
-    const meta = getJSON(`https://archive.org/metadata/${encodeURIComponent(book.item)}/metadata`, path.join(dir, 'archive.json')).result || {};
+    // older books have no item; their mp3s are at archive.org/download/<item>/...
+    const item = book.item || (/\/download\/([^/]+)\//.exec(book.parts[0].url) || [])[1] || book.id;
+    const meta = getJSON(`https://archive.org/metadata/${encodeURIComponent(item)}/metadata`, path.join(dir, 'archive.json')).result || {};
     const m = /href="(https?:\/\/librivox\.org\/[^"]+)"/.exec(meta.description || '');
     if (m) res.catalog = m[1].replace(/^http:/, 'https:');
     // a recording with one reader names them in its description; the catalog has the reader of every section
@@ -141,7 +143,7 @@ function librivox(book) {
       let api = {};
       try { api = getJSON('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&title=' + encodeURIComponent('^' + t),
                           path.join(dir, 'librivox-' + crypto.createHash('md5').update(t).digest('hex').slice(0, 8) + '.json')); } catch (e) { continue; }
-      lb = (api.books || []).find(b => (b.url_iarchive || '').replace(/\/$/, '').endsWith('/' + book.item));
+      lb = (api.books || []).find(b => (b.url_iarchive || '').replace(/\/$/, '').endsWith('/' + item));
       if (lb) break;
     }
     if (!lb) return res;
