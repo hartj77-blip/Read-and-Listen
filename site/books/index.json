@@ -14,6 +14,19 @@
   "added": 1796655045
  },
  {
+  "id": "princess_of_mars_librivox",
+  "title": "A Princess of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Stephan Moebius",
+  "duration": 25824.03,
+  "match": 0.955,
+  "gutenberg": 62,
+  "item": "princess_of_mars_librivox",
+  "lang": "en",
+  "chapters": 29,
+  "added": 1796661300
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
