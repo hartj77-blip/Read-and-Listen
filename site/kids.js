@@ -138,7 +138,8 @@ const kids = (() => {
     if (K.book) closeBookK();
     document.title = 'Read & Listen for kids';
     const byId = Object.fromEntries(library.map(b => [b.id, b]));
-    const books = (K.list || []).filter(k => byId[k.id]).map(k => ({ ...byId[k.id], age: k.age }));
+    // kids.json may pick a cover: a better picture than the first one in the book (a plain binding, an endpaper)
+    const books = (K.list || []).filter(k => byId[k.id]).map(k => ({ ...byId[k.id], age: k.age, coverAt: k.coverAt, ...(k.cover ? { cover: k.cover } : {}) }));
     const stars = books.filter(b => starred(b.id)).length;
     let html = `<header class="khead"><h1>Story time</h1>
       <span class="kstars" aria-label="${stars} stars">★ ${stars}</span>
@@ -149,7 +150,7 @@ const kids = (() => {
       if (!bs.length) continue;
       html += `<h2 class="kband">${BANDS[band].name}</h2><div class="kshelf">` + bs.map(b => `
         <a class="kbook" href="#/kids/${encodeURIComponent(b.id)}">
-          <span class="kcov"><img src="${coverFor(b)}" alt="" loading="lazy">${starred(b.id) ? '<i class="kstar" aria-label="Finished">★</i>' : ''}</span>
+          <span class="kcov"><img src="${coverFor(b)}" alt="" loading="lazy"${b.coverAt && /^[\d% a-z]+$/.test(b.coverAt) ? ` style="object-position:${b.coverAt}"` : ''}>${starred(b.id) ? '<i class="kstar" aria-label="Finished">★</i>' : ''}</span>
           <span class="kt">${esc(b.title)}</span></a>`).join('') + '</div>';
     }
     if (!books.length) html += '<p class="kempty">No kids’ books yet. A grown-up can add some to books/kids.json.</p>';

@@ -1,5 +1,19 @@
 [
  {
+  "id": "alices_adventures_1003",
+  "title": "Alice's Adventures in Wonderland",
+  "author": "Lewis Carroll",
+  "reader": "Kara Shallenberg",
+  "duration": 10045.96,
+  "match": 0.97,
+  "gutenberg": 28885,
+  "item": "alices_adventures_1003",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796614537
+ },
+ {
   "id": "dead_souls_0910_librivox1",
   "title": "Dead Souls",
   "author": "Nikolai Vasilievich Gogol, translated by D. J. Hogarth",
@@ -22,6 +36,19 @@
   "lang": "fr",
   "chapters": 3,
   "added": 1796607143
+ },
+ {
+  "id": "just_so_kara_librivox",
+  "title": "Just So Stories",
+  "author": "Rudyard Kipling",
+  "reader": "Kara Shallenberg",
+  "duration": 11541.73,
+  "match": 0.95,
+  "gutenberg": 2781,
+  "item": "just_so_kara_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796614537
  },
  {
   "id": "max_und_moritz_librivox",
@@ -70,5 +97,47 @@
   "lang": "en",
   "chapters": 6,
   "added": 1796612348
+ },
+ {
+  "id": "peter_rabbit_potter",
+  "title": "The Tale of Peter Rabbit",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 322.09,
+  "match": 0.939,
+  "gutenberg": 14838,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 1,
+  "added": 1796614537
+ },
+ {
+  "id": "velveteen_rabbit_librivox",
+  "title": "The Velveteen Rabbit",
+  "author": "Margery Williams",
+  "reader": "Marlo Dianne",
+  "duration": 1730.69,
+  "match": 0.962,
+  "gutenberg": 11757,
+  "item": "velveteen_rabbit_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 2,
+  "added": 1796614537
+ },
+ {
+  "id": "wizardofoz_pc_librivox",
+  "title": "The Wonderful Wizard of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Phil Chenevert",
+  "duration": 14789.43,
+  "match": 0.966,
+  "gutenberg": 43936,
+  "item": "wizardofoz_pc_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796614537
  }
 ]

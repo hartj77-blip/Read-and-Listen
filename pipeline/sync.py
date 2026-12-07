@@ -109,7 +109,9 @@ def librivox_item(ident):
     lang = next((LANG_OF[x.lower()] for x in raw_lang if x.lower() in LANG_OF), None)
     return {
         'id': ident,
-        'title': re.sub(r'\s*\((version|v\.?)\s*\d+\)\s*$', '', one(md.get('title')), flags=re.I).strip(),
+        # "… (version 3)", "… (solo version 2)", "… (dramatic reading)" -> "…"
+        'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$', '',
+                        one(md.get('title')), flags=re.I).strip(),
         'author': one(md.get('creator')),
         'reader': reader,
         'lang': lang, 'lang_raw': ', '.join(raw_lang),
