@@ -257,7 +257,14 @@ const kids = (() => {
         <button class="kbtn big" data-k="next" aria-label="Next page">›</button>
       </footer>${band === '8-12' ? sheetHtml() : ''}</div>`;
     applyK();
-    const pos = starred(id) && !store.get('kpos:' + id) ? 0 : +store.get('kpos:' + id) || 0;
+    // the story runs from its first line to its last: the LibriVox announcements, and the other stories of a
+    // collection recording, are skipped
+    const cs = data.cues, last = cs[cs.length - 1];
+    K.storyStart = Math.max(0, cs[0][0] / 100 - 0.6);
+    K.storyEnd = (last[0] + (last[4][last[4].length - 1] || 0)) / 100 + 1.5;
+    K.finished = false;
+    const saved = +store.get('kpos:' + id) || 0;
+    const pos = saved > K.storyStart && saved < K.storyEnd ? saved : K.storyStart;
     chain.load(data.parts, pos);
     tick(true);
     if ('mediaSession' in navigator) try {
@@ -269,7 +276,11 @@ const kids = (() => {
     K.book = null; chain.i = -1; cancelAnimationFrame(K.raf); K.raf = 0; clearTimeout(K.sayT);
     applyK();
   }
-  function save() { if (K.book && chain.i >= 0) store.set('kpos:' + K.book.id, chain.time.toFixed(1)); }
+  function save() {
+    if (!K.book || chain.i < 0) return;
+    if (K.finished) store.del('kpos:' + K.book.id);   // a finished book starts again next time
+    else store.set('kpos:' + K.book.id, chain.time.toFixed(1));
+  }
 
   // pages: pieces of sentences sized for the age band. Younger bands split a long sentence at a comma,
   // semicolon or dash near the limit; a chapter start, a heading or a new picture starts a page.
@@ -294,7 +305,9 @@ const kids = (() => {
         units.push({ i, a, b }); a = b;
       }
     });
-    const pages = []; let cur = null, pic = null;
+    // the younger bands open on the book's cover picture until the story's own first picture comes along
+    const cover = (K.list || []).find(k => k.id === K.book.id)?.cover || K.book.cover || null;
+    const pages = []; let cur = null, pic = K.band === '8-12' ? null : cover;
     units.forEach((u, k) => {
       const c = cues[u.i], words = u.b - u.a, head = c[2] === 1, first = u.a === 0;
       if (first && imgAt.has(u.i)) pic = imgAt.get(u.i);
@@ -390,6 +403,7 @@ const kids = (() => {
   function tick(force) {
     if (!K.book) return;
     const t = chain.time, k = pageAt(t);
+    if (!au.paused && t >= K.storyEnd && !K.finished) { chain.pause(); ended(); return; }
     if (k !== K.page || force) { const turn = k !== K.page; renderPage(k, K.page < 0 || force ? 0 : k - K.page); if (turn) el().querySelector('.kpage').scrollTop = 0; }
     let p = K.ptr;
     while (p < K.words.length && K.wt[p] <= t + 0.05) p++;
@@ -434,7 +448,8 @@ const kids = (() => {
     K.sayT = setTimeout(() => chain.pause(), Math.max(350, Math.min(3000, (t1 - t0) * 1000 / K.rate + 120)));
   }
   function ended() {
-    if (!K.book) return;
+    if (!K.book || K.finished) return;
+    K.finished = true;
     store.set('kstar:' + K.book.id, 1); store.del('kpos:' + K.book.id);
     const c = document.createElement('div'); c.className = 'kdone';
     c.innerHTML = `<div class="kburst" aria-hidden="true">${'★'.repeat(12).split('').map((s, n) => `<i style="--a:${n * 30}deg">${s}</i>`).join('')}</div>

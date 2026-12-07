@@ -21,6 +21,18 @@ on:
         description: Whisper model (empty = base.en for English, small for other languages)
         required: false
         default: ''
+      parts:
+        description: Only these files of the recording, 1-based ("3" or "1,2"), for one story out of a collection
+        required: false
+      book_id:
+        description: Book id (empty = the archive.org id); needed with parts
+        required: false
+      title:
+        description: Title to show (empty = the recording's)
+        required: false
+      branch:
+        description: Branch to publish to (empty = main, which also redeploys the site)
+        required: false
 
 permissions:
   contents: write
@@ -55,6 +67,9 @@ jobs:
           IN_LV: ${{ inputs.librivox }}
           IN_GB: ${{ inputs.gutenberg }}
           IN_MODEL: ${{ inputs.model }}
+          IN_PARTS: ${{ inputs.parts }}
+          IN_ID: ${{ inputs.book_id }}
+          IN_BRANCH: ${{ inputs.branch }}
         run: |
           python3 - <<'EOF'
           import os, re
@@ -84,9 +99,13 @@ jobs:
               else ('tiny.en', 'base.en', 'tiny', 'base', 'small')
           if model not in allowed:
               model = ''          # the pipeline picks one for the book's language
-          ok = bool(re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb))
+          parts, bid, branch = os.environ.get('IN_PARTS') or '', os.environ.get('IN_ID') or '', os.environ.get('IN_BRANCH') or 'main'
+          ok = bool(re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb)
+                    and re.fullmatch(r'[\d, ]{0,40}', parts) and re.fullmatch(r'[A-Za-z0-9._-]{0,120}', bid)
+                    and re.fullmatch(r'[A-Za-z0-9._/-]{1,80}', branch) and '..' not in branch)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\nimages={imgs}\n")
+              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\nimages={imgs}\n"
+                      f"parts={parts.replace(' ', '') if ok else ''}\nbook_id={(bid or lv) if ok else ''}\nbranch={branch if ok else 'main'}\n")
           print('librivox', lv, '| gutenberg', gb or '(search)', '| model', model or '(auto)', '| owner' if owner else '| public', '| ok' if ok else '| INVALID')
           EOF
 
@@ -95,11 +114,12 @@ jobs:
         id: gate
         env:
           LV: ${{ steps.req.outputs.librivox }}
+          ID: ${{ steps.req.outputs.book_id }}
           IS_OWNER: ${{ steps.req.outputs.owner }}
         run: |
           say() { printf '%s' "$1" > "$RUNNER_TEMP/refuse.txt"; echo "verdict=refuse" >> "$GITHUB_OUTPUT"; exit 0; }
           [ -z "$LV" ] && say "I couldn't read a LibriVox id. Use the Request button on the site, or put \`librivox: <archive.org id>\` in the issue body."
-          if [ -f "site/books/$LV/book.json" ]; then echo "verdict=already" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -f "site/books/${ID:-$LV}/book.json" ]; then echo "verdict=already" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ -z "$IS_OWNER" ]; then
             since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
             n=$(gh api -X GET search/issues -f q="repo:$GITHUB_REPOSITORY is:issue author:$AUTHOR in:title Sync created:>=$since" --jq .total_count || echo 0)
@@ -152,37 +172,44 @@ jobs:
           IS_OWNER: ${{ steps.req.outputs.owner }}
           MIN_MATCH: ${{ steps.req.outputs.min_match }}
           IMAGES: ${{ steps.req.outputs.images }}
+          PARTS: ${{ steps.req.outputs.parts }}
+          ID: ${{ steps.req.outputs.book_id }}
+          BOOK_TITLE: ${{ inputs.title }}
         run: |
           set -o pipefail
           args=("$LV" --work "$RUNNER_TEMP/work")
+          [ -n "$PARTS" ] && args+=(--parts "$PARTS")
+          [ "$ID" != "$LV" ] && args+=(--id "$ID")
+          [ -n "$BOOK_TITLE" ] && args+=(--title "$BOOK_TITLE")
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
           [ -n "$GB" ] && args+=(--gutenberg "$GB")
           [ -z "$IS_OWNER" ] && args+=(--max-hours "$MAX_HOURS")
           [ -n "$MIN_MATCH" ] && args+=(--min-match "$MIN_MATCH")
           [ -n "$IMAGES" ] && args+=(--images)
           python pipeline/sync.py "${args[@]}" 2>&1 | grep -v -i 'warning' | tee "$RUNNER_TEMP/sync.log"
-          cp -r "site/books/$LV" "$RUNNER_TEMP/book"
+          cp -r "site/books/$ID" "$RUNNER_TEMP/book"
 
       - name: Publish the book
         if: steps.gate.outputs.verdict == 'run'
         env:
-          LV: ${{ steps.req.outputs.librivox }}
+          LV: ${{ steps.req.outputs.book_id }}
+          BR: ${{ steps.req.outputs.branch }}
         run: |
           git config user.name "read-along-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # other syncs may have pushed meanwhile: start from the newest main each try, add the book, rebuild the index
+          # other syncs may have pushed meanwhile: start from the newest $BR each try, add the book, rebuild the index
           for n in $(seq 1 12); do
-            git fetch -q origin main && git checkout -q -f -B publish origin/main && git clean -fdq site/books   # the Sync step left its own index.json edit behind; the book is safe in RUNNER_TEMP
+            git fetch -q origin "$BR" && git checkout -q -f -B publish "origin/$BR" && git clean -fdq site/books   # the Sync step left its own index.json edit behind; the book is safe in RUNNER_TEMP
             rm -rf "site/books/$LV" && cp -r "$RUNNER_TEMP/book" "site/books/$LV"
             python3 pipeline/sync.py --reindex
             git add site/books
             git diff --cached --quiet && { echo "nothing new"; break; }
             git commit -q -m "Add $LV"
-            git push -q origin HEAD:main && break
+            git push -q origin "HEAD:$BR" && break
             sleep $((n * 7 + RANDOM % 10))
           done
           # pushes made with the Actions token don't trigger other workflows, so start the site deploy here
-          gh workflow run pages.yml --ref main
+          [ "$BR" = main ] && gh workflow run pages.yml --ref main || echo "published to $BR (no deploy)"
 
       - name: Report
         if: always() && env.ISSUE != ''

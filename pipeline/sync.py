@@ -110,7 +110,7 @@ def librivox_item(ident):
     return {
         'id': ident,
         # "… (version 3)", "… (solo version 2)", "… (dramatic reading)" -> "…"
-        'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$', '',
+        'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$|,\s*version\s*\d+\s*$', '',
                         one(md.get('title')), flags=re.I).strip(),
         'author': one(md.get('creator')),
         'reader': reader,
@@ -240,6 +240,8 @@ def epub_blocks(path):
             text = re.sub(r'[ \t\r\n]+', ' ', el.get_text(' ')).strip()
             text = re.sub(r' +([,.;:!?’”)])', r'\1', text)
             text = re.sub(r'([“‘(])\s+', r'\1', text)
+            if re.match(r'(?i)the project gutenberg e-?book\b', text):
+                continue
             if not text or not re.search(r'\w', text):
                 if text:
                     brk = True    # "* * *", "———"
@@ -292,6 +294,18 @@ def repair_dropcaps(blocks, gid, work):
         return words
     out, fixed = [], 0
     for text, head, doc, brk, imgs in blocks:
+        low = re.match(r'([a-z]+)\b', text)
+        if imgs and not head and low:
+            a = re.fullmatch(r'([“"‘\']?)([A-Z])', imgs[-1][2].replace('&quot;', '"'))
+            t = plain() if a else ''
+            hits = list(re.finditer(r"([‘’'“\"]?)" + a.group(2) + re.escape(low.group(1)) + r'\b', t)) if a and t else []
+            hit = next((h for h in hits if h.group(1)), hits[0] if hits else None)   # prefer "’Twas" to a title's "Twas"
+            if hit:
+                text = hit.group(1) + a.group(2) + text
+                imgs = imgs[:-1]
+                fixed += 1
+                out.append((text, head, doc, brk, imgs))
+                continue
         m = re.match(r'([“"‘\']?)([A-Z][A-Z\']*)\b', text)
         # the rest of the word in small letters ("T" + "he children"): only when the picture says which letter
         low = re.match(r'([“"‘\']?)([a-z][a-z\']*)\b', text)
@@ -497,6 +511,23 @@ def align_book(blocks, spoken, parts):
     log(f'aligned {len(m)}/{len(btok)} book words to {len(stok)} spoken words')
     if not m:
         return None
+    # keep the main run of matches: a story read from a big collection otherwise picks up stray matches of
+    # common words far away, and the book would run on through the other stories' headings
+    idx = sorted(m)
+    runs, cur = [], [idx[0]]
+    for a, b in zip(idx, idx[1:]):
+        if b - a > 250:
+            runs.append(cur); cur = []
+        cur.append(b)
+    runs.append(cur)
+    # only small clusters are strays (a handful of common words); a long novel can have real sections split by a long
+    # unmatched stretch (a different edition's preface, a passage the reader skipped), and those must stay
+    biggest = max(runs, key=len)
+    keep = [r for r in runs if len(r) >= 40 or r is biggest]
+    if len(keep) < len(runs):
+        keep_i = {i for r in keep for i in r}
+        log(f'  dropped {len(runs) - len(keep)} stray run(s) of matches ({len(idx) - len(keep_i)} of {len(idx)} matched words)')
+        m = {i: j for i, j in m.items() if i in keep_i}
 
     # time for every book token: matched -> spoken start; others interpolated
     ti = [None] * len(btok)
@@ -530,20 +561,25 @@ def align_book(blocks, spoken, parts):
         tok_at.setdefault(r, k)
     for pi, P in enumerate(paras):
         st = pstat.get(pi)
-        pend_imgs += P['imgs']           # a picture whose paragraph isn't shown moves to the next one that is
+        # a picture whose paragraph isn't shown moves to the next one that is. Before the story starts that means
+        # a book's frontispiece; but when the story starts deep inside a collection, only the pictures just before
+        # it belong to it (the others illustrate earlier stories)
+        if pi >= span_lo or span_lo <= 60 or pi >= span_lo - 5:
+            pend_imgs += P['imgs']
         if not st or pi > span_hi:
             continue
         if pi < span_lo:
             continue
         n, hit = st[0], st[1]
-        if not P['h'] and n >= 6 and hit / n < 0.15:
+        if not P['h'] and (hit == 0 or n >= 6 and hit / n < 0.15):   # nobody read it (title-page small print too)
             continue          # a table of contents, illustration list, transcriber's note...
         kept_n += n; kept_hit += hit
         for si, ws in enumerate(P['sents']):
-            times = []
+            times, hit_n = [], 0
             for wi, w in enumerate(ws):
                 k = tok_at.get((pi, si, wi))
                 times.append(ti[k] if k is not None else None)
+                hit_n += k is not None and k in m
             # punctuation-only tokens borrow the next/previous time
             for x in range(len(times)):
                 if times[x] is None:
@@ -562,7 +598,39 @@ def align_book(blocks, spoken, parts):
             if P['h']:
                 pending_heads.append((len(cues), ' '.join(ws)))   # index of the cue about to be added
             cues.append({'start': start, 'para': pi, 'h': 1 if P['h'] else 2 if P['brk'] and si == 0 else 0,
-                         'text': ' '.join(ws), 'w': times})
+                         'text': ' '.join(ws), 'w': times, 'hit': hit_n})
+
+    # at either end, sentences with no word matched were never read: the next story's title in a collection,
+    # a Gutenberg title line. (A heading at the very end is never read either.)
+    while cues and (cues[-1]['hit'] == 0 or cues[-1]['h'] == 1):
+        cues.pop()
+    lead = 0
+    while lead < len(cues) - 1 and cues[lead]['hit'] == 0 and cues[lead]['h'] != 1:
+        lead += 1
+    if lead:
+        cues = cues[lead:]
+        pending_heads = [(c - lead, t) for c, t in pending_heads if c >= lead]
+        images = [dict(im, c=max(0, im['c'] - lead)) for im in images]
+    pending_heads = [(c, t) for c, t in pending_heads if c < len(cues)]
+    images = [im for im in images if im['c'] < len(cues)]
+    # a heading nobody read, with no read text after it before the next heading ("KATE GREENAWAY" on a title
+    # page, an "ILLUSTRATIONS" list), is dropped; renumber the chapter starts and pictures to match
+    drop = set()
+    for i, c in enumerate(cues):
+        if c['h'] == 1 and c['hit'] == 0:
+            j = i + 1
+            while j < len(cues) and cues[j]['h'] != 1 and cues[j]['hit'] == 0:
+                j += 1
+            if j >= len(cues) or cues[j]['h'] == 1:
+                drop.update(range(i, j))
+    if drop:
+        new_at, n = {}, 0
+        for i in range(len(cues)):
+            new_at[i] = n
+            n += i not in drop
+        cues = [c for i, c in enumerate(cues) if i not in drop]
+        pending_heads = [(new_at[c], t) for c, t in pending_heads if c not in drop]
+        images = [dict(im, c=min(new_at[im['c']], len(cues) - 1)) for im in images]
 
     # chapters: runs of consecutive headings become one chapter title
     k = 0
