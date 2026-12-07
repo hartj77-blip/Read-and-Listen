@@ -3,6 +3,8 @@ name: Sync a LibriVox book
 # Anyone with a GitHub account can request a book: the site's Request button opens an issue titled
 # "Sync: <archive.org id>". Limits for everyone except the repository owner: LibriVox recordings only,
 # at most 30 hours long, 3 requests per person per 24 h, and none once the book folder passes 900 MB.
+# Every sync must match at least 80% of the read text to the recording, or nothing is published
+# (the owner can lower that with a "min_match: 0.6" line in the issue).
 # A book that is already synced is not synced again. Runs can overlap; each one retries its push.
 on:
   issues:
@@ -72,12 +74,17 @@ jobs:
           if not model:
               m = re.search(r'^\s*model:[ \t]*(\S+)', body, re.M | re.I)
               model = m.group(1) if m else 'base.en'
+          mm = ''
+          m = re.search(r'^\s*min_match:[ \t]*([\d.]+)\s*(%?)', body, re.M | re.I)
+          if m and owner:
+              v = float(m.group(1)) / (100 if m.group(2) or float(m.group(1)) > 1 else 1)
+              mm = f'{min(max(v, 0.0), 1.0):.2f}'
           allowed = ('tiny.en', 'base.en', 'small.en', 'medium.en') if owner else ('tiny.en', 'base.en')
           if model not in allowed:
               model = 'base.en'
           ok = bool(re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\n")
+              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\n")
           print('librivox', lv, '| gutenberg', gb or '(search)', '| model', model, '| owner' if owner else '| public', '| ok' if ok else '| INVALID')
           EOF
 
@@ -139,11 +146,13 @@ jobs:
           GB: ${{ steps.req.outputs.gutenberg }}
           MODEL: ${{ steps.req.outputs.model }}
           IS_OWNER: ${{ steps.req.outputs.owner }}
+          MIN_MATCH: ${{ steps.req.outputs.min_match }}
         run: |
           set -o pipefail
           args=("$LV" --model "$MODEL" --work "$RUNNER_TEMP/work")
           [ -n "$GB" ] && args+=(--gutenberg "$GB")
           [ -z "$IS_OWNER" ] && args+=(--max-hours "$MAX_HOURS")
+          [ -n "$MIN_MATCH" ] && args+=(--min-match "$MIN_MATCH")
           python pipeline/sync.py "${args[@]}" 2>&1 | grep -v -i 'warning' | tee "$RUNNER_TEMP/sync.log"
           cp -r "site/books/$LV" "$RUNNER_TEMP/book"
 
@@ -190,6 +199,6 @@ jobs:
             gh issue comment "$ISSUE" --body "$(printf 'Done: %s#/read/%s (live after the site redeploys, a minute or two).\n\n```\n%s\n```' "$SITE" "$LV" "$tail")"
             gh issue close "$ISSUE"
           else
-            gh issue comment "$ISSUE" --body "$(printf 'The sync failed. Last lines of the log:\n\n```\n%s\n```\nIf the text didn'"'"'t match (a different translation or edition), request it again with a Project Gutenberg number on the `gutenberg:` line.' "$tail")"
+            gh issue comment "$ISSUE" --body "$(printf 'The sync did not go through. Last lines of the log:\n\n```\n%s\n```\nIf no text matched well enough, the reading follows a different edition or translation: find the one it uses (the LibriVox page links its source text) and request again with that Project Gutenberg number on the `gutenberg:` line.' "$tail")"
             gh issue edit "$ISSUE" --title "Sync failed: $LV"
           fi

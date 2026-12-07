@@ -15,7 +15,13 @@ It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is 
   The book goes on the requester's shelf at once, shown as *Syncing…* until it is ready.
 
 **Request limits** (the repository owner is exempt): LibriVox recordings only, at most 30 hours long,
-3 requests per person per 24 hours, and no new books once the books folder passes 900 MB. Books already in the
+3 requests per person per 24 hours, and no new books once the books folder passes 900 MB.
+
+**Minimum match:** a book is only published if at least 80% of the text that was read aloud matched the
+recording. Without a Gutenberg number, the sync tries up to 4 likely Gutenberg texts (editions and
+translations differ) and keeps the best; the audio is transcribed once, so each extra try takes seconds.
+If none reaches 80%, nothing is published and the issue explains which texts were tried. The owner can
+lower the bar for one request with a `min_match: 0.6` line in the issue. Books already in the
 catalog are not synced again. Change the limits in the `env:` block of [sync.yml](.github/workflows/sync.yml).
 
 **How a book is synced**
