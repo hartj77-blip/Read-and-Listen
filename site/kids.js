@@ -266,6 +266,7 @@ const kids = (() => {
     const saved = +store.get('kpos:' + id) || 0;
     const pos = saved > K.storyStart && saved < K.storyEnd ? saved : K.storyStart;
     chain.load(data.parts, pos);
+    chain.findSkips(cs);
     tick(true);
     if ('mediaSession' in navigator) try {
       navigator.mediaSession.metadata = new MediaMetadata({ title: data.title, artist: data.author, artwork: [{ src: new URL(coverFor(data), location.href).href }] });
@@ -402,7 +403,9 @@ const kids = (() => {
   function loop() { tick(); K.raf = au.paused || !K.book ? 0 : requestAnimationFrame(loop); }
   function tick(force) {
     if (!K.book) return;
-    const t = chain.time, k = pageAt(t);
+    const t = chain.time;
+    if (chain.hop(t)) return;
+    const k = pageAt(t);
     if (!au.paused && t >= K.storyEnd && !K.finished) { chain.pause(); ended(); return; }
     if (k !== K.page || force) { const turn = k !== K.page; renderPage(k, K.page < 0 || force ? 0 : k - K.page); if (turn) el().querySelector('.kpage').scrollTop = 0; }
     let p = K.ptr;

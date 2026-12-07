@@ -61,7 +61,7 @@ const FS = [16, 18, 20, 23, 26, 29, 32, 36, 40, 45, 50, 56, 63, 72];   // A−/A
 let fs = +store.get('fs') || (Math.min(screen.width, screen.height) >= 700 ? 26 : 20);
 function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px');
   $('fsOut').textContent = `${FS.filter(x => x <= fs).length || 1} / ${FS.length}`; }
-const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32' };
+const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on' };
 { const t = store.get('theme'); if (t === 'dark') store.set('theme', 'candle'); if (t === 'light') store.set('theme', 'day'); }
 const look = k => store.get(k) || LOOK[k];
 function applyLook() {
@@ -349,7 +349,7 @@ const chain = {
   load(parts, t) {
     this.parts = parts; this.offs = []; let o = 0;
     for (const p of parts) { this.offs.push(o); o += p.d; }
-    this.total = o; this.i = -1; this.want = null; this.seek(t || 0, false);
+    this.total = o; this.i = -1; this.want = null; this.skips = []; this.seek(t || 0, false);
   },
   idx(t) { let k = 0; while (k + 1 < this.offs.length && this.offs[k + 1] <= t) k++; return k; },
   get time() { return this.i < 0 ? 0 : this.offs[this.i] + (this.want ?? au.currentTime); },
@@ -364,6 +364,32 @@ const chain = {
     } else if (this.want != null) this.want = local;
     else au.currentTime = local;
     tick(true);
+  },
+  // LibriVox's spoken announcements ("Chapter 3 of …, read by …, this is a LibriVox recording…", "End of chapter 3")
+  // come before the first and after the last aligned word of each file. Short stretches there are skipped; longer
+  // ones are reading the text didn't match, and stay.
+  skips: [],
+  findSkips(cues) {
+    const first = [], last = [], sp = [];
+    for (const q of cues) for (const w of q[4]?.length ? q[4] : [0]) {   // by word: a sentence can run on into the next file
+      const t = (q[0] + w) / 100, k = this.idx(t);
+      if (first[k] == null || t < first[k]) first[k] = t;
+      last[k] = Math.max(last[k] ?? 0, t);
+    }
+    this.parts.forEach((p, k) => {
+      if (first[k] == null) return;   // nothing aligned in this file: leave it all
+      const o = this.offs[k], end = o + p.d;
+      if (first[k] - o > 1.5 && first[k] - o < 75) sp.push([o, first[k] - 0.5]);
+      if (end - last[k] > 3 && end - last[k] < 45) sp.push([last[k] + 1.2, end]);
+    });
+    this.skips = sp.reduce((m, s) => { const z = m[m.length - 1];   // an outro running into the next intro: one jump
+      if (z && s[0] - z[1] < 0.05) z[1] = s[1]; else m.push(s); return m; }, []);
+  },
+  hop(t) {   // while playing: inside an announcement, jump to its end
+    if (au.paused || this.want != null || look('skip') === 'off') return false;
+    const s = this.skips.find(([a, b]) => t >= a && t < b - 0.1);
+    if (!s) return false;
+    this.seek(s[1], true); return true;
   },
   play() { if (this.i < 0) return; return au.play().catch(() => {}); },
   pause() { au.pause(); },
@@ -454,6 +480,7 @@ async function openBook(id) {
   chain.setRate(+store.get('rate') || 1); $('rateBtn').textContent = chain.rate + '×';
   const pos = store.get('done:' + id) ? 0 : +store.get('pos:' + id) || 0;
   chain.load(book.parts, pos);
+  chain.findSkips(cues);
   setMeta();
 }
 function closeBook() {
@@ -522,6 +549,7 @@ let raf = 0, seeking = false;
 function tick(force) {
   if (!book) return;
   const t = chain.time;
+  if (chain.hop(t)) return;
   if (!seeking) {
     $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate);
     $('seek').value = chain.total ? Math.round(t / chain.total * 1000) : 0;
