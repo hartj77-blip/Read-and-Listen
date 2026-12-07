@@ -137,9 +137,8 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
 - **Holiday scenes** (`--scene`, or `scene` in `video/credits.json`): the page sits on a paper panel in front of
   a real fire in a real fireplace (`fireplace`, public-domain film by the National Park Service), a real photo of a lit
   menorah (`menorah`, CC BY 2.0, credited in the video and description), or a scene drawn in code: falling snow
-  (`snow`), Hanukkah candles that light one by one as the story goes on (`candles`), or fir branches and gently
-  twinkling Christmas lights around the page: a garland all the way round (`garland`), swags along the top
-  (`swag`), or branches in the corners with lights across the top (`corners`). `credits.json` can also
+  (`snow`), Hanukkah candles that light one by one as the story goes on (`candles`), or fir boughs along the top
+  and down both sides, hung with glass ornaments and a few gently twinkling Christmas lights (`boughs`). `credits.json` can also
   set `holiday` ("Christmas", "Hanukkah") for the title, tags and description, `kind` ("poem"), and `music`: a
   public-domain recording that plays under the title card and fades out as the reader starts, credited on the end
   card and in the description.
