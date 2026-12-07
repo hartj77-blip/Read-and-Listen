@@ -131,6 +131,19 @@
   "added": 1796607143
  },
  {
+  "id": "journey_centre_earth_1108_librivox",
+  "title": "Journey to the Centre of the Earth",
+  "author": "Jules Verne",
+  "reader": "",
+  "duration": 38167.67,
+  "match": 0.957,
+  "gutenberg": 18857,
+  "item": "journey_centre_earth_1108_librivox",
+  "lang": "en",
+  "chapters": 44,
+  "added": 1796660922
+ },
+ {
   "id": "just_so_kara_librivox",
   "title": "Just So Stories",
   "author": "Rudyard Kipling",
