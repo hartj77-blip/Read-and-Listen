@@ -131,6 +131,19 @@
   "added": 1796590561
  },
  {
+  "id": "defenders_pc_librivox",
+  "title": "The Defenders",
+  "author": "Philip_K._Dick",
+  "reader": "Phil Chenevert",
+  "duration": 3585.28,
+  "match": 0.953,
+  "gutenberg": 28767,
+  "item": "defenders_pc_librivox",
+  "lang": "en",
+  "chapters": 4,
+  "added": 1796659916
+ },
+ {
   "id": "emperors_new_clothes_andersen",
   "title": "The Emperor's New Clothes",
   "author": "Hans Christian Andersen",
