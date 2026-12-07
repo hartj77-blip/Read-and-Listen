@@ -386,6 +386,19 @@
   "added": 1796655434
  },
  {
+  "id": "variable_man_1005_librivox",
+  "title": "The Variable Man",
+  "author": "Philip K. Dick",
+  "reader": "Gregg Margarite",
+  "duration": 10152.99,
+  "match": 0.953,
+  "gutenberg": 32154,
+  "item": "variable_man_1005_librivox",
+  "lang": "en",
+  "chapters": 4,
+  "added": 1796660240
+ },
+ {
   "id": "velveteen_rabbit_librivox",
   "title": "The Velveteen Rabbit",
   "author": "Margery Williams",
