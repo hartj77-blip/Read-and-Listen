@@ -3,5 +3,21 @@
  {"id": "velveteen_rabbit_librivox", "age": "4-8"},
  {"id": "just_so_kara_librivox", "age": "4-8"},
  {"id": "wizardofoz_pc_librivox", "age": "8-12", "cover": "img/12.jpg"},
- {"id": "alices_adventures_1003", "age": "8-12", "cover": "img/02.jpg", "coverAt": "50% 12%"}
+ {"id": "alices_adventures_1003", "age": "8-12", "cover": "img/02.jpg", "coverAt": "50% 12%"},
+ {"id": "squirrel_nutkin_potter", "age": "baby"},
+ {"id": "benjamin_bunny_potter", "age": "baby"},
+ {"id": "jemima_puddleduck_potter", "age": "baby"},
+ {"id": "jeremy_fisher_potter", "age": "baby", "cover": "img/02.jpg"},
+ {"id": "three_little_pigs_librivox", "age": "baby"},
+ {"id": "three_bears_librivox", "age": "baby"},
+ {"id": "night_before_christmas_moore", "age": "baby", "cover": "img/04.jpg"},
+ {"id": "owl_and_pussycat_lear", "age": "baby"},
+ {"id": "gingerbread_boy_smith", "age": "4-8"},
+ {"id": "red_riding_hood_piper", "age": "4-8"},
+ {"id": "ugly_duckling_andersen", "age": "4-8"},
+ {"id": "emperors_new_clothes_andersen", "age": "4-8"},
+ {"id": "pied_piper_browning", "age": "8-12"},
+ {"id": "rip_van_winkle_irving", "age": "8-12"},
+ {"id": "sleepyhollow_1206_librivox", "age": "8-12"},
+ {"id": "happyprinceothertales_1705_librivox", "age": "8-12"}
 ]
