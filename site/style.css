@@ -43,6 +43,13 @@ button:active{background:var(--hl)}
 .tabs a.on{color:var(--ink);border-color:var(--accent)}
 .note{color:var(--dim);font-size:14px;line-height:1.5;margin:8px 0 16px}
 .note.center{text-align:center}
+.thanks{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;line-height:1.5}
+.thanks h2{font:600 17px var(--read);color:var(--ink);margin:0 0 8px}
+.thanks p{margin:8px 0}
+.thanks ul{margin:8px 0;padding-left:20px}
+.thanks li{margin:10px 0}
+.thanks a{color:var(--ink);text-underline-offset:2px;padding:12px 0}
+.thanks a.support{color:var(--accent);margin-left:4px;white-space:nowrap}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:24px 16px}
 .book{display:block;text-decoration:none;color:var(--ink);min-width:0}
 .cover{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.3)}

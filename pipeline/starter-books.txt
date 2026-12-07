@@ -1,0 +1,33 @@
+# Starter catalog: LibriVox recordings paired with the Project Gutenberg text they were read from.
+# Each pair was checked on a separate read-along setup (93-98% of the words matched).
+# One per line: <archive.org id> <Gutenberg number>. Queue them with pipeline/seed.sh.
+happyprinceothertales_1705_librivox 902
+christmas_carol_1212_librivox 46
+alices_adventures_1003 11
+studyinscarlet_0811_librivox 244
+jekyll_and_hyde_klh_0904_librivox 43
+timemachine_sjm_librivox 35
+youth_1106_librivox 2637
+notes_from_the_underground 600
+crime_punishment_3_1708_librivox 2554
+brothers_karamazov_v3_2002_librivox 28054
+idiotversion2_2604_librivox 2638
+possessed_1404_librivox 8117
+gambler_1011_librivox 2197
+poorfolk_1702_librivox 2302
+houseofthedead_1311_librivox 37536
+white_nights_1012_librivox 36034
+grand_inquisitor_1202_librivox 8578
+dostoevsky_short_stories_2001_librivox 40745
+mantle_other_stories_2306_librivox 36238
+childhood_1503_librivox 2142
+boyhood_bb_librivox 2450
+cossacks_1103_librivox 4761
+sevastopol_dw_1403_librivox 47197
+fathersergius_1108_librivox 985
+kreutzer_sonata_1101_librivox 689
+what_men_live_by_librivox 6157
+kingdom_of_god_1004_librivox 4602
+whatshallwedo_2103_librivox 38690
+talesofchekhovvol13_2409_librivox 13414
+thebet_1708_librivox 55283
