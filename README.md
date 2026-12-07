@@ -40,9 +40,15 @@ age band; edit that file to add or remove books.
 
 | Band | Pages | Effects |
 |---|---|---|
-| `baby` (0–3) | one short line, the picture fills the screen | gentle pop on each word; tap the picture to hear the page |
-| `4-8` | one or two sentences (long ones split at commas), big type | action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small |
-| `8-12` | about 100 words, bigger than the adult reader | subtler movement, the sentence being read highlighted, chapter progress |
+| `baby` (0–3) | one short line, the picture fills the screen | words appear one at a time as they're read, a gentle pop on the key words; tap the picture to hear the page |
+| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, every *small* shrinks |
+| `8-12` | about 100 words (60 on a phone), bigger than the adult reader | subtler movement, chapter progress, and an **Aa** sheet of reading options |
+
+The two younger bands read at 0.85× so new readers can follow. Older readers choose in **Aa**: speed
+(0.7×–1.5×, 0.9× to start), text size, words (one at a time, highlight the sentence, or plain page), paper or
+dark room, typeface (Andika, Literata, Atkinson), spacing and width. Each page fits the screen of any phone
+or tablet without scrolling (longer 8–12 pages scroll and follow the voice); turned sideways, the picture
+sits on the left and the words on the right.
 
 Tap any word to hear the reader say it. Controls: play/pause, read the page again, previous/next page, a
 dark-room switch. A gold star marks each finished book. Kids mode survives a reload; a grown-up leaves it by
@@ -116,4 +122,6 @@ ReadListn stands on the work of three free libraries, and we're grateful to all 
 The recordings and texts are public domain in the USA. ReadListn is not affiliated with LibriVox, Project
 Gutenberg or the Internet Archive. Each book's reading options sheet links its exact recording and text.
 Gutenberg texts are used without the Project Gutenberg trademark header and licence, which the sync drops.
-Fonts: Literata, EB Garamond, Atkinson Hyperlegible (Google Fonts).
+Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
+Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One and
+IM Fell English SC, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
