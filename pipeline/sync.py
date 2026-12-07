@@ -11,7 +11,7 @@ words to the printed words -> site/books/<id>/book.json + site/books/index.json.
 
 The site streams the mp3s straight from archive.org, so only the text + timings are stored.
 """
-import argparse, bisect, difflib, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import argparse, bisect, collections, difflib, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.parse, urllib.request, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -102,7 +102,8 @@ def librivox_item(ident):
     name = rf"(?:[{up}][{low}]+|[{up}]\.)"
     said = (r"Read by|Gelesen von|Sprecher(?:in)?|Lu par|Lue par|Lecture par|Le[ií]d[oa] por|Narrad[oa] por|"
             r"Letto da|Letta da|Gelezen door|Voorgelezen door|Lid[oa] por|Читает|Читала|Читал|Czyta|Läst av|Lukija|Læst af|Lest av")
-    m = re.search(rf"(?:{said}):?\s+({name}(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On|Der|Die|Das|Le|La|Les|El|Il)\b){name}){{0,3}})", desc)
+    nxt = r"\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On|For|Der|Die|Das|Le|La|Les|El|Il)\b)"
+    m = re.search(rf"(?:{said}):?\s+({name}(?:{nxt}[{up}]\.)?(?:{nxt}{name})?)(?![\w'’])", desc)
     reader = m.group(1).strip() if m else ''
     raw_lang = [x.strip() for x in (md.get('language') if isinstance(md.get('language'), list) else [md.get('language') or 'eng'])]
     lang = next((LANG_OF[x.lower()] for x in raw_lang if x.lower() in LANG_OF), None)
@@ -184,8 +185,9 @@ HEAD_TAGS = {'h1', 'h2', 'h3', 'h4'}
 
 
 def epub_blocks(path):
-    """[(text, is_heading, doc_index, after_break)] in reading order, Gutenberg boilerplate removed.
-    after_break: the block follows a scene break (<hr>, or a line like "* * *")."""
+    """[(text, is_heading, doc_index, after_break, images)] in reading order, Gutenberg boilerplate removed.
+    after_break: the block follows a scene break (<hr>, or a line like "* * *").
+    images: illustrations (paths inside the EPUB) that come just before this block."""
     import warnings
     from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
     warnings.filterwarnings('ignore', category=XMLParsedAsHTMLWarning)
@@ -198,6 +200,8 @@ def epub_blocks(path):
     spine = [items[r.get('idref')] for r in opf.iter('{http://www.idpf.org/2007/opf}itemref') if r.get('idref') in items]
     blocks = []
     brk = False
+    imgs = []
+    taken = set()        # pictures already attached to the paragraph they open
     for di, href in enumerate(spine):
         name = os.path.normpath(os.path.join(base, urllib.parse.unquote(href))).replace('\\', '/')
         try:
@@ -208,13 +212,23 @@ def epub_blocks(path):
         if not body:
             continue
         for sel in ['#pg-header', '#pg-footer', '[id^=pg-machine]', '.pagenum', 'span.pagenum', 'script', 'style',
-                    'img', 'sup.fnanchor', 'a.pginternal[href*="#Footnote"]', '.toc', 'table']:
+                    'sup.fnanchor', 'a.pginternal[href*="#Footnote"]', '.toc', 'table']:
             for el in body.select(sel):
                 el.decompose()
         # innermost block elements only, so text is never taken twice
-        for el in body.find_all(BLOCK_TAGS | {'hr'}):
+        for el in body.find_all(BLOCK_TAGS | {'hr', 'img'}):
             if el.name == 'hr':
                 brk = True
+                continue
+            if el.name == 'img':
+                if id(el) in taken:
+                    continue
+                src = el.get('src') or ''
+                small = any(int(re.sub(r'\D', '', el.get(a) or '0') or 0) in range(1, 60) for a in ('width', 'height'))
+                if src and not small and not src.startswith('data:'):
+                    floats = 'float' in (el.get('style') or '') or 'float' in ' '.join(el.get('class') or [])
+                    imgs.append((os.path.normpath(os.path.join(os.path.dirname(name), urllib.parse.unquote(src))).replace('\\', '/'),
+                                 floats, (el.get('alt') or '').strip()))
                 continue
             if el.find(BLOCK_TAGS):
                 if el.name == 'div' or el.name == 'blockquote':
@@ -229,14 +243,81 @@ def epub_blocks(path):
                     brk = True    # "* * *", "———"
                 continue
             head = el.name in HEAD_TAGS
-            blocks.append((text, head, di, brk and not head))
+            # a picture inside the paragraph, before any of its text (a drop cap), belongs before it
+            for im in el.find_all('img'):
+                before = ''.join(t for t in im.find_all_previous(string=True) if el in t.parents)
+                if before.strip():
+                    break
+                src = im.get('src') or ''
+                if src and not src.startswith('data:'):
+                    floats = 'float' in (im.get('style') or '') or 'float' in ' '.join(im.get('class') or [])
+                    imgs.append((os.path.normpath(os.path.join(os.path.dirname(name), urllib.parse.unquote(src))).replace('\\', '/'),
+                                 floats, (im.get('alt') or '').strip()))
+                    taken.add(id(im))
+            blocks.append((text, head, di, brk and not head, imgs))
             brk = False
+            imgs = []
     # older Gutenberg files keep the licence inline: cut at the START/END markers
     s = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
     e = next((i for i, b in enumerate(blocks) if re.search(r'\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG', b[0], re.I)), None)
     if s is not None or e is not None:
         blocks = blocks[(s + 1 if s is not None else 0):(e if e is not None else len(blocks))]
     return blocks
+
+
+def repair_dropcaps(blocks, gid, work):
+    """Illustrated editions often draw a chapter's first letter as a picture ("A" + "LICE was beginning"),
+    so the text alone reads "LICE". Put the letter back: from the picture's alt text when it is a letter,
+    else from Gutenberg's plain-text edition, which also tells whether the letter joins the next word
+    ("ALICE") or stands alone ("A LARGE rose-tree"). Those pictures are then dropped."""
+    txt = None
+    def plain():
+        nonlocal txt
+        if txt is None:
+            f = Path(work) / f'pg{gid}.txt'
+            try:
+                if not f.exists():
+                    f.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.txt.utf-8'))
+                txt = f.read_text(errors='replace')
+            except Exception:
+                txt = ''
+        return txt
+    words = None
+    def vocab():
+        nonlocal words
+        if words is None:
+            words = collections.Counter(w.lower() for b in blocks for w in re.findall(r"[A-Za-z']+", b[0]))
+        return words
+    out, fixed = [], 0
+    for text, head, doc, brk, imgs in blocks:
+        m = re.match(r'([“"‘\']?)([A-Z][A-Z\']*)\b', text)
+        if imgs and not head and m:
+            path, floats, alt = imgs[-1]
+            word = m.group(2)
+            a = re.fullmatch(r'([“"‘\']?)([A-Z])', alt.replace('&quot;', '"'))
+            letter, quote = (a.group(2), a.group(1)) if a else (None, '')
+            if letter or floats:
+                t = plain()
+                if not letter and t:
+                    hit = re.search(r'\b([A-Z])\s?' + re.escape(word) + r'\b', t)
+                    letter = hit.group(1) if hit else None
+                if not letter:   # the plain text lost it too: the letter that makes the book's commonest word
+                    counts = vocab()
+                    best = max('ABCDEFGHIJKLMNOPQRSTUVWXYZ', key=lambda c: counts.get((c + word).lower(), 0))
+                    letter = best if counts.get((best + word).lower(), 0) >= 2 else None
+                    t = ''
+                if letter:
+                    joined = bool(re.search(r'\b' + letter + re.escape(word) + r'\b', t)) if t else True
+                    if t and not joined and not re.search(r'\b' + letter + r'\s' + re.escape(word) + r'\b', t):
+                        joined = True
+                    rest = text[len(m.group(1)):]
+                    text = (quote or m.group(1)) + letter + ('' if joined else ' ') + rest
+                    imgs = imgs[:-1]
+                    fixed += 1
+        out.append((text, head, doc, brk, imgs))
+    if fixed:
+        log(f'  restored {fixed} drop-cap letter(s)')
+    return out
 
 
 ABBR = ''.join(rf'(?<!\b{a}\.)' for a in (
@@ -384,9 +465,9 @@ def align_book(blocks, spoken, parts):
     # book tokens
     paras = []      # [{'h': bool, 'sents': [[token strings]], 'doc': int}]
     btok, bref = [], []   # normalized token, (para, sent, word)
-    for pi, (text, head, doc, brk) in enumerate(blocks):
+    for pi, (text, head, doc, brk, pimgs) in enumerate(blocks):
         sents = [s.split() for s in sentences(text)] if not head else [text.split()]
-        paras.append({'h': head, 'sents': sents, 'doc': doc, 'brk': brk})
+        paras.append({'h': head, 'sents': sents, 'doc': doc, 'brk': brk, 'imgs': pimgs})
         for si, ws in enumerate(sents):
             for wi, w in enumerate(ws):
                 # "men—wonderfully", "j’oserai", "là-bas": align each piece, time the word by its first
@@ -433,12 +514,16 @@ def align_book(blocks, spoken, parts):
 
     cues, chapters, pending_heads = [], [], []
     kept_n = kept_hit = 0
+    images, pend_imgs = [], []
     tok_at = {}
     for k, r in enumerate(bref):
         tok_at.setdefault(r, k)
     for pi, P in enumerate(paras):
         st = pstat.get(pi)
-        if not st or pi < span_lo or pi > span_hi:
+        pend_imgs += P['imgs']           # a picture whose paragraph isn't shown moves to the next one that is
+        if not st or pi > span_hi:
+            continue
+        if pi < span_lo:
             continue
         n, hit = st[0], st[1]
         if not P['h'] and n >= 6 and hit / n < 0.15:
@@ -461,6 +546,9 @@ def align_book(blocks, spoken, parts):
             if cues and start < cues[-1]['start']:
                 start = cues[-1]['start']
                 times = [max(t, start) for t in times]
+            if pend_imgs:
+                images += [{'c': len(cues), 'zip': z} for z in dict.fromkeys(pend_imgs)]
+                pend_imgs = []
             if P['h']:
                 pending_heads.append((len(cues), ' '.join(ws)))   # index of the cue about to be added
             cues.append({'start': start, 'para': pi, 'h': 1 if P['h'] else 2 if P['brk'] and si == 0 else 0,
@@ -486,16 +574,69 @@ def align_book(blocks, spoken, parts):
     if chapters and chapters[0]['c'] != 0:
         chapters.insert(0, {'c': 0, 't': 'Opening'})
 
-    return {'cues': cues, 'chapters': chapters, 'match': round(kept_hit / max(1, kept_n), 3)}
+    return {'cues': cues, 'chapters': chapters, 'images': images, 'match': round(kept_hit / max(1, kept_n), 3)}
 
 
 MIN_MATCH = 0.8
 
 
+def image_size(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+                        '-of', 'csv=p=0', str(path)], capture_output=True, text=True)
+    try:
+        w, h = (int(x) for x in r.stdout.strip().split(',')[:2])
+        return w, h
+    except ValueError:
+        return 0, 0
+
+
+def save_images(epub, images, dest):
+    """Copy the illustrations out of the EPUB into dest/img, scaled down to at most 900 px wide.
+    Skipped: tiny images, small floating ones (drop caps, ornaments) and repeats of a picture already used."""
+    out, z, seen = [], zipfile.ZipFile(epub), set()
+    (dest / 'img').mkdir(parents=True, exist_ok=True)
+    for f in (dest / 'img').iterdir():
+        f.unlink()
+    n = 0
+    for im in images:
+        path, floats = im['zip'][:2]
+        if path in seen:
+            continue
+        seen.add(path)
+        try:
+            data = z.read(path)
+        except KeyError:
+            continue
+        with tempfile.NamedTemporaryFile(suffix=Path(path).suffix) as tf:
+            tf.write(data); tf.flush()
+            w, h = image_size(tf.name)
+        if w and h and (min(w, h) < 120 or floats and max(w, h) < 400):
+            log(f'  skipping {Path(path).name} ({w}x{h}{", floating" if floats else ""}): decoration')
+            continue
+        n += 1
+        im = {'c': im['c'], 'zip': path}
+        ext = Path(im['zip']).suffix.lower()
+        ext = '.png' if ext in ('.png', '.gif') else '.jpg'
+        target = dest / 'img' / f'{n:02d}{ext}'
+        with tempfile.NamedTemporaryFile(suffix=Path(im['zip']).suffix) as tf:
+            tf.write(data); tf.flush()
+            r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tf.name, '-vf', "scale='min(900,iw)':-2",
+                                *(['-q:v', '4'] if ext == '.jpg' else []), str(target)], capture_output=True)
+        if r.returncode or not target.exists():
+            target.write_bytes(data)
+        out.append({'c': im['c'], 'src': f'img/{target.name}'})
+    return out
+
+
 def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_audio=False, max_hours=None,
-          min_match=MIN_MATCH):
+          min_match=MIN_MATCH, parts_wanted=None, book_id=None, title=None, with_images=False):
     t0 = time.time()
     item = check(ident, max_hours)
+    if parts_wanted:   # only some files of the recording, e.g. one story of a collection
+        item['files'] = [f for k, f in enumerate(item['files'], 1) if k in parts_wanted]
+        log('Using parts ' + ', '.join(f"{k}: {f['title']}" for k, f in zip(parts_wanted, item['files'])))
+    if title:
+        item['title'] = title
     lang = item['lang']
     # English: the English-only base model. Other languages: the multilingual small model (the base one
     # mishears too much to align well); an English-only model name is swapped for its multilingual twin.
@@ -540,10 +681,12 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
         try:
             if not epub.exists():
                 epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
-            blocks = epub_blocks(epub)
+            blocks = repair_dropcaps(epub_blocks(epub), gid, work)
         except Exception as e:
             log(f'  Gutenberg #{gid}: could not read it ({e})'); tried.append((gid, None)); continue
         r = align_book(blocks, spoken, parts)
+        if r:
+            r['epub'] = epub
         pct = r['match'] if r else 0.0
         log(f'  Gutenberg #{gid}: {len(blocks)} text blocks, {pct * 100:.1f}% matched')
         tried.append((gid, pct))
@@ -562,15 +705,20 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     cs = lambda t: int(round(t * 100))
     words_total = sum(len(c['text'].split()) for c in cues)
     out = {
-        'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'], 'lang': lang,
+        'v': 1, 'id': book_id or ident, 'item': ident, 'title': item['title'], 'author': item['author'],
+        'reader': item['reader'], 'lang': lang,
         'gutenberg': gid, 'duration': round(offset, 2), 'match': r['match'],
         'parts': parts, 'chapters': chapters,
         # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
         #        word starts as cs offsets from the cue start]
         'cues': [[cs(c['start']), c['para'], c['h'], c['text'], [cs(t) - cs(c['start']) for t in c['w']]] for c in cues],
     }
-    dest = BOOKS / ident
+    dest = BOOKS / (book_id or ident)
     dest.mkdir(parents=True, exist_ok=True)
+    if with_images and r['images']:
+        out['images'] = save_images(r['epub'], r['images'], dest)
+        out['cover'] = out['images'][0]['src'] if out['images'] else None
+        log(f"{len(out['images'])} illustrations saved")
     (dest / 'book.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     update_index()
     log(f"done: {len(cues)} sentences, {len(chapters)} chapters, {words_total} words, "
@@ -583,6 +731,7 @@ def update_index():
     for f in sorted(BOOKS.glob('*/book.json')):
         j = json.loads(f.read_text())
         books.append({k: j[k] for k in ('id', 'title', 'author', 'reader', 'duration', 'match', 'gutenberg')}
+                     | {k: j[k] for k in ('item', 'cover') if j.get(k)}
                      | {'lang': j.get('lang', 'en'), 'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
     prev = {}
     idx = BOOKS / 'index.json'
@@ -607,6 +756,10 @@ def main():
                     help=f'publish only if at least this share of the read text matched (default {MIN_MATCH})')
     ap.add_argument('--check', action='store_true', help='only check the recording (LibriVox? length?) and exit')
     ap.add_argument('--reindex', action='store_true', help='only rebuild site/books/index.json from the book folders')
+    ap.add_argument('--parts', help='use only these files of the recording, 1-based: "1" or "1,2,5"')
+    ap.add_argument('--id', help='book id (default: the archive.org identifier); for one story out of a collection')
+    ap.add_argument('--title', help='title to show (default: the recording\'s)')
+    ap.add_argument('--images', action='store_true', help='keep the EPUB\'s illustrations (kids\' books)')
     a = ap.parse_args()
     if a.reindex:
         update_index()
@@ -619,7 +772,11 @@ def main():
     if a.check:
         check(ident, a.max_hours)
         return
-    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours, a.min_match)
+    if a.id and not re.fullmatch(r'[A-Za-z0-9._-]{1,120}', a.id):
+        sys.exit('--id: letters, digits, . _ - only')
+    parts = [int(x) for x in re.findall(r'\d+', a.parts)] if a.parts else None
+    build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours, a.min_match,
+          parts, a.id, a.title, a.images)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,152 @@
+/* ReadListn kids mode: warm paper by day, deep blue for a dark room. Andika is made for children learning to read. */
+.kids{--kbg:#fff6e6;--kink:#2b2118;--kdim:#8a7a66;--kacc:#e8743b;--khl:#ffe08a;--kcard:#fffdf8;--kline:rgba(43,33,24,.12);--amp:1;
+  font-family:"Andika","Atkinson Hyperlegible",system-ui,sans-serif;background:var(--kbg);color:var(--kink);min-height:100vh;min-height:100dvh;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.kids.dark{--kbg:#10162a;--kink:#f3e6cf;--kdim:#8d95b3;--kacc:#ffb35c;--khl:rgba(255,200,90,.32);--kcard:#1a2138;--kline:rgba(255,255,255,.1)}
+body.kidsmode{background:var(--kbg,#fff6e6)}
+body.kidsmode #libView,body.kidsmode #readView{display:none!important}
+.kids a{color:inherit;text-decoration:none}
+.kids button{font-family:inherit}
+
+/* buttons: big and round */
+.kbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:60px;min-height:60px;padding:0 14px;border-radius:999px;
+  border:2px solid var(--kline);background:var(--kcard);color:var(--kink);font-size:26px;line-height:1;cursor:pointer}
+.kbtn.big{font-size:40px;padding-bottom:4px}
+.kbtn:disabled{opacity:.3}
+.kplay{flex:none;display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;border:0;
+  background:var(--kacc);color:#fff;font-size:34px;box-shadow:0 6px 18px rgba(232,116,59,.35);cursor:pointer}
+.kplay.wide{width:auto;height:64px;padding:0 28px;border-radius:999px;font-size:22px;color:#fff}
+.kbtn:active,.kplay:active{transform:scale(.95)}
+
+/* home */
+.khead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.khead h1{flex:1 1 auto;margin:0;font-size:clamp(26px,7vw,38px);white-space:nowrap}
+.kstars{font-size:26px;color:var(--kacc);font-weight:700}
+.khold{position:relative;overflow:hidden;min-height:48px;padding:0 16px;border-radius:999px;border:2px dashed var(--kline);
+  background:transparent;color:var(--kdim);font-size:14px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+.khold span{position:relative;z-index:1}
+.khold::before{content:"";position:absolute;inset:0;width:0;background:var(--khl);transition:width .2s}
+.khold.holding::before{width:100%;transition:width 3s linear}
+.kband{font-size:22px;margin:22px 0 12px;color:var(--kdim)}
+.kshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.kbook{display:flex;flex-direction:column;gap:8px}
+.kcov{position:relative;display:block;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--kcard);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.kcov img{width:100%;height:100%;object-fit:cover}
+.kstar{position:absolute;right:8px;top:6px;font-style:normal;font-size:38px;color:#ffc531;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.kt{font-size:19px;font-weight:700;line-height:1.2}
+.kempty{font-size:20px;color:var(--kdim);text-align:center;padding:40px 10px}
+
+/* reader */
+.kreader{display:flex;flex-direction:column;min-height:calc(100dvh - 28px);gap:10px}
+.ktop{display:flex;align-items:center;gap:12px}
+.ktitle{flex:none;max-width:40%;font-size:15px;color:var(--kdim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kprog{flex:1;height:10px;border-radius:5px;background:var(--kline);overflow:hidden}
+.kprog i{display:block;height:100%;width:0;background:var(--kacc);border-radius:5px;transition:width .4s}
+.kpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:8px 4px}
+.kpage.in-r{animation:kin-r .45s ease-out}
+.kpage.in-l{animation:kin-l .45s ease-out}
+@keyframes kin-r{from{opacity:0;transform:translateX(40px)}}
+@keyframes kin-l{from{opacity:0;transform:translateX(-40px)}}
+.kpic{margin:0;cursor:pointer}
+.kpic img{display:block;max-width:100%;max-height:36vh;border-radius:16px;object-fit:contain}
+.kids.dark .kpic img{filter:brightness(.85)}
+.ktext{max-width:30em;line-height:1.55}
+.ktext p{margin:0 0 .5em}
+.ktext h2{font-size:1.15em;margin:0 0 .4em}
+.kctl{display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:4px}
+
+/* bands */
+.kids.band-baby .ktext{font-size:clamp(30px,7vw,56px);font-weight:700}
+.kids.band-baby .kpic img{max-height:56vh}
+.kids.band-4_8 .ktext{font-size:clamp(26px,5.4vw,44px)}
+.kids.band-8_12{--amp:.45}
+.kids.band-8_12 .ktext{font-size:clamp(20px,3.8vw,30px);text-align:left}
+.kids.band-8_12 .kpage{justify-content:flex-start}
+.kids.band-8_12 .kpic img{max-height:28vh}
+.kids.band-8_12 .ks.cur{background:var(--khl);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* words */
+.kw{display:inline-block;padding:0 .06em;border-radius:.25em;cursor:pointer;transition:background-color .15s}
+.kw.now{background:var(--khl);box-shadow:0 0 0 .08em var(--khl)}
+.kids.band-8_12 .kw.now{background:none;box-shadow:none;color:var(--kacc)}
+.kw.said{animation:ksaid .6s ease-out}
+@keyframes ksaid{40%{background:var(--kacc);color:#fff}}
+.kw[data-m=loud]{font-weight:700;color:var(--kacc);font-size:1.12em;letter-spacing:.02em}
+.kw[data-m=quiet]{font-style:italic;font-size:.86em;color:var(--kdim)}
+/* babies: a gentle pop on the key words only, whatever their kind */
+.kids.band-baby .kw.go[data-m]{animation:kpop .6s ease-out}
+.kw.go[data-m=bounce]{animation:kbounce .8s ease-out}
+.kw.go[data-m=shake]{animation:kshake .6s ease-in-out}
+.kw.go[data-m=spin]{animation:kspin .9s ease-in-out}
+.kw.go[data-m=grow]{animation:kgrow .9s ease-in-out}
+.kw.go[data-m=shrink]{animation:kshrink .9s ease-in-out}
+.kw.go[data-m=fly]{animation:kfly 1s ease-in-out}
+.kw.go[data-m=zoom]{animation:kzoom .7s ease-in-out}
+.kw.go[data-m=fall]{animation:kfall .8s ease-in}
+.kw.go[data-m=wobble]{animation:kwobble .9s ease-in-out}
+.kw.go[data-m=loud]{animation:kloud .6s ease-out}
+.kw.go[data-m=quiet]{animation:kquiet 1.2s ease-in-out}
+.kw.go[data-m=creep]{animation:kcreep 1.6s ease-in-out}
+.kw.go[data-m=drowsy]{animation:kdrowsy 1.9s ease-in-out}
+.kw.go[data-m=laugh]{animation:klaugh .7s ease-in-out}
+.kw.go[data-m=cry]{animation:kcry 1.4s ease-in-out}
+.kw.go[data-m=sneeze]{animation:ksneeze .45s ease-out}
+.kw.go[data-m=stamp]{animation:kstamp .6s ease-in}
+.kw.go[data-m=climb]{animation:kclimb 1.1s steps(3,end)}
+.kw.go[data-m=swim]{animation:kswim 1.2s ease-in-out}
+.kw.go[data-m=pull]{animation:kpull .9s ease-in-out;transform-origin:left center}
+.kw.go[data-m=scratch]{animation:kscratch .5s linear}
+.kw.go[data-m=peek]{animation:kpeek 1.3s ease-in-out}
+.kw.go[data-m=twinkle]{animation:ktwinkle 1.2s ease-in-out}
+.kw.go[data-m=vanish]{animation:kvanish 1.4s ease-in-out}
+.kw.go[data-m=hug]{animation:khug .9s ease-in-out}
+.kw[data-m=sneeze]{font-weight:700}
+.kw[data-m=cry].go{color:#5b82c4}
+.kids.dark .kw[data-m=cry].go{color:#8fb2ff}
+.kw[data-m=sign]{font-variant:small-caps;letter-spacing:.06em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
+.kw.go[data-m=sign]{animation:kgrow .8s ease-in-out}
+@keyframes kpop{40%{transform:scale(1.18)}}
+@keyframes kcreep{25%{transform:translateX(calc(.12em * var(--amp)))}50%{transform:translateX(calc(.24em * var(--amp)))}75%{transform:translateX(calc(.36em * var(--amp)))}}
+@keyframes kdrowsy{30%{transform:rotate(calc(-8deg * var(--amp))) translateY(calc(.1em * var(--amp)))}70%{transform:rotate(calc(6deg * var(--amp))) translateY(calc(.15em * var(--amp)))}}
+@keyframes klaugh{15%,45%,75%{transform:rotate(calc(-6deg * var(--amp)))}30%,60%,90%{transform:rotate(calc(6deg * var(--amp)))}}
+@keyframes kcry{40%,70%{transform:translateY(calc(.2em * var(--amp))) rotate(calc(5deg * var(--amp))) scaleY(.92)}}
+@keyframes ksneeze{20%{transform:scale(calc(1 + .3 * var(--amp))) translateY(calc(-.1em * var(--amp)))}40%{transform:translateX(calc(.15em * var(--amp)))}}
+@keyframes kstamp{30%{transform:translateY(calc(-.25em * var(--amp)))}55%{transform:translateY(calc(.08em * var(--amp))) scaleY(.88)}}
+@keyframes kclimb{to{transform:translateY(calc(-.45em * var(--amp)))}}
+@keyframes kswim{25%{transform:translateY(calc(-.12em * var(--amp))) rotate(calc(-4deg * var(--amp)))}75%{transform:translateY(calc(.12em * var(--amp))) rotate(calc(4deg * var(--amp)))}}
+@keyframes kpull{45%{transform:scaleX(calc(1 + .3 * var(--amp)))}}
+@keyframes kscratch{10%,30%,50%,70%,90%{transform:translate(calc(.04em * var(--amp)),calc(-.03em * var(--amp)))}20%,40%,60%,80%{transform:translate(calc(-.04em * var(--amp)),calc(.03em * var(--amp)))}}
+@keyframes kpeek{35%{opacity:.15;transform:translateY(calc(.2em * var(--amp)))}65%{opacity:.15;transform:translateY(calc(.2em * var(--amp)))}}
+@keyframes ktwinkle{40%{text-shadow:0 0 .4em #ffd24a,0 0 .8em #ffd24a;transform:scale(calc(1 + .08 * var(--amp)))}}
+@keyframes kvanish{35%,60%{opacity:0}}
+@keyframes khug{45%{transform:scaleX(calc(1 - .2 * var(--amp)))}}
+@keyframes kbounce{25%{transform:translateY(calc(-.45em * var(--amp)))}50%{transform:none}70%{transform:translateY(calc(-.2em * var(--amp)))}}
+@keyframes kshake{20%,60%{transform:translateX(calc(-.1em * var(--amp)))}40%,80%{transform:translateX(calc(.1em * var(--amp)))}}
+@keyframes kspin{to{transform:rotate(calc(360deg * var(--amp)))}}
+@keyframes kgrow{45%{transform:scale(calc(1 + .5 * var(--amp)))}}
+@keyframes kshrink{45%{transform:scale(calc(1 - .4 * var(--amp)))}}
+@keyframes kfly{40%{transform:translateY(calc(-.6em * var(--amp))) rotate(calc(-6deg * var(--amp)))}}
+@keyframes kzoom{35%{transform:translateX(calc(.5em * var(--amp))) skewX(calc(-12deg * var(--amp)))}}
+@keyframes kfall{40%{transform:translateY(calc(.35em * var(--amp))) rotate(calc(12deg * var(--amp)))}}
+@keyframes kwobble{20%{transform:rotate(calc(-9deg * var(--amp)))}50%{transform:rotate(calc(9deg * var(--amp)))}80%{transform:rotate(calc(-4deg * var(--amp)))}}
+@keyframes kloud{30%{transform:scale(calc(1 + .35 * var(--amp))) rotate(calc(-4deg * var(--amp)))}60%{transform:scale(1) rotate(calc(3deg * var(--amp)))}}
+@keyframes kquiet{50%{opacity:.4}}
+
+/* the end: a star */
+.kdone{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:var(--kbg);text-align:center;font-size:24px;animation:kin-r .5s ease-out}
+.kdone .kbig{font-size:120px;line-height:1;margin:0;color:#ffc531;animation:kgrow 1.2s ease-in-out 2}
+.kdone b{font-size:30px}
+.kburst{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none}
+.kburst i{position:absolute;font-style:normal;color:#ffc531;font-size:28px;animation:kfly-out 1.4s ease-out forwards;transform:rotate(var(--a))}
+@keyframes kfly-out{from{transform:rotate(var(--a)) translateY(0);opacity:1}to{transform:rotate(var(--a)) translateY(-40vmin);opacity:0}}
+
+/* grown-ups' way in, in the main library */
+.toprow{display:flex;align-items:center;gap:12px}
+.toprow h1{flex:1}
+.kidsbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#e8743b;color:#fff;
+  font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
+.lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
+
+@media (prefers-reduced-motion:reduce){.kw.go,.kpage{animation:none!important}}
+@media (max-height:560px){.kplay{width:64px;height:64px;font-size:26px}.kbtn{min-width:50px;min-height:50px}.kids.band-baby .kpic img{max-height:44vh}}

@@ -14,6 +14,8 @@ const fmt = t => { t = Math.max(0, t | 0); const h = t / 3600 | 0, m = (t % 3600
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 const fmtLong = t => { const m = Math.max(1, Math.round(t / 60)); return m < 60 ? m + ' min' : (m / 60 | 0) + ' h ' + (m % 60 ? (m % 60) + ' min' : ''); };
 const coverUrl = id => 'https://archive.org/services/img/' + encodeURIComponent(id);
+// a book with its own pictures uses the first as its cover; others use the recording's cover on archive.org
+const coverFor = b => b && b.cover ? `books/${encodeURIComponent(b.id)}/${b.cover}` : coverUrl(b.item || b.id);
 const REPO = window.READALONG_REPO || (location.hostname.endsWith('.github.io')
   ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '');
 const body = document.body, au = $('au'), page = $('page');
@@ -168,7 +170,7 @@ async function showMine() {
   shelfData = { books, waiting };
   const hero = !editing && books.find(b => b.s.pos > 30 && !b.s.done && b.s.last);
   let html = '';
-  if (hero) html += `<a class="hero" href="#/read/${encodeURIComponent(hero.id)}"><img class="cover" src="${coverUrl(hero.id)}" alt="" loading="lazy">
+  if (hero) html += `<a class="hero" href="#/read/${encodeURIComponent(hero.id)}"><img class="cover" src="${coverFor(hero)}" alt="" loading="lazy">
     <div><p class="k">Continue · ${Math.round(hero.s.pct)}%</p><p class="t">${esc(hero.title)}</p>
     <small>${fmtLong(hero.duration - hero.s.pos)} left</small><div class="prog"><i style="width:${hero.s.pct.toFixed(1)}%"></i></div></div></a>`;
   html += weekLine();
@@ -203,7 +205,7 @@ function renderShelf() {
   const wait = f === 'all' ? waiting.filter(w => !q || w.title.toLowerCase().includes(q)) : [];
   $('shelfGrid').innerHTML = (show.length || wait.length) ? `<div class="shelf${editing ? ' editing' : ''}">`
     + show.map(b => `<div class="slot">${x(b.id)}<a class="book${b.s.done ? ' done' : ''}" href="#/read/${encodeURIComponent(b.id)}">
-      <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
+      <img class="cover" src="${coverFor(b)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
       <small>${esc(b.author)}</small><small>${stateLine(b)}</small>${langTag(b.lang)}${progBar(b)}</a></div>`).join('')
     + wait.map(w => `<div class="slot">${x(w.id)}<a class="book pending ${w.state}" href="${esc(w.url)}" target="_blank" rel="noopener">
       <img class="cover" src="${coverUrl(w.id)}" alt="" loading="lazy"><div class="t">${esc(w.title)}</div>
@@ -227,6 +229,7 @@ $('mine').addEventListener('click', e => {
 let catQ = '', catLang = store.get('catLang') || 'all';
 async function showCatalog() {
   const el = $('catalog');
+  await kids.loadList();
   if (!library.length) $('catList').innerHTML = '<p class="empty">Loading…</p>';
   await loadLibrary();
   if (route().view !== 'catalog') return;
@@ -243,8 +246,8 @@ function renderCatalog() {
   const list = library.filter(b => (catLang === 'all' || (b.lang || 'en') === catLang) && (!q || (b.title + ' ' + b.author + ' ' + (b.reader || '')).toLowerCase().includes(q)))
     .sort((a, b) => (b.added || 0) - (a.added || 0) || a.title.localeCompare(b.title));
   $('catList').innerHTML = list.length ? '<div class="shelf">' + list.map(b => `<div class="slot"><a class="book" href="#/read/${encodeURIComponent(b.id)}">
-      <img class="cover" src="${coverUrl(b.id)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small>${langTag(b.lang)}</a>
+      <img class="cover" src="${coverFor(b)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
+      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small>${langTag(b.lang)}${kids.bandOf(b.id) ? `<span class="lang kidtag">Kids ${kids.bandOf(b.id) === 'baby' ? '0–3' : kids.bandOf(b.id).replace('-', '–')}</span>` : ''}</a>
       ${mine.has(b.id) ? '<span class="added">✓ On my shelf</span>' : `<button class="add" data-add="${esc(b.id)}">Add</button>`}</div>`).join('') + '</div>'
     : `<p class="empty">${q ? `Nothing in the catalog matches “${esc(catQ)}”. <a href="#/find">Search LibriVox</a> instead.` : 'The catalog is empty so far.'}</p>`;
 }
@@ -276,7 +279,7 @@ const langTag = l => l && l !== 'en' && LANGS[l] ? `<span class="lang" lang="${l
 /* ---------- LibriVox search (archive.org's search API allows cross-site requests) ---------- */
 let lastResults = [];
 async function search(q) {
-  const words = q.toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/).filter(w => w.length > 1).slice(0, 8);
+  const words = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 1).slice(0, 8);
   if (!words.length) return;
   $('results').innerHTML = '<p class="empty">Searching LibriVox…</p>';
   const terms = words.map(w => `(title:${w} OR creator:${w})`).join(' AND ');
@@ -372,7 +375,8 @@ au.addEventListener('loadedmetadata', () => {
 });
 au.addEventListener('ended', () => {
   if (chain.i + 1 < chain.parts.length) chain.seek(chain.offs[chain.i + 1] + 0.01, true);
-  else bookEnded();
+  else if (book) bookEnded();
+  else kids.ended();
 });
 
 /* ================= book ================= */
@@ -443,7 +447,7 @@ async function openBook(id) {
   page.lang = book.lang || 'en';
   document.title = book.title;
   $('credits').innerHTML = `<b>${esc(book.title)}</b> by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}.
-    Audio: <a href="https://archive.org/details/${encodeURIComponent(book.id)}" target="_blank" rel="noopener">LibriVox</a> (public domain).
+    Audio: <a href="https://archive.org/details/${encodeURIComponent(book.item || book.id)}" target="_blank" rel="noopener">LibriVox</a> (public domain).
     Text: <a href="https://www.gutenberg.org/ebooks/${book.gutenberg}" target="_blank" rel="noopener">Project Gutenberg #${book.gutenberg}</a>.
     ${Math.round((book.match || 0) * 100)}% of the words were matched to the recording.`;
   curSec = -1; curCue = -1; follow = true; $('followBtn').hidden = true;
@@ -509,7 +513,7 @@ function setMeta() {
   if (!('mediaSession' in navigator) || !book) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({ title: sections[curSec]?.title || book.title, artist: book.author,
-      album: book.title, artwork: [{ src: coverUrl(book.id), sizes: '180x180' }] });
+      album: book.title, artwork: [{ src: new URL(coverFor(book), location.href).href }] });
   } catch (e) {}
 }
 
@@ -860,6 +864,7 @@ if ('mediaSession' in navigator) {
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('read/')) return { view: 'read', id: decodeURIComponent(h.slice(5)) };
+  if (h === 'kids' || h.startsWith('kids/')) return { view: 'kids', id: decodeURIComponent(h.slice(5)) };
   if (h.startsWith('find')) return { view: 'find' };
   if (h.startsWith('catalog')) return { view: 'catalog' };
   if (h.startsWith('import/')) return { view: 'import', ids: h.slice(7).split(',').map(decodeURIComponent).filter(x => /^[\w.-]{1,120}$/.test(x)) };
@@ -867,6 +872,10 @@ function route() {
 }
 function go() {
   const r = route();
+  // kids mode stays on (even after a reload) until a grown-up holds the exit button
+  if (store.get('kids') === '1' && r.view !== 'kids') { location.replace('#/kids'); return; }
+  if (r.view === 'kids') { closeBook(); closeSheets(); $('libView').hidden = true; kids.show(r.id); return; }
+  kids.hide();
   if (r.view === 'read') { openBook(r.id); return; }
   if (r.view === 'import') {
     const before = shelfIds().length; setShelf([...shelfIds(), ...r.ids]);
