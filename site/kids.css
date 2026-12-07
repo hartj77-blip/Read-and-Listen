@@ -43,8 +43,10 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kprog{flex:1;height:10px;border-radius:5px;background:var(--kline);overflow:hidden}
 .kprog i{display:block;height:100%;width:0;background:var(--kacc);border-radius:5px;transition:width .4s}
 .kpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:8px 4px}
-.kpage.in-r{animation:kin-r .45s ease-out}
-.kpage.in-l{animation:kin-l .45s ease-out}
+.ktext.in-r{animation:kin-r .45s ease-out}
+.ktext.in-l{animation:kin-l .45s ease-out}
+.kpic.new{animation:kpicin .6s ease-out}
+@keyframes kpicin{from{opacity:0}}
 @keyframes kin-r{from{opacity:0;transform:translateX(40px)}}
 @keyframes kin-l{from{opacity:0;transform:translateX(-40px)}}
 .kpic{margin:0;cursor:pointer}
@@ -177,5 +179,5 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
   font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
 .lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
 
-@media (prefers-reduced-motion:reduce){.kw.go,.kpage{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.ktext,.kpic{animation:none!important}}
 @media (max-height:560px){.kplay{width:64px;height:64px;font-size:26px}.kbtn{min-width:50px;min-height:50px}.kids.band-baby .kpic img{max-height:44vh}}

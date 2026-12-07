@@ -242,12 +242,17 @@ const kids = (() => {
     const P = K.pages[k], cues = K.book.cues, main = el().querySelector('.kpage');
     if (!P || !main) return;
     K.page = k; K.words = []; K.wt = []; K.ptr = 0; K.now = null;
-    const frag = document.createDocumentFragment();
-    if (P.pic) {
-      const f = document.createElement('figure'); f.className = 'kpic';
-      f.innerHTML = `<img src="books/${encodeURIComponent(K.book.id)}/${P.pic}" alt="">`; frag.appendChild(f);
+    // the picture stays put while the text turns; it only changes (with a soft fade) when the picture does
+    let fig = main.querySelector('.kpic');
+    if ((fig?.dataset.src || null) !== (P.pic || null)) {
+      fig?.remove(); fig = null;
+      if (P.pic) {
+        fig = document.createElement('figure'); fig.className = 'kpic new'; fig.dataset.src = P.pic;
+        fig.innerHTML = `<img src="books/${encodeURIComponent(K.book.id)}/${P.pic}" alt="">`;
+        main.prepend(fig);
+      }
     }
-    const text = document.createElement('div'); text.className = 'ktext'; frag.appendChild(text);
+    const text = document.createElement('div'); text.className = 'ktext';
     let block = null, para = null, sizeUsed = false;
     for (const u of P.units) {
       const [st, pa, kind, t, wo] = cues[u.i];
@@ -271,9 +276,9 @@ const kids = (() => {
       if (u.b < t.split(' ').length) s.append(' …');
       block.appendChild(s);
     }
-    main.replaceChildren(frag);
-    main.classList.remove('in-l', 'in-r'); void main.offsetWidth;
-    if (dir) main.classList.add(dir > 0 ? 'in-r' : 'in-l');
+    main.querySelector('.ktext')?.remove();
+    main.appendChild(text);
+    if (dir) text.classList.add(dir > 0 ? 'in-r' : 'in-l');
     el().querySelector('[data-k="prev"]').disabled = k === 0;
     el().querySelector('[data-k="next"]').disabled = k === K.pages.length - 1;
   }
