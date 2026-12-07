@@ -21,6 +21,30 @@ BOOKS = ROOT / 'site' / 'books'
 UA = {'User-Agent': 'librivox-read-along/1.0 (+https://github.com)'}
 
 
+# Languages the sync handles: ISO 639-1 code (also Whisper's) -> Gutenberg's English name, and the
+# values archive.org uses for it in a LibriVox item's "language" field. Scripts without spaces between
+# words (Chinese, Japanese) and right-to-left ones are not handled yet.
+LANGS = {
+    'en': ('English', 'eng english en'), 'de': ('German', 'deu ger german de'),
+    'fr': ('French', 'fre fra french fr'), 'es': ('Spanish', 'spa spanish es'),
+    'it': ('Italian', 'ita italian it'), 'nl': ('Dutch', 'nld dut dutch nl'),
+    'pt': ('Portuguese', 'por portuguese pt'), 'ru': ('Russian', 'rus russian ru'),
+    'pl': ('Polish', 'pol polish pl'), 'fi': ('Finnish', 'fin finnish fi'),
+    'sv': ('Swedish', 'swe swedish sv'), 'da': ('Danish', 'dan danish da'),
+    'no': ('Norwegian', 'nor nob nno norwegian no'), 'el': ('Greek', 'ell gre greek el'),
+    'la': ('Latin', 'lat latin la'), 'ca': ('Catalan', 'cat catalan ca'),
+    'cs': ('Czech', 'ces cze czech cs'), 'hu': ('Hungarian', 'hun hungarian hu'),
+    'ro': ('Romanian', 'ron rum romanian ro'), 'uk': ('Ukrainian', 'ukr ukrainian uk'),
+}
+LANG_OF = {v: code for code, (_, vals) in LANGS.items() for v in vals.split()}
+
+
+def fold(s):
+    """Lower case, accents off, letters and digits of any alphabet kept: 'Größe' -> 'grosse'."""
+    t = unicodedata.normalize('NFKD', s.casefold())
+    return ''.join(c for c in t if not unicodedata.combining(c))
+
+
 def log(*a):
     print(*a, flush=True)
 
@@ -74,13 +98,20 @@ def librivox_item(ident):
         return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', s)]
     files.sort(key=lambda f: nat(f['name']))
     desc = clean_html(one(md.get('description')))
-    m = re.search(r"Read by:?\s+((?:[A-Z][a-z'’-]+|[A-Z]\.)(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On)\b)(?:[A-Z][a-z'’-]+|[A-Z]\.)){0,3})", desc)
+    up, low = "A-ZÀ-ÖØ-ÞĀ-ŽА-ЯЁΑ-Ω", "a-zß-öø-ÿā-žа-яёα-ω'’-"
+    name = rf"(?:[{up}][{low}]+|[{up}]\.)"
+    said = (r"Read by|Gelesen von|Sprecher(?:in)?|Lu par|Lue par|Lecture par|Le[ií]d[oa] por|Narrad[oa] por|"
+            r"Letto da|Letta da|Gelezen door|Voorgelezen door|Lid[oa] por|Читает|Читала|Читал|Czyta|Läst av|Lukija|Læst af|Lest av")
+    m = re.search(rf"(?:{said}):?\s+({name}(?:\s+(?!(?:The|This|That|A|An|In|It|His|Her|When|One|After|On|Der|Die|Das|Le|La|Les|El|Il)\b){name}){{0,3}})", desc)
     reader = m.group(1).strip() if m else ''
+    raw_lang = [x.strip() for x in (md.get('language') if isinstance(md.get('language'), list) else [md.get('language') or 'eng'])]
+    lang = next((LANG_OF[x.lower()] for x in raw_lang if x.lower() in LANG_OF), None)
     return {
         'id': ident,
         'title': re.sub(r'\s*\((version|v\.?)\s*\d+\)\s*$', '', one(md.get('title')), flags=re.I).strip(),
         'author': one(md.get('creator')),
         'reader': reader,
+        'lang': lang, 'lang_raw': ', '.join(raw_lang),
         'files': [{'name': f['name'], 'title': part_title(f.get('title') or '')} for f in files],
         'hours': sum(clock(f.get('length')) for f in files) / 3600,
     }
@@ -103,10 +134,13 @@ def main_title(t):
     return re.split(r'\s*[;:(]|,\s+(?:and|or)\b|\s+-\s+', t, maxsplit=1)[0].strip() or t
 
 
-def gutenberg_search(title, author):
+def gutenberg_search(title, author, lang='en'):
     out, seen = [], set()
     short, surname = main_title(title), (author or '').split()[-1:] or ['']
-    queries = [f'{title} {author}' if author else title, f'{short} {surname[0]}'.strip(), title, short]
+    words = lambda q: ' '.join(re.findall(r'\w+', q))
+    queries = [words(q) for q in (f'{title} {author}' if author else title, f'{short} {surname[0]}', title, short)]
+    if lang != 'en':   # Gutenberg's search takes a language filter, "l.de"
+        queries = [f'{q} l.{lang}' for q in queries] + queries[1:2]
     for q in dict.fromkeys(queries):   # in order, without repeats
         s = get('https://www.gutenberg.org/ebooks/search.opds/?' + urllib.parse.urlencode(
             {'query': q, 'sort_order': 'downloads'})).decode('utf-8', 'replace')
@@ -124,15 +158,18 @@ def gutenberg_search(title, author):
     return out
 
 
-def gutenberg_shortlist(title, author, n=4):
+def gutenberg_shortlist(title, author, n=4, lang='en'):
     """Gutenberg books that look like this title by this author, best first (ties keep the
     most-downloaded first). Several, because editions and translations differ."""
-    key = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
-    cands = gutenberg_search(title, author)
+    key = lambda s: ' '.join(re.findall(r'\w+', fold(s)))
+    cands = gutenberg_search(title, author, lang)
+    lname = LANGS.get(lang, ('English',))[0]
     surname = key(author).split()[-1] if author else ''
     def score(c):
-        if re.search(r'\((?!English\))[A-Z][\w ]+\)\s*$', c['title']):
-            return 0          # "(German)", "(Finnish)": another language
+        tag = re.search(r'\(((?:[^()]|\([^()]*\))*)\)\s*$', c['title'])   # "(German)", "(Modern Greek (1453-))"
+        tag = tag.group(1) if tag and re.match(r'[A-Z]', tag.group(1)) else ''
+        if (lname not in tag) if lang != 'en' else (tag and 'English' not in tag and re.fullmatch(r'[A-Z][a-z]+(?: [A-Z][a-z]+)*(?: \(.*\))?', tag)):
+            return 0          # another language
         r = max(difflib.SequenceMatcher(None, key(title), key(c['title'])).ratio(),
                 difflib.SequenceMatcher(None, key(main_title(title)), key(main_title(c['title']))).ratio())
         return r + (0.3 if surname and surname in key(c['by']) else 0)
@@ -184,8 +221,8 @@ def epub_blocks(path):
                     continue
             if any(p.name in BLOCK_TAGS - {'div', 'blockquote'} for p in el.parents):
                 continue
-            text = re.sub(r'\s+', ' ', el.get_text(' ')).strip()
-            text = re.sub(r'\s+([,.;:!?’”)])', r'\1', text)
+            text = re.sub(r'[ \t\r\n]+', ' ', el.get_text(' ')).strip()
+            text = re.sub(r' +([,.;:!?’”)])', r'\1', text)
             text = re.sub(r'([“‘(])\s+', r'\1', text)
             if not text or not re.search(r'\w', text):
                 if text:
@@ -202,15 +239,22 @@ def epub_blocks(path):
     return blocks
 
 
-ABBR = ''.join(rf'(?<!\b{a}\.)' for a in ('Mr', 'Mrs', 'Ms', 'Dr', 'St', 'Jr', 'Sr', 'vs', 'Mt', 'Messrs', 'Capt', 'Col', 'Gen', 'Rev', 'Prof'))
-ABBR += r'(?<!\b[A-Z]\.)'
+ABBR = ''.join(rf'(?<!\b{a}\.)' for a in (
+    'Mr', 'Mrs', 'Ms', 'Dr', 'St', 'Jr', 'Sr', 'vs', 'Mt', 'Messrs', 'Capt', 'Col', 'Gen', 'Rev', 'Prof',
+    'Mme', 'Mlle', 'Mgr', 'MM', 'Ste', 'Hr', 'Hrn', 'Fr', 'Frl', 'Nr', 'Sig', 'Sra', 'Srta', 'Dra', 'Dña', 'Dott',
+    'Sta', 'Sto', 'Exc', 'Ilmo', 'gosp', 'ul', 'ca', 'bzw', 'usw', 'vgl', 'etc'))
+ABBR += r'(?<!\b[A-ZÀ-ÞА-ЯΑ-Ω]\.)(?<!\b[a-zß-ÿа-яα-ω]\.)'
 
 
 def sentences(text):
-    parts = re.split(r'(?<=[.!?…])' + ABBR + r'([’”"\')\]]*)\s+(?=[“"‘\'(\[]?[A-Z0-9])', text)
+    parts = re.split(r'(?<=[.!?…])' + ABBR + r'([’”"\')\]»]*)\s+(?=[“"‘\'(\[«„¡¿—–-]?\s?\w)', text)
     out, buf = [], ''
     for k, p in enumerate(parts):
         if k % 2 == 0:
+            # a fragment that starts in lower case continues the sentence ("z. B. so", "!» dit-il")
+            first = next((c for c in p if c.isalpha()), '')
+            if out and not buf and first.islower():
+                buf = out.pop() + ' '
             buf += p
         else:
             out.append(buf + p); buf = ''
@@ -226,10 +270,11 @@ def sentences(text):
     return [s.strip() for s in final if s.strip()]
 
 
+PIECES = re.compile(r"[—–‐'’-]+|--")   # dashes, hyphens and apostrophes split a word into pieces
+
+
 def norm(tok):
-    t = unicodedata.normalize('NFKD', tok.lower())
-    t = ''.join(c for c in t if not unicodedata.combining(c))
-    return re.sub(r'[^a-z0-9]', '', t)
+    return ''.join(c for c in fold(tok) if c.isalnum())
 
 
 # ------------------------------------------------------------------ audio
@@ -244,11 +289,13 @@ def probe_duration(path):
     return pk * (1152 if sr >= 32000 else 576) / sr if pk else float(j['format']['duration'])
 
 
-def transcribe(path, model, cache):
-    key = cache / (Path(path).name + f'.{model.model_name}.json')
+def transcribe(path, model, cache, lang='en'):
+    key = cache / (Path(path).name + f'.{model.model_name}.{lang}.json')
+    if lang == 'en' and not key.exists() and (cache / (Path(path).name + f'.{model.model_name}.json')).exists():
+        key = cache / (Path(path).name + f'.{model.model_name}.json')   # cache from before languages
     if key.exists():
         return json.loads(key.read_text())
-    segs, _ = model.whisper.transcribe(str(path), language='en', word_timestamps=True, beam_size=1,
+    segs, _ = model.whisper.transcribe(str(path), language=lang, word_timestamps=True, beam_size=1,
                                        condition_on_previous_text=False, vad_filter=True)
     words = [[w.start, w.end, w.word.strip()] for s in segs for w in (s.words or [])]
     key.write_text(json.dumps(words))
@@ -322,7 +369,10 @@ def check(ident, max_hours=None):
     """Cheap checks before any download: a LibriVox item, not too long. Returns the item."""
     item = librivox_item(ident)
     log(f"LibriVox {ident}: {item['title']} by {item['author']}, read by {item['reader'] or '?'}, "
-        f"{len(item['files'])} files, {item['hours']:.1f} h")
+        f"{len(item['files'])} files, {item['hours']:.1f} h, language {item['lang'] or item['lang_raw']}")
+    if not item['lang']:
+        sys.exit(f"Recordings in {item['lang_raw']} aren't supported yet. Supported: "
+                 + ', '.join(n for n, _ in LANGS.values()) + '.')
     if max_hours and item['hours'] > max_hours:
         sys.exit(f"{item['title']} is {item['hours']:.1f} hours long; requests are limited to {max_hours:g} hours.")
     return item
@@ -339,16 +389,21 @@ def align_book(blocks, spoken, parts):
         paras.append({'h': head, 'sents': sents, 'doc': doc, 'brk': brk})
         for si, ws in enumerate(sents):
             for wi, w in enumerate(ws):
-                # "men—wonderfully" is two spoken words: align each part, time the word by its first
-                for sub in re.split(r'[—–]|--', w):
+                # "men—wonderfully", "j’oserai", "là-bas": align each piece, time the word by its first
+                for sub in PIECES.split(w):
                     n = norm(sub)
                     if n:
                         btok.append(n); bref.append((pi, si, wi))
-    stok = [norm(w) for _, _, w in spoken]
-    keep = [k for k, t in enumerate(stok) if t]
-    m = align(btok, [stok[k] for k in keep])
-    m = {i: keep[j] for i, j in m.items()}
-    log(f'aligned {len(m)}/{len(btok)} book words to {len(keep)} spoken words')
+    # Whisper writes the same words in pieces too ("j 'oserai", "là -bas"); every piece keeps its word's index
+    stok, sref = [], []
+    for j, (_, _, w) in enumerate(spoken):
+        for sub in PIECES.split(w):
+            n = norm(sub)
+            if n:
+                stok.append(n); sref.append(j)
+    pm = align(btok, stok)
+    m = {i: sref[k] for i, k in pm.items()}
+    log(f'aligned {len(m)}/{len(btok)} book words to {len(stok)} spoken words')
     if not m:
         return None
 
@@ -437,11 +492,18 @@ def align_book(blocks, spoken, parts):
 MIN_MATCH = 0.8
 
 
-def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, keep_audio=False, max_hours=None,
+def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_audio=False, max_hours=None,
           min_match=MIN_MATCH):
     t0 = time.time()
     item = check(ident, max_hours)
-    cands = [gutenberg] if gutenberg else gutenberg_shortlist(item['title'], item['author'])
+    lang = item['lang']
+    # English: the English-only base model. Other languages: the multilingual small model (the base one
+    # mishears too much to align well); an English-only model name is swapped for its multilingual twin.
+    model_name = model_name or ('base.en' if lang == 'en' else 'small')
+    if lang != 'en' and model_name.endswith('.en'):
+        model_name = model_name[:-3]
+    log(f'Language {LANGS[lang][0]}, Whisper model {model_name}')
+    cands = [gutenberg] if gutenberg else gutenberg_shortlist(item['title'], item['author'], lang=lang)
     if not cands:
         sys.exit('No Project Gutenberg book with this title and author was found. '
                  'Request it again with a Gutenberg number on the gutenberg: line.')
@@ -461,7 +523,7 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
             p.with_suffix('.part').rename(p)
         d = probe_duration(p)
         ts = time.time()
-        words = transcribe(p, model, cache)
+        words = transcribe(p, model, cache, lang)
         log(f'  [{k + 1}/{len(item["files"])}] {f["name"]}  {d / 60:.1f} min, {len(words)} words, '
             f'{d / max(0.1, time.time() - ts):.0f}x realtime')
         for s, e, w in words:
@@ -500,7 +562,7 @@ def build(ident, gutenberg=None, model_name='base.en', threads=4, work=None, kee
     cs = lambda t: int(round(t * 100))
     words_total = sum(len(c['text'].split()) for c in cues)
     out = {
-        'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'],
+        'v': 1, 'id': ident, 'title': item['title'], 'author': item['author'], 'reader': item['reader'], 'lang': lang,
         'gutenberg': gid, 'duration': round(offset, 2), 'match': r['match'],
         'parts': parts, 'chapters': chapters,
         # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
@@ -521,7 +583,7 @@ def update_index():
     for f in sorted(BOOKS.glob('*/book.json')):
         j = json.loads(f.read_text())
         books.append({k: j[k] for k in ('id', 'title', 'author', 'reader', 'duration', 'match', 'gutenberg')}
-                     | {'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
+                     | {'lang': j.get('lang', 'en'), 'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
     prev = {}
     idx = BOOKS / 'index.json'
     if idx.exists():   # keep the first "added" time (git checkouts reset mtimes)
@@ -536,7 +598,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('librivox', nargs='?', help='archive.org identifier of the LibriVox recording (or its URL)')
     ap.add_argument('--gutenberg', type=int, help='Project Gutenberg ebook number (default: search by title)')
-    ap.add_argument('--model', default='base.en', help='faster-whisper model: tiny.en, base.en, small.en')
+    ap.add_argument('--model', help='faster-whisper model (default: base.en for English, small for other languages)')
     ap.add_argument('--threads', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--work', help='working folder (downloads + transcript cache)')
     ap.add_argument('--keep-audio', action='store_true')

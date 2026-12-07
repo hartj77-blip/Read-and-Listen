@@ -1,14 +1,27 @@
 [
  {
-  "id": "annakarenina_mas_1202_librivox",
-  "title": "Anna Karenina",
-  "author": "Leo Tolstoy",
+  "id": "jaccuse_librivox",
+  "title": "J'accuse...!",
+  "author": "Emile Zola",
   "reader": "",
-  "duration": 132887.14,
-  "match": 0.46,
-  "gutenberg": 1399,
-  "chapters": 239,
-  "added": 1796600796
+  "duration": 1710.37,
+  "match": 0.917,
+  "gutenberg": 76045,
+  "lang": "fr",
+  "chapters": 3,
+  "added": 1796607143
+ },
+ {
+  "id": "max_und_moritz_librivox",
+  "title": "Max und Moritz",
+  "author": "Wilhelm Busch",
+  "reader": "",
+  "duration": 1224.93,
+  "match": 0.863,
+  "gutenberg": 17161,
+  "lang": "de",
+  "chapters": 10,
+  "added": 1796606322
  },
  {
   "id": "dead_souls_0910_librivox1",
@@ -29,6 +42,7 @@
   "duration": 12226.9,
   "match": 0.95,
   "gutenberg": 215,
+  "lang": "en",
   "chapters": 7,
   "added": 1796590561
  },
@@ -40,6 +54,7 @@
   "duration": 802.54,
   "match": 0.955,
   "gutenberg": 7256,
+  "lang": "en",
   "chapters": 1,
   "added": 1796589272
  }

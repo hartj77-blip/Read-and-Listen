@@ -32,13 +32,15 @@
   </header>
   <div id="mine" class="pane"></div>
   <div id="catalog" class="pane" hidden>
+    <div class="chips left" id="catLangs" hidden></div>
     <div class="search"><input id="catQ" type="search" placeholder="Filter by title, author or reader" autocomplete="off" aria-label="Filter the catalog"></div>
     <p class="note" id="catCount"></p>
     <div id="catList"></div>
   </div>
   <div id="find" class="pane" hidden>
     <form id="findForm" class="search" role="search">
-      <input id="findQ" type="search" placeholder="Search LibriVox: title or author" autocomplete="off" enterkeyhint="search" aria-label="Search LibriVox">
+      <select id="findLang" aria-label="Language of the recording"></select>
+      <input id="findQ" type="search" placeholder="Title or author" autocomplete="off" enterkeyhint="search" aria-label="Search LibriVox">
       <button type="submit">Search</button>
     </form>
     <p class="note">LibriVox volunteers read public-domain books aloud. Books already in the Catalog can be added

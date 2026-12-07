@@ -18,9 +18,9 @@ on:
         description: Project Gutenberg book number (empty = find it)
         required: false
       model:
-        description: Whisper model (tiny.en is fastest, base.en is the default, small.en is most exact)
+        description: Whisper model (empty = base.en for English, small for other languages)
         required: false
-        default: base.en
+        default: ''
 
 permissions:
   contents: write
@@ -73,19 +73,20 @@ jobs:
           model = os.environ.get('IN_MODEL') or ''
           if not model:
               m = re.search(r'^\s*model:[ \t]*(\S+)', body, re.M | re.I)
-              model = m.group(1) if m else 'base.en'
+              model = m.group(1) if m else ''
           mm = ''
           m = re.search(r'^\s*min_match:[ \t]*([\d.]+)\s*(%?)', body, re.M | re.I)
           if m and owner:
               v = float(m.group(1)) / (100 if m.group(2) or float(m.group(1)) > 1 else 1)
               mm = f'{min(max(v, 0.0), 1.0):.2f}'
-          allowed = ('tiny.en', 'base.en', 'small.en', 'medium.en') if owner else ('tiny.en', 'base.en')
+          allowed = ('tiny.en', 'base.en', 'small.en', 'medium.en', 'tiny', 'base', 'small', 'medium') if owner \
+              else ('tiny.en', 'base.en', 'tiny', 'base', 'small')
           if model not in allowed:
-              model = 'base.en'
+              model = ''          # the pipeline picks one for the book's language
           ok = bool(re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\n")
-          print('librivox', lv, '| gutenberg', gb or '(search)', '| model', model, '| owner' if owner else '| public', '| ok' if ok else '| INVALID')
+          print('librivox', lv, '| gutenberg', gb or '(search)', '| model', model or '(auto)', '| owner' if owner else '| public', '| ok' if ok else '| INVALID')
           EOF
 
       # decides: run | already (book exists) | refuse (with a reason in refuse.txt)
@@ -112,6 +113,8 @@ jobs:
             say "$(tail -n 1 "$RUNNER_TEMP/check.txt")"
           fi
           cat "$RUNNER_TEMP/check.txt"
+          lang=$(grep -oE 'language [a-z]{2}$' "$RUNNER_TEMP/check.txt" | cut -d' ' -f2)
+          echo "lang=${lang:-en}" >> "$GITHUB_OUTPUT"
           echo "verdict=run" >> "$GITHUB_OUTPUT"
 
       - name: Say it started
@@ -137,7 +140,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: whisper-${{ steps.req.outputs.model }}
+          key: whisper-${{ steps.req.outputs.model || (steps.gate.outputs.lang == 'en' && 'base.en' || 'small') }}
 
       - name: Sync
         if: steps.gate.outputs.verdict == 'run'
@@ -149,7 +152,8 @@ jobs:
           MIN_MATCH: ${{ steps.req.outputs.min_match }}
         run: |
           set -o pipefail
-          args=("$LV" --model "$MODEL" --work "$RUNNER_TEMP/work")
+          args=("$LV" --work "$RUNNER_TEMP/work")
+          [ -n "$MODEL" ] && args+=(--model "$MODEL")
           [ -n "$GB" ] && args+=(--gutenberg "$GB")
           [ -z "$IS_OWNER" ] && args+=(--max-hours "$MAX_HOURS")
           [ -n "$MIN_MATCH" ] && args+=(--min-match "$MIN_MATCH")
