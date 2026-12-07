@@ -125,8 +125,8 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   (`snow`) or Hanukkah candles that light one by one as the story goes on (`candles`). `credits.json` can also
   set `holiday` ("Christmas", "Hanukkah") for the title, tags and description, and `kind` ("poem").
   Holiday books so far: *'Twas the Night Before Christmas* (Clement C. Moore, pictures by Jessie Willcox Smith,
-  read by Kara Shallenberg; fireplace) and Emma Lazarus's Hanukkah poem *The Feast of Lights* (read by Lucy Perry;
-  menorah).
+  read by Kara Shallenberg; fireplace), the same poem and pictures read by another LibriVox reader (falling snow), and
+  Emma Lazarus's Hanukkah poem *The Feast of Lights* (read by Lucy Perry; menorah).
 - **Rules the videos keep:** public domain only (the original illustrations, LibriVox audio, the NPS fire), except the menorah photo, which is CC BY and credited; credits for
   LibriVox and the reader, the author and the illustrator; the text's source library is not named or branded;
   word effects act out what the word means, with no emoji, symbols or mood colours.
