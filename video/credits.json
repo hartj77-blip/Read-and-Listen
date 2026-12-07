@@ -42,10 +42,14 @@
     "illustrator": "Edna F. Hart"
   },
   "pied_piper_browning": {
+    "author": "Robert Browning",
     "illustrator": "Kate Greenaway",
     "kind": "poem"
   },
   "rip_van_winkle_irving": {
     "illustrator": "Arthur Rackham"
+  },
+  "red_riding_hood_piper": {
+    "illustrator": "an unknown artist"
   }
 }

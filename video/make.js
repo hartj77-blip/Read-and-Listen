@@ -95,6 +95,7 @@ function loadBook(o) {
   if (!kid && !o.band) throw new Error(`${o.id} is not in site/books/kids.json; give --band to record it anyway`);
   const extra = (fs.existsSync(path.join(HERE, 'credits.json')) ? readJSON(path.join(HERE, 'credits.json')) : {})[o.id] || {};
   const lv = librivox(book);
+  if (extra.author) book.author = extra.author;   // e.g. a poem the LibriVox anthology lists under its editor
   const readers = book.parts.map((p, i) => (extra.reader || lv.readers[i] || book.reader || '').replace(/\s*\(\d{4}\s*-\s*\d{4}\)/g, '').trim());
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;

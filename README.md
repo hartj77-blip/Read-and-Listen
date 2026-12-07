@@ -118,7 +118,8 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and YouTube chapter times (`.txt`), and the upload data (`.json`). The reader for each part comes
-  from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json).
+  from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
+  correct the author (`author`) when the LibriVox recording files a poem under its anthology's editor.
 - **Holiday scenes** (`--scene`, or `scene` in `video/credits.json`): the page sits on a paper panel in front of
   a real fire in a real fireplace (`fireplace`, public-domain film by the National Park Service), a real photo of a lit
   menorah (`menorah`, CC BY 2.0, credited in the video and description), or a scene drawn in code: falling snow
