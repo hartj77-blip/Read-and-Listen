@@ -110,7 +110,7 @@ def librivox_item(ident):
     return {
         'id': ident,
         # "… (version 3)", "… (solo version 2)", "… (dramatic reading)" -> "…"
-        'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$', '',
+        'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$|,\s*version\s*\d+\s*$', '',
                         one(md.get('title')), flags=re.I).strip(),
         'author': one(md.get('creator')),
         'reader': reader,
