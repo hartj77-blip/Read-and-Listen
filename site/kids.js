@@ -1,5 +1,5 @@
 'use strict';
-/* ReadListn kids mode: a separate home and reader for books a grown-up marked as kids' books
+/* Read & Listen kids mode: a separate home and reader for books a grown-up marked as kids' books
    (books/kids.json: id + age band). Loaded before app.js; uses its globals ($, store, chain, au, ...)
    only when called. Age bands decide the page size and the effects:
      baby  — one sentence per page, the picture fills the screen, gentle pops
@@ -136,7 +136,7 @@ const kids = (() => {
   /* ---------- home ---------- */
   function home() {
     if (K.book) closeBookK();
-    document.title = 'ReadListn for kids';
+    document.title = 'Read & Listen for kids';
     const byId = Object.fromEntries(library.map(b => [b.id, b]));
     const books = (K.list || []).filter(k => byId[k.id]).map(k => ({ ...byId[k.id], age: k.age }));
     const stars = books.filter(b => starred(b.id)).length;

@@ -1,5 +1,5 @@
 'use strict';
-/* ReadListn: LibriVox audio + Project Gutenberg text, highlighted word by word.
+/* Read & Listen: LibriVox audio + Project Gutenberg text, highlighted word by word.
    Static site: books/index.json lists the synced books, books/<id>/book.json holds the text + timings,
    and the audio streams straight from archive.org, one mp3 per part, played back to back. */
 
@@ -460,7 +460,7 @@ function closeBook() {
   if (!book) return;
   savePos(true); au.pause(); au.removeAttribute('src'); au.load();
   book = null; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
-  $('readView').hidden = true; document.title = 'ReadListn';
+  $('readView').hidden = true; document.title = 'Read & Listen';
 }
 
 function renderSection(k) {
