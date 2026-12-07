@@ -273,6 +273,19 @@
   "added": 1796612348
  },
  {
+  "id": "island_moreau_librivox",
+  "title": "The Island of Dr. Moreau",
+  "author": "H. G. Wells",
+  "reader": "",
+  "duration": 16817.76,
+  "match": 0.942,
+  "gutenberg": 159,
+  "item": "island_moreau_librivox",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796660434
+ },
+ {
   "id": "sleepyhollow_1206_librivox",
   "title": "The Legend of Sleepy Hollow",
   "author": "Washington Irving",
