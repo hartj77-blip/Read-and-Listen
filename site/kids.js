@@ -61,12 +61,63 @@ const kids = (() => {
                  shrink: 'small smaller smallest tiny tinier tiniest little littlest wee short shorter shortest',
                  stretch: 'long longer longest wide wider widest', round: 'round', slow: 'slow slowly slower slowest' };
   // words an ending would wrongly turn into a moving word: hoped is not hop + ed, weed is not wee + d
-  const NOT = new Set('hope hoped hopes hoping weed weeds shed sheds winged wing wings'.split(' '));
+  const NOT = new Set('hope hoped hopes hoping weed weeds shed sheds winged wing wings longed longing longs'.split(' '));
   const LEX = new Map(), SIZES = new Set();
   for (const [k, ws] of Object.entries(MOVES)) for (const w of ws.split(' ')) LEX.set(w, k);
   for (const [k, ws] of Object.entries(SIZE)) for (const w of ws.split(' ')) { LEX.set(w, k); SIZES.add(w); }
   const PRONOUN = new Set('he she they it i we you the a his her their out aloud'.split(' '));
   const ROMAN = /^[IVXLC]+$/;
+  const set = s => new Set(s.split(' '));
+  /* ---------- context: the words around a moving word that show it means something else here ---------- */
+  // word (base form) -> neighbours that switch its effect off:
+  //   prev / next: the word just before / just after;  near: any of the three words after it, in the same clause
+  const OFF = {
+    fall: { prev: 'face faces eye eyes glance', next: 'upon silent ill sick short', near: 'love' },   // her eye fell upon, fell in love
+    burst: { next: 'into of out' },                                    // burst into laughter, a burst of tears
+    break: { prev: 'day', next: 'into out up', near: 'upon silence stillness spell news promise word heart fast' },
+    tired: { next: 'of' },
+    long: { prev: 'as so how before day night year life ere', next: 'ago as time while before after since enough' },
+    longer: { prev: 'no any' },
+    short: { prev: 'for in', next: 'time while' },
+    high: { next: 'time' },
+    fast: { prev: 'hold held stuck caught shut tied stood made', next: 'hold shut' },   // caught fast hold
+    blow: { next: 'upon on out', near: 'whistle trumpet horn bugle bubbles nose blast blasts candle' },
+    throw: { next: 'up open himself herself itself themselves myself' },
+    run: { prev: 'shiver shivers tears river road path stream there blood', next: 'thus short' },
+    race: { next: 'of' }, dash: { next: 'of' }, roll: { next: 'of' },  // a race of men, a dash of humour
+    drop: { prev: 'a one every last', next: 'of' },                    // a drop of water
+    wave: { prev: 'heat' },
+    hide: { exact: 1, prev: 'plaited the a his her its their our' }, hides: { prev: 'up hairy two the their our of' },   // an animal's hide
+    little: { next: 'while more less bit of use longer deeper further farther better' },   // a little while
+    leaves: { prev: 'he she it who that never then' },                 // she leaves the room
+    bark: { exact: 1, prev: 'of birch tree the like', next: 'bucket canoe' },    // a piece of bark, but a barking dog
+    pointed: { next: 'to at out with towards toward up upward down' }, // pointed to the door
+    round: { prev: 'turn turned turning turns looked look came go went all miles' },
+    rushes: { prev: 'the' },                                           // amongst the rushes
+  };
+  for (const o of Object.values(OFF)) for (const k in o) if (k !== 'exact') o[k] = set(o[k]);
+  // some words only move with the right word after them: turned round, but not "it was her turn"
+  const ONLY = { turn: set('round around about over somersault somersaults cartwheels') };
+  const NEG = set('not never cannot neither nor without'), GOES = set('help only stopped stop ceased'), THING = set('leafy snow spiky sharp');   // things stay what they are when denied
+  const DET = set('the a an his her its their my your our this that these those him them it me us you');
+  // size words that are stressed, or said of the thing itself: so big, how small, it was tiny
+  const STRESS = set('so very too such how quite most more as was were is are am be been grew grow grows grown became become looked seemed got');
+  // "grew" + a describing word is becoming, not growing: grew dark, grew very old. These words keep it growing.
+  const AMP = set('so very quite too all more most rather no any much even sometimes just'),
+        GROWS = set('in on up out from beneath under round around there here at and into over by among along between upon beside near ' +
+                    'through till until again a an the to like when where while but or that which together apace fat fatter thick ' +
+                    'great pretty wild many some quicker faster');
+  const plain = t => (t || '').toLowerCase().replace(/[^a-z]/g, '');
+  const ends = t => /[,;:.!?—–"”)]$/.test(t || '');                  // the clause stops after this word
+  // "did not even bark", "we cannot fly": it did not happen, so nothing moves
+  function denied(ws, j) {
+    for (let k = j - 1; k >= 0 && k >= j - 3 && !ends(ws[k]); k--) {
+      const t = (ws[k] || '').toLowerCase().replace(/[^a-z’']/g, '');
+      if (GOES.has(t)) return false;                                   // could not help laughing; never stopped running
+      if (NEG.has(t) || /n[’']t$/.test(t)) return true;
+    }
+    return false;
+  }
   const letters = w => w.toLowerCase().replace(/[’']s$/, '').replace(/[^a-z]/g, '').replace(/([a-z])\1\1+/g, '$1');   // scr-r-ritch -> scritch
   function lemma(w) {
     if (!w || NOT.has(w)) return null;
@@ -81,21 +132,28 @@ const kids = (() => {
     }
     return null;
   }
-  // the effect for word j of a sentence, looking at its neighbours
+  // irregular forms -> the base form the context table is keyed by
+  const BASE = { grew: 'grow', grown: 'grow', fell: 'fall', fallen: 'fall', broke: 'break', broken: 'break', blew: 'blow', blown: 'blow',
+                 threw: 'throw', thrown: 'throw', ran: 'run' };
+  const base = (w, l) => BASE[w] || BASE[l] || l;
+  // the effect for word j of a sentence, looking at the words around it. Size words come back as "size:…" when
+  // they are stressed and "plain:…" when they just describe (the little door): the reader plays those more sparingly.
   function effectAt(ws, j) {
     const raw = ws[j] || '';
     // "sneezed—'Kertyschoo!'" is one token: use the first piece that has an effect
     if (/[—–]/.test(raw)) {
-      for (const piece of raw.split(/[—–]+/).filter(Boolean)) { const m = effectAt([...ws.slice(0, j), piece, ...ws.slice(j + 1)], j); if (m) return m; }
+      const ps = raw.split(/[—–]+/).filter(Boolean).map((p, i, a) => i < a.length - 1 ? p + '—' : p);   // each piece a word of its own
+      for (let i = 0; i < ps.length; i++) { const m = effectAt([...ws.slice(0, j), ...ps, ...ws.slice(j + 1)], j + i); if (m) return m; }
       return null;
     }
     const core = raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
     // DRINK ME; but not a chapter's opening word in capitals ("ALICE was beginning")
     if (j > 0 && core.length > 1 && core === core.toUpperCase() && /[A-Z]/.test(core) && !ROMAN.test(core)) return 'sign';
-    let w = letters(raw);
+    let w = letters(raw), lead = '';
     if (raw.includes('-') && !lemma(w)) {         // lippity-lippity, twirly-whirly: the first part that moves
       if (/^grown-up/i.test(core)) return null;
-      w = raw.split('-').map(letters).find(lemma) || w;
+      const ps = raw.split('-').map(letters), k = ps.findIndex(lemma);
+      if (k >= 0) { w = ps[k]; lead = ps[k - 1] || ''; }             // birch-bark: "birch" is the word before
     }
     if (w === 'cried' || w === 'cry') {           // "cried Dorothy" / '"No!" she cried' = shouted; otherwise wept
       const next = (ws[j + 1] || '').replace(/^[^\p{L}]+/u, ''), quoted = t => /["”’]$/.test(t || '');
@@ -103,22 +161,37 @@ const kids = (() => {
       return /^\p{Lu}/u.test(next) || PRONOUN.has(next.toLowerCase().replace(/[^a-z]/g, '')) || quoted(ws[j - 1]) || quoted(ws[j - 2]) ? 'loud' : 'cry';
     }
     const l = lemma(w); if (!l) return null;
+    const kind = LEX.get(l);
     const mid = j > 0 && !/[.!?:"“”]$/.test(ws[j - 1] || '');
-    if (mid && /^\p{Lu}\p{Ll}/u.test(core) && !['loud', 'sneeze'].includes(LEX.get(l))) return null;   // a name: the March Hare
-    const next = letters(ws[j + 1] || ''), prev = letters(ws[j - 1] || '');
-    if (w === 'fast' && next === 'asleep') return 'drowsy';
-    if (w === 'leaves' && ['he', 'she', 'it', 'who', 'that', 'never', 'then'].includes(prev)) return null;   // she leaves the room
-    if (w === 'bark' && ['of', 'birch', 'tree'].includes(prev)) return null;                    // a piece of bark
-    if (l === 'long' && (['as', 'so', 'how'].includes(prev) || ['ago', 'as'].includes(next))) return null;   // as long as, long ago
-    if (w === 'longer' && ['no', 'any'].includes(prev)) return null;
-    if (l === 'high' && next === 'time') return null;
-    if (l === 'turn' && !['round', 'around', 'about', 'over', 'somersault', 'somersaults', 'cartwheels'].includes(next)) return null;
-    if (['fell', 'fall', 'fallen', 'drop'].includes(w) && next === 'asleep') return 'drowsy';
-    if (l === 'round' && ['turn', 'turned', 'turning', 'turns', 'looked', 'look', 'came', 'go', 'went', 'all'].includes(prev)) return null;
-    if (SIZES.has(l)) return 'size:' + LEX.get(l);
-    return LEX.get(l);
+    if (mid && /^\p{Lu}\p{Ll}/u.test(core) && !['loud', 'sneeze'].includes(kind)) return null;   // a name: the March Hare
+    // neighbours in the same clause: nothing before the word if a clause just ended, nothing after if this word ends one
+    const prev = lead || (j > 0 && !ends(ws[j - 1]) ? plain(ws[j - 1]) : ''), stop = ends(raw);
+    const next = stop ? '' : plain(ws[j + 1]);
+    const after = []; for (let k = j + 1; !stop && k <= j + 3 && k < ws.length; k++) { after.push(plain(ws[k])); if (ends(ws[k])) break; }
+    if ((w === 'fast' || base(w, l) === 'fall' || l === 'drop') && next === 'asleep') return 'drowsy';
+    if (l === 'round' && (next === 'and' && after[1] === 'round' || prev === 'and' && plain(ws[j - 2]) === 'round')) return 'spin';   // round and round
+    if (base(w, l) === 'grow') {
+      if (next === 'to' && !DET.has(after[1])) return null;            // grew to like it; but grew to her full size
+      const a = after.find(x => !AMP.has(x));
+      if (a && !GROWS.has(a) && !SIZES.has(lemma(a)) && !/ly$/.test(a)) return null;
+    }
+    for (const o of [OFF[w], OFF[l], OFF[base(w, l)]]) {
+      if (o && (!o.exact || o === OFF[w]) && (o.prev?.has(prev) || o.next?.has(next) || o.near && after.some(a => o.near.has(a)))) return null;
+    }
+    if (ONLY[l] && !ONLY[l].has(next)) return null;
+    if (!THING.has(kind) && !SIZES.has(l) && denied(ws, j)) return null;
+    if (SIZES.has(l)) {
+      if (l === 'round' && DET.has(next)) return null;                 // round the corner, round her neck
+      if (l === 'little' && prev === 'a' && /[.!?;:"”’]$/.test(raw)) return null;   // it hurt a little.
+      const named = !stop && /^\p{Lu}/u.test((ws[j + 1] || '').replace(/^[^\p{L}]+/u, ''));
+      if (named && /^\p{Lu}/u.test(core)) return null;                // a name: Little Benjamin, Little Red Riding Hood
+      const twice = after.includes(w) || [plain(ws[j - 1]), plain(ws[j - 2])].includes(w);       // longer and longer
+      const stressed = !named && STRESS.has(prev) || twice || stop || /(er|est)$/.test(l) || !next;
+      return (stressed ? 'size:' : 'plain:') + kind;
+    }
+    return kind;
   }
-  const moveOf = w => { const m = effectAt([w], 0); return m && m.replace('size:', ''); };
+  const moveOf = w => { const m = effectAt([w], 0); return m && m.replace(/^(size|plain):/, ''); };
 
   // "THE TALE OF PETER RABBIT" -> "The Tale of Peter Rabbit"; "BY" -> "by"
   const SMALL = new Set('a an and as at by for in of on or the to with'.split(' '));
@@ -344,6 +417,7 @@ const kids = (() => {
     }
     const text = document.createElement('div'); text.className = 'ktext';
     let block = null, para = null;
+    const sized = new Set();
     for (const u of P.units) {
       const [st, pa, kind, t, wo] = cues[u.i];
       if (!block || pa !== para || (kind === 1) !== (block.tagName === 'H2')) {
@@ -355,7 +429,11 @@ const kids = (() => {
         if (j > u.a) s.append(' ');
         const e = document.createElement('span'); e.className = 'kw'; e.textContent = ws[j] ?? '';
         let mv = kind === 1 ? null : effectAt(ws, j);
-        if (mv && mv.startsWith('size:')) mv = K.band !== '8-12' ? mv.slice(5) : null;
+        if (mv && /^(size|plain):/.test(mv)) {
+          // size words move for the younger bands only; one that just describes (the little door) moves once a page
+          const said = mv.startsWith('plain:'); mv = K.band !== '8-12' ? mv.slice(mv.indexOf(':') + 1) : null;
+          if (mv && said) { if (sized.has(mv)) mv = null; else sized.add(mv); }
+        }
         const wt = (st + (wo[j] ?? wo[wo.length - 1] ?? 0)) / 100;
         if (mv) {   // letters in their own boxes, so each letter can move
           const word = ws[j] ?? '', chars = [...word], n = chars.length;

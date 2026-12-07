@@ -41,7 +41,7 @@ age band; edit that file to add or remove books.
 | Band | Pages | Effects |
 |---|---|---|
 | `baby` (0–3) | one short line, the picture fills the screen | words appear one at a time as they're read, a gentle pop on the key words; tap the picture to hear the page |
-| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, every *small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters) |
+| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, a stressed *so small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters) |
 | `8-12` | about 100 words (60 on a phone), bigger than the adult reader | subtler movement, chapter progress, and an **Aa** sheet of reading options |
 
 The two younger bands read at 0.85× so new readers can follow. Older readers choose in **Aa**: speed
@@ -53,6 +53,16 @@ sits on the left and the words on the right.
 Tap any word to hear the reader say it. Controls: play/pause, read the page again, previous/next page, a
 dark-room switch. A gold star marks each finished book. Kids mode survives a reload; a grown-up leaves it by
 holding "Hold to leave" for 3 seconds. English only for now.
+
+A word only moves when it means what it says where it stands. The reader looks at the words around it: nothing
+moves when it didn't happen ("did not even *bark*", "we cannot *fly*"), when the word is part of another phrase
+("*grew* to like it", "her eye *fell* upon", "*burst* into laughter", "a *long* time", "*round* the corner") or
+when it is a name (Little Benjamin). Size words (*little*, *big*, *long*…) move when they are stressed ("so
+big", "longer and longer"); one that only describes ("the little door") moves once a page. The word lists and
+the context rules are at the top of [`site/kids.js`](site/kids.js). [`tests/effects.txt`](tests/effects.txt)
+holds about 690 sentences from the books, each marked by hand with the effect its word should get; `node --test`
+checks them (also in CI), and `node tests/effects-audit.js main` lists every effect in every kids' book that a
+change added or took away.
 
 Kids' books keep their illustrations: sync them with `--images` (or an `images: yes` line in a request issue,
 owner only). Decorations (drop caps, ornaments, repeats) are skipped and the first picture becomes the cover.
