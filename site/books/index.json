@@ -235,6 +235,19 @@
   "added": 1796656420
  },
  {
+  "id": "men_moon_mfs_librivox",
+  "title": "The First Men in the Moon",
+  "author": "H.G. Wells",
+  "reader": "Mark F. Smith",
+  "duration": 28979.23,
+  "match": 0.962,
+  "gutenberg": 1013,
+  "item": "men_moon_mfs_librivox",
+  "lang": "en",
+  "chapters": 26,
+  "added": 1796660842
+ },
+ {
   "id": "giftofmagi",
   "title": "The Gift of the Magi",
   "author": "O. Henry",
