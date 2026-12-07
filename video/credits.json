@@ -17,7 +17,6 @@
   },
   "night_before_christmas_ks": {
     "illustrator": "Jessie Willcox Smith",
-    "scene": "fireplace",
     "kind": "poem",
     "holiday": "Christmas"
   },
@@ -29,7 +28,6 @@
   },
   "night_before_christmas_moore": {
     "illustrator": "Jessie Willcox Smith",
-    "scene": "snow",
     "kind": "poem",
     "holiday": "Christmas"
   },
