@@ -74,6 +74,7 @@ jobs:
           if not model:
               m = re.search(r'^\s*model:[ \t]*(\S+)', body, re.M | re.I)
               model = m.group(1) if m else ''
+          imgs = '1' if owner and re.search(r'^\s*images:[ \t]*(yes|true|1)\b', body, re.M | re.I) else ''
           mm = ''
           m = re.search(r'^\s*min_match:[ \t]*([\d.]+)\s*(%?)', body, re.M | re.I)
           if m and owner:
@@ -85,7 +86,7 @@ jobs:
               model = ''          # the pipeline picks one for the book's language
           ok = bool(re.fullmatch(r'[A-Za-z0-9._-]{1,120}', lv) and re.fullmatch(r'\d{0,7}', gb))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\n")
+              f.write(f"librivox={lv if ok else ''}\ngutenberg={gb if ok else ''}\nmodel={model}\nowner={'1' if owner else ''}\nmin_match={mm}\nimages={imgs}\n")
           print('librivox', lv, '| gutenberg', gb or '(search)', '| model', model or '(auto)', '| owner' if owner else '| public', '| ok' if ok else '| INVALID')
           EOF
 
@@ -150,6 +151,7 @@ jobs:
           MODEL: ${{ steps.req.outputs.model }}
           IS_OWNER: ${{ steps.req.outputs.owner }}
           MIN_MATCH: ${{ steps.req.outputs.min_match }}
+          IMAGES: ${{ steps.req.outputs.images }}
         run: |
           set -o pipefail
           args=("$LV" --work "$RUNNER_TEMP/work")
@@ -157,6 +159,7 @@ jobs:
           [ -n "$GB" ] && args+=(--gutenberg "$GB")
           [ -z "$IS_OWNER" ] && args+=(--max-hours "$MAX_HOURS")
           [ -n "$MIN_MATCH" ] && args+=(--min-match "$MIN_MATCH")
+          [ -n "$IMAGES" ] && args+=(--images)
           python pipeline/sync.py "${args[@]}" 2>&1 | grep -v -i 'warning' | tee "$RUNNER_TEMP/sync.log"
           cp -r "site/books/$LV" "$RUNNER_TEMP/book"
 

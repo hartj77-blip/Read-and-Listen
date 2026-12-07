@@ -8,14 +8,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Free LibriVox audiobooks with the Project Gutenberg text highlighted as it is read.">
-<title>ReadListn</title>
+<title>Read &amp; Listen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Andika:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kids.css">
 <script src="config.js"></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
 <!-- library + LibriVox search -->
 <section id="libView" hidden>
   <header class="top">
-    <h1>ReadListn</h1>
+    <div class="toprow"><h1>Read &amp; Listen</h1><a class="kidsbtn" href="#/kids">Kids</a></div>
     <nav class="tabs">
       <a href="#/" id="tabMine">My books</a>
       <a href="#/catalog" id="tabCatalog">Catalog</a>
@@ -101,6 +102,8 @@
   </footer>
 </section>
 
+<section id="kidsView" class="kids" hidden></section>
+
 <div id="scrim" hidden></div>
 <div class="sheet" id="chSheet" role="dialog" aria-label="Chapters and bookmarks">
   <div class="stabs"><button id="tabCh" class="on">Chapters</button><button id="tabMk">Bookmarks</button></div>
@@ -130,6 +133,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <audio id="au" preload="metadata"></audio>
+<script src="kids.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

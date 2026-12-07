@@ -1,0 +1,356 @@
+'use strict';
+/* Read & Listen kids mode: a separate home and reader for books a grown-up marked as kids' books
+   (books/kids.json: id + age band). Loaded before app.js; uses its globals ($, store, chain, au, ...)
+   only when called. Age bands decide the page size and the effects:
+     baby  — one sentence per page, the picture fills the screen, gentle pops
+     4-8   — one or two sentences, big type, action words animate, sound words styled
+     8-12  — longer pages, subtler animation, the sentence being read highlighted, chapter progress */
+
+const kids = (() => {
+  const K = { list: null, book: null, band: '4-8', pages: [], page: -1, words: [], wt: [], ptr: 0, now: null,
+              raf: 0, sayT: 0, inited: false };
+  const BANDS = { baby: { name: 'Picture books', label: 'Little ones' }, '4-8': { name: 'Stories', label: 'Ages 4–8' },
+                  '8-12': { name: 'Chapter books', label: 'Ages 8–12' } };
+
+  /* ---------- words that move (English) ---------- */
+  // effect -> words (base forms; -s/-es/-ed/-ing/-ly and doubled consonants are matched too)
+  const MOVES = {
+    bounce: 'bounce jump hop leap leapt skip sprang sprung springing bounded bounding pounce trot prance frisk caper lippity',
+    shake: 'shake shook shaken shiver tremble quiver quake rattle shudder jerk jiggle',
+    spin: 'spin spun turn twirl whirl roll twist swirl',
+    grow: 'grow grew grown swell swelled stretch puff expand',
+    shrink: 'shrink shrank shrunk squeeze squash',
+    fly: 'fly flew flown float soar drift flutter glide swoop flap sail hover',
+    zoom: 'run ran rush dash race hurry hurried scamper scurry zoom chase scuttle dart hasten fled flee bolt',
+    fall: 'fall fell fallen drop tumble topple sink sank slip stumble trip dive dived flop sprawl plunge',
+    wobble: 'wobble wiggle wriggle waddle sway rocked rocking dance writhe wave',
+    loud: 'bang crash boom pop splash thump bump roar shout scream yell knock clap snap squeak hiss bark growl howl ' +
+          'shriek thunder crack rumble clang clatter smash hurrah hooray thud slam bellow screech',
+    quiet: 'whisper softly quietly hush murmur mutter rustle sigh',
+    creep: 'creep crept sneak sneaked tiptoe crawl prowl slink slunk',
+    drowsy: 'sleep slept asleep sleepy yawn snore doze nod dream dreamt drowsy slumber nap',
+    laugh: 'laugh giggle chuckle titter chortle grin smile tickle',
+    cry: 'sob weep wept wail whimper tears tearful sniff sniffle cries crying',
+    sneeze: 'sneeze achoo atishoo kertyschoo cough hiccup startle',
+    stamp: 'stamp stomp march kick',
+    climb: 'climb clamber',
+    swim: 'swim swam swum paddle',
+    pull: 'pull tug drag lift heave',
+    scratch: 'scratch scritch dig scrape nibble gnaw',
+    hide: 'hide hid hidden',
+    peek: 'peep peek',
+    twinkle: 'twinkle sparkle glitter shine shone gleam glow flash',
+    vanish: 'vanish disappear',
+    hug: 'hug cuddle',
+  };
+  // size words describe things rather than act, so they only move for the younger bands, once a page
+  const SIZE = { grow: 'big bigger biggest huge enormous giant tall taller', shrink: 'small smaller tiny little wee' };
+  const LEX = new Map(), SIZES = new Set();
+  for (const [k, ws] of Object.entries(MOVES)) for (const w of ws.split(' ')) LEX.set(w, k);
+  for (const [k, ws] of Object.entries(SIZE)) for (const w of ws.split(' ')) { LEX.set(w, k); SIZES.add(w); }
+  const PRONOUN = new Set('he she they it i we you the a his her their out aloud'.split(' '));
+  const ROMAN = /^[IVXLC]+$/;
+  const letters = w => w.toLowerCase().replace(/[’']s$/, '').replace(/[^a-z]/g, '').replace(/([a-z])\1\1+/g, '$1');   // scr-r-ritch -> scritch
+  function lemma(w) {
+    if (!w) return null;
+    if (LEX.has(w)) return w;
+    for (const [suf, add] of [['ing', ''], ['ing', 'e'], ['ed', ''], ['ed', 'e'], ['es', ''], ['s', ''], ['d', ''], ['ly', '']]) {
+      if (!w.endsWith(suf)) continue;
+      let b = w.slice(0, -suf.length) + add;
+      if (b.length < 3) continue;          // "shed" is not "sh" + ed
+      if (LEX.has(b)) return b;
+      if (/(.)\1$/.test(b)) { b = b.slice(0, -1); if (LEX.has(b)) return b; }   // hopped -> hop
+    }
+    return null;
+  }
+  // the effect for word j of a sentence, looking at its neighbours
+  function effectAt(ws, j) {
+    const raw = ws[j] || '';
+    // "sneezed—'Kertyschoo!'" is one token: use the first piece that has an effect
+    if (/[—–]/.test(raw)) {
+      for (const piece of raw.split(/[—–]+/).filter(Boolean)) { const m = effectAt([...ws.slice(0, j), piece, ...ws.slice(j + 1)], j); if (m) return m; }
+      return null;
+    }
+    const core = raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+    // DRINK ME; but not a chapter's opening word in capitals ("ALICE was beginning")
+    if (j > 0 && core.length > 1 && core === core.toUpperCase() && /[A-Z]/.test(core) && !ROMAN.test(core)) return 'sign';
+    let w = letters(raw.split('-')[0]);           // lippity-lippity
+    if (raw.includes('-') && !lemma(w)) w = letters(raw);
+    if (w === 'cried' || w === 'cry') {           // "cried Dorothy" / '"No!" she cried' = shouted; otherwise wept
+      const next = (ws[j + 1] || '').replace(/^[^\p{L}]+/u, ''), quoted = t => /["”’]$/.test(t || '');
+      // just after a quotation ("…!" cried, "…!" she cried) or followed by who said it: shouted
+      return /^\p{Lu}/u.test(next) || PRONOUN.has(next.toLowerCase().replace(/[^a-z]/g, '')) || quoted(ws[j - 1]) || quoted(ws[j - 2]) ? 'loud' : 'cry';
+    }
+    const l = lemma(w); if (!l) return null;
+    const mid = j > 0 && !/[.!?:"“”]$/.test(ws[j - 1] || '');
+    if (mid && /^\p{Lu}\p{Ll}/u.test(core) && !['loud', 'sneeze'].includes(LEX.get(l))) return null;   // a name: the March Hare
+    const next = letters(ws[j + 1] || '');
+    if (l === 'turn' && !['round', 'around', 'about', 'over', 'somersault', 'somersaults', 'cartwheels'].includes(next)) return null;
+    if (['fell', 'fall', 'fallen', 'drop'].includes(w) && next === 'asleep') return 'drowsy';
+    if (SIZES.has(l)) return 'size:' + LEX.get(l);
+    return LEX.get(l);
+  }
+  const moveOf = w => { const m = effectAt([w], 0); return m && m.replace('size:', ''); };
+
+  // "THE TALE OF PETER RABBIT" -> "The Tale of Peter Rabbit"; "BY" -> "by"
+  const SMALL = new Set('a an and as at by for in of on or the to with'.split(' '));
+  const titleCase = t => t.toLowerCase().split(' ').map((w, k) => k && SMALL.has(w.replace(/\W/g, '')) ? w
+    : w.replace(/\p{L}/u, c => c.toUpperCase())).join(' ').replace(/^by$/i, 'by');
+
+  /* ---------- data ---------- */
+  async function loadList() {
+    if (K.list) return K.list;
+    try { K.list = await (await fetch('books/kids.json', { cache: 'no-cache' })).json(); } catch (e) { K.list = []; }
+    return K.list;
+  }
+  const bandOf = id => (K.list || []).find(k => k.id === id)?.age || null;
+  const starred = id => !!store.get('kstar:' + id);
+
+  /* ---------- the view ---------- */
+  function el() { return $('kidsView'); }
+  function init() {
+    if (K.inited) return; K.inited = true;
+    el().addEventListener('click', onClick);
+    el().addEventListener('pointerdown', onHoldStart);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el().addEventListener(ev, onHoldEnd));
+    au.addEventListener('play', () => { if (K.book) { setPlay(true); if (!K.raf) K.raf = requestAnimationFrame(loop); } });
+    au.addEventListener('pause', () => { if (K.book && !(au.ended && chain.i + 1 < chain.parts.length)) { setPlay(false); save(); } });
+    au.addEventListener('timeupdate', () => { if (K.book) { save(); if (au.paused) tick(); } });
+  }
+  function applyDark() { el().classList.toggle('dark', store.get('kdark') === '1'); }
+
+  async function show(id) {
+    init();
+    store.set('kids', '1');
+    document.body.classList.add('kidsmode');
+    el().hidden = false; applyDark();
+    await Promise.all([loadList(), library.length ? 0 : loadLibrary()]);
+    if (id) openBook(id); else home();
+  }
+  function hide() {
+    if (K.book) closeBookK();
+    document.body.classList.remove('kidsmode');
+    if (el()) el().hidden = true;
+  }
+
+  /* ---------- home ---------- */
+  function home() {
+    if (K.book) closeBookK();
+    document.title = 'Read & Listen for kids';
+    const byId = Object.fromEntries(library.map(b => [b.id, b]));
+    const books = (K.list || []).filter(k => byId[k.id]).map(k => ({ ...byId[k.id], age: k.age }));
+    const stars = books.filter(b => starred(b.id)).length;
+    let html = `<header class="khead"><h1>Story time</h1>
+      <span class="kstars" aria-label="${stars} stars">★ ${stars}</span>
+      <button class="kbtn" data-k="dark" aria-label="Dark room">${store.get('kdark') === '1' ? '☀' : '☾'}</button>
+      <button class="khold" data-hold="exit" aria-label="Grown-ups: press and hold to leave kids mode"><span>Hold to leave</span></button></header>`;
+    for (const band of ['baby', '4-8', '8-12']) {
+      const bs = books.filter(b => b.age === band);
+      if (!bs.length) continue;
+      html += `<h2 class="kband">${BANDS[band].name}</h2><div class="kshelf">` + bs.map(b => `
+        <a class="kbook" href="#/kids/${encodeURIComponent(b.id)}">
+          <span class="kcov"><img src="${coverFor(b)}" alt="" loading="lazy">${starred(b.id) ? '<i class="kstar" aria-label="Finished">★</i>' : ''}</span>
+          <span class="kt">${esc(b.title)}</span></a>`).join('') + '</div>';
+    }
+    if (!books.length) html += '<p class="kempty">No kids’ books yet. A grown-up can add some to books/kids.json.</p>';
+    el().innerHTML = html;
+    scrollTo(0, 0);
+  }
+
+  /* ---------- reader ---------- */
+  async function openBook(id) {
+    const band = bandOf(id);
+    if (!band) { location.replace('#/kids'); return; }
+    let data;
+    try { data = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
+    catch (e) { el().innerHTML = '<p class="kempty">This book didn’t load. <a href="#/kids">Back</a></p>'; return; }
+    K.book = data; K.band = band; K.page = -1;
+    el().className = 'kids band-' + band.replace('-', '_'); applyDark();
+    document.title = data.title;
+    paginate();
+    el().innerHTML = `<div class="kreader">
+      <header class="ktop"><a class="kbtn" href="#/kids" aria-label="All books">⌂</a>
+        <div class="kprog" aria-hidden="true"><i></i></div>
+        <span class="ktitle">${esc(data.title)}</span></header>
+      <main class="kpage" aria-live="off"></main>
+      <footer class="kctl">
+        <button class="kbtn big" data-k="prev" aria-label="Previous page">‹</button>
+        <button class="kbtn" data-k="again" aria-label="Read this page again">↺</button>
+        <button class="kplay" data-k="play" aria-label="Play">▶</button>
+        <button class="kbtn" data-k="dark" aria-label="Dark room">${store.get('kdark') === '1' ? '☀' : '☾'}</button>
+        <button class="kbtn big" data-k="next" aria-label="Next page">›</button>
+      </footer></div>`;
+    chain.setRate(1);
+    const pos = starred(id) && !store.get('kpos:' + id) ? 0 : +store.get('kpos:' + id) || 0;
+    chain.load(data.parts, pos);
+    tick(true);
+    if ('mediaSession' in navigator) try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: data.title, artist: data.author, artwork: [{ src: new URL(coverFor(data), location.href).href }] });
+    } catch (e) {}
+  }
+  function closeBookK() {
+    save(); au.pause(); au.removeAttribute('src'); au.load();
+    K.book = null; chain.i = -1; cancelAnimationFrame(K.raf); K.raf = 0; clearTimeout(K.sayT);
+    el().className = 'kids'; applyDark();
+  }
+  function save() { if (K.book && chain.i >= 0) store.set('kpos:' + K.book.id, chain.time.toFixed(1)); }
+
+  // pages: pieces of sentences sized for the age band. Younger bands split a long sentence at a comma,
+  // semicolon or dash near the limit; a chapter start, a heading or a new picture starts a page.
+  function paginate() {
+    const cues = K.book.cues, imgs = K.book.images || [], chStart = new Set((K.book.chapters || []).map(c => c.c));
+    const imgAt = new Map(imgs.map(m => [m.c, m.src]));
+    const L = { baby: { n: 1, w: 18 }, '4-8': { n: 2, w: 30 }, '8-12': { n: 8, w: 100 } }[K.band];
+    const units = [];
+    cues.forEach((c, i) => {
+      const ws = c[3].split(' ');
+      if (K.band === '8-12' || ws.length <= L.w * 1.2) { units.push({ i, a: 0, b: ws.length }); return; }
+      let a = 0;
+      while (a < ws.length) {
+        let b = Math.min(ws.length, a + L.w);
+        if (b < ws.length) {
+          let cut = -1;
+          for (let k = b; k > a + L.w * 0.45; k--) if (/[,;:—–]$/.test(ws[k - 1])) { cut = k; break; }
+          if (cut > 0) b = cut;
+          if (ws.length - b < 4) b = ws.length;          // don't leave two words on their own
+        }
+        units.push({ i, a, b }); a = b;
+      }
+    });
+    const pages = []; let cur = null, pic = null;
+    units.forEach((u, k) => {
+      const c = cues[u.i], words = u.b - u.a, head = c[2] === 1, first = u.a === 0;
+      if (first && imgAt.has(u.i)) pic = imgAt.get(u.i);
+      const fresh = !cur || first && (chStart.has(u.i) || imgAt.has(u.i)) || head && cur.n > 0
+        || cur.n >= L.n || cur.w + words > L.w && cur.n > 0
+        || K.band === '8-12' && cur.w > 60 && c[1] !== cues[units[k - 1].i][1];   // older readers: prefer paragraph ends
+      if (fresh) { cur = { units: [], n: 0, w: 0, pic: K.band === '8-12' ? (first && imgAt.get(u.i)) || null : pic }; pages.push(cur); }
+      cur.units.push(u); if (!head) cur.n++; cur.w += words;
+    });
+    const tOf = (i, j) => (cues[i][0] + (cues[i][4][j] ?? 0)) / 100;
+    // every page gets its own start time, so the page finder and next/previous never skip one
+    pages.forEach((p, k) => { const u = p.units[0]; p.start = Math.max(tOf(u.i, u.a), k ? pages[k - 1].start + 0.03 : 0); });
+    K.pages = pages;
+  }
+  function pageAt(t) {
+    let lo = 0, hi = K.pages.length - 1, r = 0;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (K.pages[m].start <= t + 0.012) { r = m; lo = m + 1; } else hi = m - 1; }
+    return r;
+  }
+  function renderPage(k, dir) {
+    const P = K.pages[k], cues = K.book.cues, main = el().querySelector('.kpage');
+    if (!P || !main) return;
+    K.page = k; K.words = []; K.wt = []; K.ptr = 0; K.now = null;
+    const frag = document.createDocumentFragment();
+    if (P.pic) {
+      const f = document.createElement('figure'); f.className = 'kpic';
+      f.innerHTML = `<img src="books/${encodeURIComponent(K.book.id)}/${P.pic}" alt="">`; frag.appendChild(f);
+    }
+    const text = document.createElement('div'); text.className = 'ktext'; frag.appendChild(text);
+    let block = null, para = null, sizeUsed = false;
+    for (const u of P.units) {
+      const [st, pa, kind, t, wo] = cues[u.i];
+      if (!block || pa !== para || (kind === 1) !== (block.tagName === 'H2')) {
+        block = document.createElement(kind === 1 ? 'h2' : 'p'); para = pa; text.appendChild(block);
+      } else block.append(' ');
+      const s = document.createElement('span'); s.className = 'ks'; s.dataset.i = u.i;
+      const ws = (kind === 1 || t === t.toUpperCase() && /[A-Z]{2}/.test(t) && t.split(' ').length < 9 ? titleCase(t) : t).split(' ');
+      for (let j = u.a; j < u.b; j++) {
+        if (j > u.a) s.append(' ');
+        const e = document.createElement('span'); e.className = 'kw'; e.textContent = ws[j] ?? '';
+        let mv = kind === 1 ? null : effectAt(ws, j);
+        if (mv && mv.startsWith('size:')) { mv = K.band !== '8-12' && !sizeUsed ? mv.slice(5) : null; if (mv) sizeUsed = true; }
+        if (mv) {   // letters in their own boxes, so each letter can move
+          e.dataset.m = mv; e.textContent = '';
+          [...(ws[j] ?? '')].forEach((ch, n) => { const l = document.createElement('span'); l.className = 'kl'; l.style.setProperty('--i', n); l.textContent = ch; e.appendChild(l); });
+        }
+        const wt = (st + (wo[j] ?? wo[wo.length - 1] ?? 0)) / 100;
+        s.appendChild(e); K.words.push(e); K.wt.push(wt);
+      }
+      if (u.b < t.split(' ').length) s.append(' …');
+      block.appendChild(s);
+    }
+    main.replaceChildren(frag);
+    main.classList.remove('in-l', 'in-r'); void main.offsetWidth;
+    if (dir) main.classList.add(dir > 0 ? 'in-r' : 'in-l');
+    el().querySelector('[data-k="prev"]').disabled = k === 0;
+    el().querySelector('[data-k="next"]').disabled = k === K.pages.length - 1;
+  }
+
+  function loop() { tick(); K.raf = au.paused || !K.book ? 0 : requestAnimationFrame(loop); }
+  function tick(force) {
+    if (!K.book) return;
+    const t = chain.time, k = pageAt(t);
+    if (k !== K.page || force) renderPage(k, K.page < 0 || force ? 0 : k - K.page);
+    let p = K.ptr;
+    while (p < K.words.length && K.wt[p] <= t + 0.05) p++;
+    while (p > 0 && K.wt[p - 1] > t + 0.05) p--;
+    for (let x = K.ptr; x < p; x++) K.words[x].classList.add('r');
+    for (let x = p; x < K.ptr; x++) K.words[x].classList.remove('r');
+    K.ptr = p;
+    const n = t >= K.pages[K.page].start ? K.words[p - 1] || null : null;
+    if (n !== K.now) {
+      K.now?.classList.remove('now', 'go');
+      if (n) { n.classList.add('now'); if (!au.paused) { n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); } }
+      K.now = n;
+      el().querySelectorAll('.ks.cur').forEach(s => s.classList.remove('cur'));
+      n?.parentElement.classList.add('cur');
+    }
+    if (K.band === '8-12') {   // chapter progress
+      const chs = (K.book.chapters || []).map(c => K.book.cues[c.c][0] / 100);
+      let a = 0, b = chain.total; for (const s of chs) { if (s <= t) a = s; else { b = s; break; } }
+      el().querySelector('.kprog i').style.width = Math.min(100, (t - a) / Math.max(1, b - a) * 100).toFixed(1) + '%';
+    } else el().querySelector('.kprog i').style.width = (t / Math.max(1, chain.total) * 100).toFixed(1) + '%';
+  }
+  function setPlay(on) { const b = el().querySelector('.kplay'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }
+  function goPage(k, play) {
+    k = Math.max(0, Math.min(K.pages.length - 1, k)); clearTimeout(K.sayT);
+    chain.seek(K.pages[k].start + 0.01, play ?? !au.paused);
+    if (play) chain.play();
+    tick(true);
+  }
+  // say one word: play from its start to the next word's start, then stop
+  function sayWord(e) {
+    const i = K.words.indexOf(e); if (i < 0) return;
+    const t0 = K.wt[i], t1 = i + 1 < K.wt.length ? K.wt[i + 1] : t0 + 0.8;
+    clearTimeout(K.sayT);
+    chain.seek(t0, true); chain.play();
+    e.classList.remove('said'); void e.offsetWidth; e.classList.add('said');
+    K.sayT = setTimeout(() => chain.pause(), Math.max(350, Math.min(2500, (t1 - t0) * 1000 + 120)));
+  }
+  function ended() {
+    if (!K.book) return;
+    store.set('kstar:' + K.book.id, 1); store.del('kpos:' + K.book.id);
+    const c = document.createElement('div'); c.className = 'kdone';
+    c.innerHTML = `<div class="kburst" aria-hidden="true">${'★'.repeat(12).split('').map((s, n) => `<i style="--a:${n * 30}deg">${s}</i>`).join('')}</div>
+      <p class="kbig">★</p><p>You finished<br><b>${esc(K.book.title)}</b></p><a class="kplay wide" href="#/kids">More stories</a>`;
+    el().appendChild(c);
+  }
+
+  /* ---------- taps and holds ---------- */
+  function onClick(e) {
+    const a = e.target.closest('[data-k]');
+    if (a) {
+      const k = a.dataset.k;
+      if (k === 'play') au.paused ? chain.play() : chain.pause();
+      else if (k === 'prev') goPage(K.page - 1);
+      else if (k === 'next') goPage(K.page + 1);
+      else if (k === 'again') goPage(K.page, true);
+      else if (k === 'dark') { store.set('kdark', store.get('kdark') === '1' ? '0' : '1'); applyDark(); a.textContent = store.get('kdark') === '1' ? '☀' : '☾'; }
+      return;
+    }
+    if (!K.book) return;
+    const w = e.target.closest('.kw');
+    if (w) { sayWord(w); return; }
+    if (e.target.closest('.kpic')) goPage(K.page, true);     // tap the picture: hear the page
+  }
+  let holdT = 0, holdEl = null;
+  function onHoldStart(e) {
+    const h = e.target.closest('[data-hold]'); if (!h) return;
+    e.preventDefault(); holdEl = h; h.classList.add('holding');
+    holdT = setTimeout(() => { h.classList.remove('holding'); store.del('kids'); location.hash = '#/'; }, 3000);
+  }
+  function onHoldEnd() { clearTimeout(holdT); holdEl?.classList.remove('holding'); holdEl = null; }
+
+  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, get active() { return !!K.book; }, _K: K };
+})();

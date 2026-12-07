@@ -1,4 +1,4 @@
-# ReadListn
+# Read & Listen
 
 LISTEN HERE: https://hartj77-blip.github.io/ReadListn/
 
@@ -34,6 +34,24 @@ Find has a language picker, the Catalog shows each book's language, and the read
 (hyphenation, screen readers) and looks words up in that language's Wiktionary entries. Languages written
 without spaces (Chinese, Japanese) and right-to-left scripts aren't supported yet.
 
+**Kids mode** (`#/kids`, or the Kids button in the library): a separate home and reader for children, on a
+phone or tablet. Only books listed in [`site/books/kids.json`](site/books/kids.json) appear there, each with an
+age band; edit that file to add or remove books.
+
+| Band | Pages | Effects |
+|---|---|---|
+| `baby` (0–3) | one short line, the picture fills the screen | gentle pop on each word; tap the picture to hear the page |
+| `4-8` | one or two sentences (long ones split at commas), big type | action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small |
+| `8-12` | about 100 words, bigger than the adult reader | subtler movement, the sentence being read highlighted, chapter progress |
+
+Tap any word to hear the reader say it. Controls: play/pause, read the page again, previous/next page, a
+dark-room switch. A gold star marks each finished book. Kids mode survives a reload; a grown-up leaves it by
+holding "Hold to leave" for 3 seconds. English only for now.
+
+Kids' books keep their illustrations: sync them with `--images` (or an `images: yes` line in a request issue,
+owner only). Decorations (drop caps, ornaments, repeats) are skipped and the first picture becomes the cover.
+`--parts 1 --id <id> --title "<title>"` takes one story out of a LibriVox collection.
+
 **How a book is synced**
 
 1. Submitting a request issue starts the [sync workflow](.github/workflows/sync.yml), which checks the limits
@@ -52,7 +70,7 @@ without spaces (Chinese, Japanese) and right-to-left scripts aren't supported ye
 
 ## Use
 
-- Site: https://hartj77-blip.github.io/ReadListn/ (forks: `https://<owner>.github.io/<repo>/`)
+- Site: https://hartj77-blip.github.io/Read-and-Listen/ (forks: `https://<owner>.github.io/<repo>/`)
 - Request a book from the site, or run the **Sync a LibriVox book** workflow by hand from the Actions tab
   (fields: archive.org id, optional Gutenberg number, Whisper model).
 - If the match is poor (a different translation or edition), request again with a Gutenberg number on the

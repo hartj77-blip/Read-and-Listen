@@ -1,0 +1,181 @@
+/* Read & Listen kids mode: warm paper by day, deep blue for a dark room. Andika is made for children learning to read. */
+.kids{--kbg:#fff6e6;--kink:#2b2118;--kdim:#8a7a66;--kacc:#e8743b;--khl:#ffe08a;--kcard:#fffdf8;--kline:rgba(43,33,24,.12);--amp:1;
+  font-family:"Andika","Atkinson Hyperlegible",system-ui,sans-serif;background:var(--kbg);color:var(--kink);min-height:100vh;min-height:100dvh;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.kids.dark{--kbg:#10162a;--kink:#f3e6cf;--kdim:#8d95b3;--kacc:#ffb35c;--khl:rgba(255,200,90,.32);--kcard:#1a2138;--kline:rgba(255,255,255,.1)}
+body.kidsmode{background:var(--kbg,#fff6e6)}
+body.kidsmode #libView,body.kidsmode #readView{display:none!important}
+.kids a{color:inherit;text-decoration:none}
+.kids button{font-family:inherit}
+
+/* buttons: big and round */
+.kbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:60px;min-height:60px;padding:0 14px;border-radius:999px;
+  border:2px solid var(--kline);background:var(--kcard);color:var(--kink);font-size:26px;line-height:1;cursor:pointer}
+.kbtn.big{font-size:40px;padding-bottom:4px}
+.kbtn:disabled{opacity:.3}
+.kplay{flex:none;display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;border:0;
+  background:var(--kacc);color:#fff;font-size:34px;box-shadow:0 6px 18px rgba(232,116,59,.35);cursor:pointer}
+.kplay.wide{width:auto;height:64px;padding:0 28px;border-radius:999px;font-size:22px;color:#fff}
+.kbtn:active,.kplay:active{transform:scale(.95)}
+
+/* home */
+.khead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.khead h1{flex:1 1 auto;margin:0;font-size:clamp(26px,7vw,38px);white-space:nowrap}
+.kstars{font-size:26px;color:var(--kacc);font-weight:700}
+.khold{position:relative;overflow:hidden;min-height:48px;padding:0 16px;border-radius:999px;border:2px dashed var(--kline);
+  background:transparent;color:var(--kdim);font-size:14px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+.khold span{position:relative;z-index:1}
+.khold::before{content:"";position:absolute;inset:0;width:0;background:var(--khl);transition:width .2s}
+.khold.holding::before{width:100%;transition:width 3s linear}
+.kband{font-size:22px;margin:22px 0 12px;color:var(--kdim)}
+.kshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.kbook{display:flex;flex-direction:column;gap:8px}
+.kcov{position:relative;display:block;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--kcard);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.kcov img{width:100%;height:100%;object-fit:cover}
+.kstar{position:absolute;right:8px;top:6px;font-style:normal;font-size:38px;color:#ffc531;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.kt{font-size:19px;font-weight:700;line-height:1.2}
+.kempty{font-size:20px;color:var(--kdim);text-align:center;padding:40px 10px}
+
+/* reader */
+.kreader{display:flex;flex-direction:column;min-height:calc(100dvh - 28px);gap:10px}
+.ktop{display:flex;align-items:center;gap:12px}
+.ktitle{flex:none;max-width:40%;font-size:15px;color:var(--kdim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kprog{flex:1;height:10px;border-radius:5px;background:var(--kline);overflow:hidden}
+.kprog i{display:block;height:100%;width:0;background:var(--kacc);border-radius:5px;transition:width .4s}
+.kpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:8px 4px}
+.kpage.in-r{animation:kin-r .45s ease-out}
+.kpage.in-l{animation:kin-l .45s ease-out}
+@keyframes kin-r{from{opacity:0;transform:translateX(40px)}}
+@keyframes kin-l{from{opacity:0;transform:translateX(-40px)}}
+.kpic{margin:0;cursor:pointer}
+.kpic img{display:block;max-width:100%;max-height:36vh;border-radius:16px;object-fit:contain}
+.kids.dark .kpic img{filter:brightness(.85)}
+.ktext{max-width:30em;line-height:1.55}
+.ktext p{margin:0 0 .5em}
+.ktext h2{font-size:1.15em;margin:0 0 .4em}
+.kctl{display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:4px}
+
+/* bands */
+.kids.band-baby .ktext{font-size:clamp(30px,7vw,56px);font-weight:700}
+.kids.band-baby .kpic img{max-height:56vh}
+.kids.band-4_8 .ktext{font-size:clamp(26px,5.4vw,44px)}
+.kids.band-8_12{--amp:.45}
+.kids.band-8_12 .ktext{font-size:clamp(20px,3.8vw,30px);text-align:left}
+.kids.band-8_12 .kpage{justify-content:flex-start}
+.kids.band-8_12 .kpic img{max-height:28vh}
+.kids.band-8_12 .ks.cur{background:var(--khl);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* words */
+.kw{display:inline-block;padding:0 .06em;border-radius:.25em;cursor:pointer;transition:background-color .15s}
+.kw.now{background:var(--khl);box-shadow:0 0 0 .08em var(--khl)}
+.kids.band-8_12 .kw.now{background:none;box-shadow:none;color:var(--kacc)}
+.kw.said{animation:ksaid .6s ease-out}
+@keyframes ksaid{40%{background:var(--kacc);color:#fff}}
+/* ---------- word effects ----------
+   Words with an effect are split into letters (.kl, --i = letter number) so each effect has its own
+   shape: letters hop in a wave, drop one by one, tiptoe, fade in turn. Each effect acts out what the word
+   means; no pictures or mood colours, since kids are learning the words themselves. Everything is scaled
+   by --amp (8-12 readers get a gentler version). */
+.kw[data-m]{position:relative}
+.kl{display:inline-block;white-space:pre}
+/* styles that stay */
+.kw[data-m=loud]{font-weight:700;color:var(--kacc);font-size:1.12em;letter-spacing:.02em}
+.kw[data-m=quiet]{font-style:italic;font-size:.86em;color:var(--kdim)}
+.kw[data-m=sneeze]{font-weight:700}
+.kw[data-m=sign]{font-variant:small-caps;letter-spacing:.06em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
+
+/* letter effects: each letter starts a little after the one before */
+.kw[data-m=bounce]{--step:50ms}
+.kw.go[data-m=bounce] .kl{animation:khop .55s ease-out 2}
+@keyframes khop{40%{transform:translateY(calc(-.6em * var(--amp))) scaleY(1.08)}75%{transform:translateY(0) scaleY(.88)}}
+.kw.go[data-m=fall] .kl{animation:kdrop 1.3s cubic-bezier(.4,0,.7,1)}
+@keyframes kdrop{40%{transform:translateY(calc(.7em * var(--amp))) rotate(calc(35deg * var(--amp)));opacity:.4}55%{transform:translateY(calc(.7em * var(--amp))) rotate(calc(35deg * var(--amp)));opacity:.4}100%{transform:none;opacity:1}}
+.kw.go[data-m=wobble] .kl{animation:kjelly 1s ease-in-out}
+@keyframes kjelly{25%{transform:rotate(calc(-18deg * var(--amp))) translateY(calc(-.08em * var(--amp)))}60%{transform:rotate(calc(14deg * var(--amp)))}}
+.kw[data-m=creep]{--step:110ms}
+.kw.go[data-m=creep] .kl{animation:ktiptoe 1.8s ease-in-out}
+@keyframes ktiptoe{30%{transform:translate(calc(.35em * var(--amp)),calc(-.15em * var(--amp)))}60%{transform:translateX(calc(.35em * var(--amp)))}}
+.kw[data-m=laugh]{--step:30ms}
+.kw.go[data-m=laugh] .kl{animation:kgiggle .25s ease-in-out 4}
+@keyframes kgiggle{50%{transform:translateY(calc(-.18em * var(--amp))) rotate(calc(8deg * var(--amp)))}}
+.kw.go[data-m=cry] .kl{animation:kdroop 1.6s ease-in-out}
+@keyframes kdroop{30%,75%{transform:translateY(calc(.25em * var(--amp))) rotate(calc(10deg * var(--amp))) scaleY(.85)}}
+.kw[data-m=stamp]{--step:120ms}
+.kw.go[data-m=stamp] .kl{animation:kstomp .45s ease-in}
+@keyframes kstomp{40%{transform:translateY(calc(-.45em * var(--amp)))}70%{transform:translateY(calc(.06em * var(--amp))) scale(1.15,.75)}}
+.kw.go[data-m=climb] .kl{animation:kstairs 1.6s ease-in-out}
+@keyframes kstairs{50%,70%{transform:translateY(calc(var(--i) * -.12em * var(--amp)))}}
+.kw[data-m=swim]{--step:90ms}
+.kw.go[data-m=swim]{animation:kglide 1.8s ease-in-out}
+@keyframes kglide{50%{transform:translateX(calc(.5em * var(--amp)))}}
+.kw.go[data-m=swim] .kl{animation:kstroke .6s ease-in-out 2}
+@keyframes kstroke{30%{transform:translate(calc(.08em * var(--amp)),calc(-.15em * var(--amp))) rotate(calc(-10deg * var(--amp)))}60%{transform:translateY(calc(.06em * var(--amp)))}}
+.kw.go[data-m=scratch] .kl{animation:kscritch .1s linear 8}
+@keyframes kscritch{50%{transform:translate(calc(.07em * var(--amp)),calc(-.06em * var(--amp))) rotate(calc(-6deg * var(--amp)))}}
+.kw.go[data-m=hide] .kl{animation:kduck 1.6s ease-in-out}
+.kw.go[data-m=peek] .kl{animation:kpeep 1.6s ease-out}
+@keyframes kpeep{0%{transform:translateY(calc(.55em * var(--amp)));opacity:.1}45%{transform:translateY(calc(.1em * var(--amp)));opacity:1}60%{transform:translateY(calc(-.1em * var(--amp)))}}
+@keyframes kduck{25%,60%{transform:translateY(calc(.55em * var(--amp)));opacity:.1}}
+.kw.go[data-m=twinkle] .kl{animation:kglint 1.4s ease-in-out}
+@keyframes kglint{30%{color:#e7a600;text-shadow:0 0 .35em #ffd24a,0 0 .7em #ffd24a;transform:scale(calc(1 + .25 * var(--amp)))}}
+.kw.go[data-m=vanish] .kl{animation:kfade 2s ease-in-out}
+@keyframes kfade{30%,60%{opacity:0;transform:translateY(calc(-.2em * var(--amp))) scale(.6)}}
+.kw.go[data-m=quiet] .kl{animation:khush 1.6s ease-in-out}
+@keyframes khush{40%{opacity:.25;transform:scale(.85)}}
+.kw.go[data-m=fly] .kl{animation:kflutter 1.6s ease-in-out}
+@keyframes kflutter{35%{transform:translateY(calc(-.8em * var(--amp))) rotate(calc(-12deg * var(--amp)))}65%{transform:translateY(calc(-.5em * var(--amp))) rotate(calc(10deg * var(--amp)))}}
+.kw.go[data-m=zoom] .kl{animation:kdash .9s cubic-bezier(.5,0,.2,1)}
+@keyframes kdash{30%{transform:translateX(calc(.7em * var(--amp))) skewX(calc(-25deg * var(--amp)));opacity:.5}60%{transform:translateX(calc(-.1em * var(--amp)))}}
+
+/* each letter starts a step after the one before */
+.kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step, 55ms))}
+
+/* whole-word effects */
+.kw.go[data-m=spin]{animation:kspin 1.1s ease-in-out}
+@keyframes kspin{to{transform:rotate(calc(360deg * var(--amp)))}}
+.kw.go[data-m=grow]{animation:kgrow 1.4s ease-in-out;z-index:1}
+@keyframes kgrow{40%,60%{transform:scale(calc(1 + .7 * var(--amp)))}}
+.kw.go[data-m=grow] .kl{animation:kspread 1.4s ease-in-out}
+@keyframes kspread{40%,60%{margin:0 calc(.04em * var(--amp))}}
+.kw.go[data-m=shrink]{animation:kshrink 1.4s ease-in-out}
+@keyframes kshrink{40%,60%{transform:scale(calc(1 - .5 * var(--amp)))}}
+.kw.go[data-m=shrink] .kl{animation:ksqueeze 1.4s ease-in-out}
+@keyframes ksqueeze{40%,60%{margin:0 calc(-.06em * var(--amp))}}
+.kw.go[data-m=shake]{animation:kshake .08s linear 10}
+@keyframes kshake{25%{transform:translateX(calc(-.12em * var(--amp))) rotate(calc(-2deg * var(--amp)))}75%{transform:translateX(calc(.12em * var(--amp))) rotate(calc(2deg * var(--amp)))}}
+.kw.go[data-m=loud]{animation:kboom .7s ease-out}
+@keyframes kboom{15%{transform:scale(calc(1 + .6 * var(--amp))) rotate(calc(-6deg * var(--amp)))}30%{transform:scale(calc(1 + .5 * var(--amp))) rotate(calc(5deg * var(--amp)))}}
+.kw.go[data-m=sneeze]{animation:kachoo .9s ease-out}
+@keyframes kachoo{40%{transform:scale(calc(1 - .15 * var(--amp))) translateX(calc(-.15em * var(--amp)))}55%{transform:scale(calc(1 + .5 * var(--amp))) translateX(calc(.3em * var(--amp)))}}
+.kw.go[data-m=drowsy]{animation:knod 2s ease-in-out;transform-origin:left bottom}
+@keyframes knod{40%,70%{transform:rotate(calc(12deg * var(--amp))) translateY(calc(.12em * var(--amp)))}}
+.kw.go[data-m=pull]{animation:ktaffy 1.2s ease-in-out;transform-origin:left center}
+@keyframes ktaffy{45%{transform:scaleX(calc(1 + .6 * var(--amp))) scaleY(.85)}}
+.kw.go[data-m=hug]{animation:khug 1.2s ease-in-out}
+@keyframes khug{45%{transform:scale(calc(1 - .3 * var(--amp)),calc(1 + .15 * var(--amp)))}}
+.kw.go[data-m=sign]{animation:kmark 1s ease-in-out}
+@keyframes kmark{40%{transform:scale(calc(1 + .15 * var(--amp)))}}
+
+/* babies: a gentle pop on the key words only, and their picture */
+.kids.band-baby .kw.go[data-m]{animation:kpop .7s ease-out}
+.kids.band-baby .kw.go[data-m] .kl{animation:none}
+@keyframes kpop{40%{transform:scale(1.2)}}
+
+/* the end: a star */
+.kdone{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:var(--kbg);text-align:center;font-size:24px;animation:kin-r .5s ease-out}
+.kdone .kbig{font-size:120px;line-height:1;margin:0;color:#ffc531;animation:kgrow 1.2s ease-in-out 2}
+.kdone b{font-size:30px}
+.kburst{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none}
+.kburst i{position:absolute;font-style:normal;color:#ffc531;font-size:28px;animation:kfly-out 1.4s ease-out forwards;transform:rotate(var(--a))}
+@keyframes kfly-out{from{transform:rotate(var(--a)) translateY(0);opacity:1}to{transform:rotate(var(--a)) translateY(-40vmin);opacity:0}}
+
+/* grown-ups' way in, in the main library */
+.toprow{display:flex;align-items:center;gap:12px}
+.toprow h1{flex:1}
+.kidsbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#e8743b;color:#fff;
+  font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
+.lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
+
+@media (prefers-reduced-motion:reduce){.kw.go,.kpage{animation:none!important}}
+@media (max-height:560px){.kplay{width:64px;height:64px;font-size:26px}.kbtn{min-width:50px;min-height:50px}.kids.band-baby .kpic img{max-height:44vh}}
