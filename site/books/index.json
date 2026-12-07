@@ -223,6 +223,19 @@
   "added": 1796656452
  },
  {
+  "id": "the_star_wells",
+  "title": "The Star",
+  "author": "H. G. Wells",
+  "reader": "",
+  "duration": 1900.04,
+  "match": 0.969,
+  "gutenberg": 11870,
+  "item": "country_of_the_blind_and_other_stories_2301_librivox",
+  "lang": "en",
+  "chapters": 1,
+  "added": 1796659904
+ },
+ {
   "id": "three_little_pigs_librivox",
   "title": "The Story of the Three Little Pigs",
   "author": "L. Leslie Brooke",
