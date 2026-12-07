@@ -1,12 +1,14 @@
 /* Read & Listen kids mode: warm paper by day, deep blue for a dark room. Andika is made for children learning to read. */
 .kids{--kbg:#fff6e6;--kink:#2b2118;--kdim:#8a7a66;--kacc:#e8743b;--khl:#ffe08a;--kcard:#fffdf8;--kline:rgba(43,33,24,.12);--amp:1;
   font-family:"Andika","Atkinson Hyperlegible",system-ui,sans-serif;background:var(--kbg);color:var(--kink);min-height:100vh;min-height:100dvh;
+  box-sizing:border-box;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .kids.dark{--kbg:#10162a;--kink:#f3e6cf;--kdim:#8d95b3;--kacc:#ffb35c;--khl:rgba(255,200,90,.32);--kcard:#1a2138;--kline:rgba(255,255,255,.1)}
 body.kidsmode{background:var(--kbg,#fff6e6)}
 body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kids a{color:inherit;text-decoration:none}
-.kids button{font-family:inherit}
+.kids button{font-family:inherit;-webkit-user-select:none;user-select:none}
+.kids *{box-sizing:border-box}
 
 /* buttons: big and round */
 .kbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:60px;min-height:60px;padding:0 14px;border-radius:999px;
@@ -36,40 +38,72 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kt{font-size:19px;font-weight:700;line-height:1.2}
 .kempty{font-size:20px;color:var(--kdim);text-align:center;padding:40px 10px}
 
-/* reader */
-.kreader{display:flex;flex-direction:column;min-height:calc(100dvh - 28px);gap:10px}
-.ktop{display:flex;align-items:center;gap:12px}
+/* reader: exactly one screen, whatever the phone. The bars keep their size, the page takes the rest;
+   the picture fills what the words leave, and the words shrink (kids.js fit) if they still don't fit. */
+.kids.reading{position:fixed;inset:0;min-height:0;overflow:hidden}
+.kreader{display:flex;flex-direction:column;height:100%;gap:10px}
+.ktop{flex:none;display:flex;align-items:center;gap:12px}
 .ktitle{flex:none;max-width:40%;font-size:15px;color:var(--kdim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kprog{flex:1;height:10px;border-radius:5px;background:var(--kline);overflow:hidden}
 .kprog i{display:block;height:100%;width:0;background:var(--kacc);border-radius:5px;transition:width .4s}
-.kpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:8px 4px}
+.kpage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:4px}
 .ktext.in-r{animation:kin-r .45s ease-out}
 .ktext.in-l{animation:kin-l .45s ease-out}
 .kpic.new{animation:kpicin .6s ease-out}
 @keyframes kpicin{from{opacity:0}}
 @keyframes kin-r{from{opacity:0;transform:translateX(40px)}}
 @keyframes kin-l{from{opacity:0;transform:translateX(-40px)}}
-.kpic{margin:0;cursor:pointer}
-.kpic img{display:block;max-width:100%;max-height:36vh;border-radius:16px;object-fit:contain}
+.kpic{position:relative;flex:1 1 0;min-height:34%;align-self:stretch;margin:0;cursor:pointer}
+.kpic img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:16px}
 .kids.dark .kpic img{filter:brightness(.85)}
-.ktext{max-width:30em;line-height:1.55}
-.ktext p{margin:0 0 .5em}
+.ktext{flex:none;width:100%;max-width:var(--kcol,30em);line-height:var(--klh,1.55);padding:0 .3em}
+.ktext p{margin:0 0 .35em}
 .ktext h2{font-size:1.15em;margin:0 0 .4em}
-.kctl{display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:4px}
+.kmore{color:var(--kdim)}
+.kctl{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding-bottom:4px}
 
 /* bands */
-.kids.band-baby .ktext{font-size:clamp(30px,7vw,56px);font-weight:700}
-.kids.band-baby .kpic img{max-height:56vh}
-.kids.band-4_8 .ktext{font-size:clamp(26px,5.4vw,44px)}
+.kids.band-baby .ktext{font-size:calc(clamp(30px,7vw,56px) * var(--fit,1));font-weight:700;line-height:1.4}
+.kids.band-baby .kpic{min-height:42%}
+.kids.band-4_8 .ktext{font-size:calc(clamp(26px,5.4vw,44px) * var(--fit,1));line-height:1.45}
 .kids.band-8_12{--amp:.45}
-.kids.band-8_12 .ktext{font-size:clamp(20px,3.8vw,30px);text-align:left}
-.kids.band-8_12 .kpage{justify-content:flex-start}
-.kids.band-8_12 .kpic img{max-height:28vh}
-.kids.band-8_12 .ks.cur{background:var(--khl);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.kids.band-8_12 .kpage{display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:1.5em}
+.kids.band-8_12 .ktext{font-size:calc(clamp(20px,3.8vw,30px) * var(--kscale,1));text-align:left;margin:0 auto}
+.kids.band-8_12 .kpic{height:28vh;min-height:0;margin-bottom:14px}
+.kids.band-8_12.v-glow .ks.cur,.kids.band-8_12.v-page .ks.cur{background:var(--khl);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.kids.band-8_12[data-font=literata] .ktext{font-family:"Literata",Georgia,serif}
+.kids.band-8_12[data-font=atkinson] .ktext{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+
+/* one word at a time: a word shows when the voice reaches it. The others keep their place, so the lines never jump. */
+.kids.v-live .kw:not(.r){opacity:0;pointer-events:none}
+.kids.v-live .kw:not(.r)~.kmore{opacity:0}
+/* paused: the words still to come show faintly, so a child can see the page and tap a word */
+.kids.v-live.paused .kw:not(.r){opacity:.28;pointer-events:auto}
+.kids.v-live .kw.r:not([data-m]){animation:kappear .28s ease-out}
+@keyframes kappear{from{opacity:0;transform:translateY(.18em)}}
+.kids.v-page .kw.now:not([data-m]){color:inherit}
+
+/* reading options (older readers) */
+.kscrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45)}
+.ksheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:640px;margin:0 auto;max-height:82%;overflow:auto;overscroll-behavior:contain;
+  background:var(--kcard);color:var(--kink);border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);text-align:center;
+  padding:10px 18px max(18px,env(safe-area-inset-bottom));animation:ksheetin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes ksheetin{from{transform:translateY(100%)}}
+.ksheet h2{font-size:20px;margin:8px 0 10px}
+.kopt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;flex-wrap:wrap;text-align:left}
+.kopt>span{color:var(--kdim);font-size:16px}
+.kseg{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.kseg button{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:2px solid var(--kline);background:transparent;color:var(--kink);font-size:16px;cursor:pointer}
+.kseg button.on{border-color:var(--kacc);color:var(--kacc);background:var(--khl)}
+.kseg output{min-width:3.2em;text-align:center;color:var(--kdim);font-size:14px}
+.kseg .kf-l{font-family:"Literata",Georgia,serif}.kseg .kf-h{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.knote{font-size:14px;line-height:1.45;color:var(--kdim);text-align:left;margin:10px 0 14px}
+.ksheet .kplay.wide{height:52px;font-size:19px;box-shadow:none}
 
 /* words */
 .kw{display:inline-block;padding:0 .06em;border-radius:.25em;cursor:pointer;transition:background-color .15s}
 .kw.now{background:var(--khl);box-shadow:0 0 0 .08em var(--khl)}
+.kids.v-live .kw.now{background:none;box-shadow:none;color:var(--kacc)}
 .kids.band-8_12 .kw.now{background:none;box-shadow:none;color:var(--kacc)}
 .kw.said{animation:ksaid .6s ease-out}
 @keyframes ksaid{40%{background:var(--kacc);color:#fff}}
@@ -248,6 +282,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 
 /* pull (tug, drag, lift): stretches out from its start and stays drawn out */
 .kw.r[data-m=pull]{transform:scaleX(calc(1 + .2 * var(--amp)));transform-origin:0 50%}
+.kw.r[data-m=pull]{margin-right:calc(var(--n, 5) * .11em * var(--amp))}   /* room for the stretch, so it doesn't run into the next word */
 .kw.go[data-m=pull]{animation:kpull var(--dur) cubic-bezier(.3,1.4,.6,1)}
 @keyframes kpull{from{transform:scaleX(.9)}50%{transform:scaleX(calc(1 + .35 * var(--amp)))}}
 
@@ -283,6 +318,11 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw.go[data-m=hug]{animation:khug var(--dur) var(--spring)}
 @keyframes khug{from{letter-spacing:.1em}}
 
+/* flip (upside-down): the word turns over and stays on its head */
+.kw.r[data-m=flip]{transform:rotate(180deg)}
+.kw.go[data-m=flip]{animation:kflip var(--dur) var(--spring)}
+@keyframes kflip{from{transform:none}}
+
 /* sign (DRINK ME): a printed label, given a little emphasis */
 .kw[data-m=sign]{letter-spacing:.04em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
 .kw.go[data-m=sign]{animation:kmark var(--dur) var(--spring)}
@@ -291,6 +331,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 /* babies: no lasting styles and no letter play, just a gentle pop on the key words */
 .kids.band-baby .kw[data-m] .kl{transform:none!important;animation:none!important;clip-path:none}
 .kids.band-baby .kw.r[data-m]{font-size:1em;letter-spacing:normal;opacity:1;transform:none}
+.kids.band-baby .kw.r[data-m=flip]{transform:none}
 .kids.band-baby .kw[data-m=crack]::before,.kids.band-baby .kw[data-m=crack]::after{display:none}
 .kids.band-baby .kw.r[data-m=crack] .kl{color:inherit!important}
 .kids.band-baby .kw.go[data-m]{animation:kpop .7s ease-out}
@@ -313,5 +354,28 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
   font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
 .lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
 
-@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.ktext,.kpic{animation:none!important}}
-@media (max-height:560px){.kplay{width:64px;height:64px;font-size:26px}.kbtn{min-width:50px;min-height:50px}.kids.band-baby .kpic img{max-height:44vh}}
+@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.kw.r,.ktext,.kpic,.ksheet{animation:none!important}}
+/* phones: the five controls must fit side by side on the narrowest iPhone */
+@media (max-width:480px){
+  .kctl{gap:8px}.kreader{gap:6px}
+  .kbtn{min-width:52px;min-height:52px;padding:0 10px;font-size:23px}.kbtn.big{font-size:34px}
+  .kplay{width:72px;height:72px;font-size:28px}
+  .ktop{gap:8px}.ktop .kbtn{min-width:46px;min-height:46px}.ktitle{max-width:34%;font-size:13px}
+  .khead .kbtn{min-width:48px;min-height:48px}
+  .kshelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media (max-height:560px){.kplay{width:60px;height:60px;font-size:24px}.kbtn{min-width:48px;min-height:48px}}
+/* a phone on its side: picture and words side by side, slim bars */
+@media (orientation:landscape) and (max-height:480px){
+  .kreader{gap:4px}
+  .kplay{width:48px;height:48px;font-size:20px;box-shadow:none}.kbtn{min-width:44px;min-height:44px;font-size:20px}.kbtn.big{font-size:28px}
+  .ktop .kbtn{min-width:40px;min-height:40px}
+}
+/* sideways (any phone or tablet): the picture on the left, the words on the right */
+@media (orientation:landscape){
+  .kids.reading .kpage{flex-direction:row;gap:22px}
+  .kids.reading .kpic{align-self:stretch;min-height:0;min-width:0;flex:1 1 0}
+  .kids.reading .kpic~.ktext{flex:1.25 1 0;width:auto;min-width:0;margin:0}
+  .kids.band-8_12 .kpage{display:flex;align-items:flex-start}
+  .kids.band-8_12 .kpic{position:sticky;top:0;flex:0 0 38%;align-self:flex-start;height:100%;margin:0}
+}
