@@ -92,6 +92,48 @@ python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt   # 
 cd site && python3 -m http.server 8000                                         # then open localhost:8000
 ```
 
+## YouTube videos of the kids' books
+
+[`video/make.js`](video/make.js) turns a kids' book into a read-along video (1920×1080, 30 fps): the kids reader
+exactly as on the site, with the LibriVox recording, a title card and an end card with credits.
+
+```
+cd video && npm install          # Playwright; also needs ffmpeg and curl
+npx playwright install chromium
+node make.js peter_rabbit_potter                     # → video/out/peter_rabbit_potter/
+node make.js peter_rabbit_potter --preview 10-40     # just seconds 10–40, to check the look
+node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long book
+```
+
+- **Sync:** the reader is played in headless Chromium on a virtual clock. Every frame is taken at the exact
+  audio time it will be heard at (from the word timings in `book.json`), and every animation is stepped to that
+  time too, so the words keep in step with the voice however slowly the frames are taken (about 20 a second).
+  The audio is then cut from the archive.org mp3s, levelled and added with ffmpeg.
+- **Cards:** the title card (cover, title, author, illustrator, reader) plays over LibriVox's spoken
+  introduction; the end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for YouTube's
+  end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
+- **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
+  chapter (`--single` or `--episodes` to choose). Title-page lines the reader skipped are left out.
+- **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
+  ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
+- **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
+  credits and YouTube chapter times (`.txt`), and the upload data (`.json`). The reader for each part comes
+  from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json).
+- **Rules the videos keep:** public domain only (the original illustrations, LibriVox audio); credits for
+  LibriVox and the reader, the author and the illustrator; the text's source library is not named or branded;
+  word effects act out what the word means, with no emoji, symbols or mood colours.
+
+**Uploading** with [`video/upload.js`](video/upload.js) (YouTube Data API, marked *Made for Kids*):
+
+1. In Google Cloud, enable the *YouTube Data API v3*, create an OAuth client of type *Desktop app*, and save its
+   JSON as `video/youtube-client.json`.
+2. `node upload.js auth` and sign in with the channel's account (the token stays in `video/.youtube-token.json`).
+3. `node upload.js out/peter_rabbit_potter/peter_rabbit_potter.json` uploads it as **private** (check it in
+   YouTube Studio, then publish), sets the thumbnail (needs a verified channel) and, for episodes, adds it to the
+   book's playlist. `--privacy unlisted|public` and `--publish-at <time>` change that. The video id is written
+   back to the `.json`, so nothing is uploaded twice. The default API quota allows about six uploads a day.
+   Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
+
 ## Book format (`book.json`)
 
 ```
@@ -125,3 +167,6 @@ Gutenberg texts are used without the Project Gutenberg trademark header and lice
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
 Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One and
 IM Fell English SC, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
+The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org),
+and uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3); the readers' names come from
+the [LibriVox API](https://librivox.org/api/info).

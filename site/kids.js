@@ -467,5 +467,6 @@ const kids = (() => {
   }
   function onHoldEnd() { clearTimeout(holdT); holdEl?.classList.remove('holding'); holdEl = null; }
 
-  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, loadFonts, get active() { return !!K.book; }, _K: K };
+  // tick is exposed for the video recorder (video/make.js), which drives the reader frame by frame
+  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, loadFonts, tick, get active() { return !!K.book; }, _K: K };
 })();

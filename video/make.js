@@ -1,0 +1,454 @@
+#!/usr/bin/env node
+'use strict';
+/* Read & Listen video maker: one YouTube video per kids' book, or one per chapter for long books.
+
+   node video/make.js <book id> [options]
+
+   It plays the book in the kids reader (site/kids.js) in headless Chromium and photographs every frame on a
+   virtual clock: frame f shows the reader at exactly the audio time it will be heard at, so the words stay in
+   sync with the voice however slowly the frames are taken. The LibriVox audio is then added with ffmpeg.
+   A title card plays over LibriVox's spoken introduction and an end card with credits closes the video.
+
+   Writes video/out/<id>/[NN-]<name>.mp4, .jpg (thumbnail, 1280x720), .txt (description) and .json (for upload.js).
+
+   Options:
+     --single / --episodes   one video, or one per chapter (default: episodes when the book is longer than 35 min
+                             and has more than one chapter)
+     --episode N             make only episode N (1-based); may be repeated
+     --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
+                             youngest band at 0.85)
+     --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
+     --preview A-B           only seconds A to B of the video, to check the look quickly
+     --fps N --crf N         frame rate (30) and x264 quality (18)
+     --no-video              only the thumbnail, description and upload data                                   */
+
+const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
+
+const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 'site');
+const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
+const W = 1920, H = 1080;
+const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
+const TITLE_MIN = 6;        // seconds the title card shows at least
+const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
+const SPLIT_AFTER = 35 * 60;
+
+/* ---------- options ---------- */
+function parseArgs(argv) {
+  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, preview: null, fps: 30, crf: 18, video: true };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i], next = () => argv[++i];
+    if (a === '--single') o.mode = 'single';
+    else if (a === '--episodes') o.mode = 'episodes';
+    else if (a === '--episode') o.episodes.push(+next());
+    else if (a === '--rate') o.rate = +next();
+    else if (a === '--band') o.band = next();
+    else if (a === '--preview') { const [x, y] = next().split('-').map(Number); o.preview = [x, y]; }
+    else if (a === '--fps') o.fps = +next();
+    else if (a === '--crf') o.crf = +next();
+    else if (a === '--no-video') o.video = false;
+    else if (!a.startsWith('-') && !o.id) o.id = a;
+    else throw new Error('Unknown option ' + a);
+  }
+  if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
+  if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
+  return o;
+}
+
+/* ---------- small helpers ---------- */
+const log = (...a) => console.log('[video]', ...a);
+const readJSON = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SMALL = new Set('a an and as at by for in of on or the to with'.split(' '));
+// "THE TALE OF PETER RABBIT" -> "The Tale of Peter Rabbit"; titles already in mixed case are kept
+const titleCase = t => t !== t.toUpperCase() ? t : t.toLowerCase().split(' ')
+  .map((w, k) => k && SMALL.has(w.replace(/\W/g, '')) ? w : w.replace(/\p{L}/u, c => c.toUpperCase())).join(' ');
+function stamp(s) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+}
+// downloads go through curl, which follows the system's proxy settings
+function curl(url, file, quiet) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  execFileSync('curl', ['-fsSL', '--retry', '4', '--retry-delay', '3', '-o', file + '.part', url], { stdio: quiet ? 'ignore' : 'inherit' });
+  fs.renameSync(file + '.part', file);
+  return file;
+}
+const getJSON = (url, file) => { if (!fs.existsSync(file)) curl(url, file, true); return readJSON(file); };
+function run(cmd, args) {
+  return new Promise((ok, no) => {
+    const p = spawn(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'] });
+    p.on('close', c => c ? no(new Error(`${cmd} exited with ${c}`)) : ok());
+  });
+}
+
+/* ---------- the book and its credits ---------- */
+function loadBook(o) {
+  const dir = path.join(SITE, 'books', o.id);
+  const book = dropUnread(readJSON(path.join(dir, 'book.json')));
+  const kid = readJSON(path.join(SITE, 'books', 'kids.json')).find(k => k.id === o.id);
+  if (!kid && !o.band) throw new Error(`${o.id} is not in site/books/kids.json; give --band to record it anyway`);
+  const extra = (fs.existsSync(path.join(HERE, 'credits.json')) ? readJSON(path.join(HERE, 'credits.json')) : {})[o.id] || {};
+  const lv = librivox(book);
+  const readers = book.parts.map((p, i) => (extra.reader || lv.readers[i] || book.reader || '').replace(/\s*\(\d{4}\s*-\s*\d{4}\)/g, '').trim());
+  const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
+  return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog,
+           cover, coverAt: (kid && kid.coverAt) || 'center' };
+}
+// Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
+// in a video they would flash by as pages. Leave them out, and move their pictures and chapter marks to the next line.
+function dropUnread(book) {
+  const c = book.cues, keep = c.map((q, i) => {
+    const next = i + 1 < c.length ? c[i + 1][0] : q[0] + 1e9, words = q[3].split(' ').length;
+    return next - q[0] >= Math.min(120, 20 * words);    // a fifth of a second a word, in hundredths
+  });
+  if (keep.every(Boolean)) return book;
+  const map = [], cues = [];
+  c.forEach((q, i) => { if (keep[i]) cues.push(q); map[i] = keep[i] ? cues.length - 1 : cues.length; });   // old index -> first kept at or after it
+  const to = i => Math.min(map[i], cues.length - 1);
+  const images = [], seen = new Map();
+  for (const m of book.images || []) { const k = to(m.c); seen.set(k, { ...m, c: k }); }   // a later picture wins
+  images.push(...seen.values());
+  const chapters = [], chs = new Set();
+  for (const ch of book.chapters || []) { const k = to(ch.c); if (!chs.has(k)) { chs.add(k); chapters.push({ ...ch, c: k }); } }
+  log(`leaving out ${c.length - cues.length} line(s) the reader skipped`);
+  return { ...book, cues, images, chapters };
+}
+// Who read each part: the LibriVox catalog lists a reader per section; the sections' files match book.json's parts.
+function librivox(book) {
+  const res = { readers: [], catalog: '' };
+  try {
+    const dir = path.join(CACHE, book.id);
+    const meta = getJSON(`https://archive.org/metadata/${encodeURIComponent(book.item)}/metadata`, path.join(dir, 'archive.json')).result || {};
+    const m = /href="(https?:\/\/librivox\.org\/[^"]+)"/.exec(meta.description || '');
+    if (m) res.catalog = m[1].replace(/^http:/, 'https:');
+    // a recording with one reader names them in its description; the catalog has the reader of every section
+    const one = /Read (?:in [A-Z]\w+ )?by ([^<;]+?)\s*<br/.exec(meta.description || '');
+    if (one) res.readers = book.parts.map(() => one[1]);
+    const title = String(Array.isArray(meta.title) ? meta.title[0] : meta.title || '');
+    let lb = null;
+    for (const t of [...new Set([title, title.replace(/\s*\([^)]*\)\s*$/, '')])]) {
+      let api = {};
+      try { api = getJSON('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&title=' + encodeURIComponent('^' + t),
+                          path.join(dir, 'librivox-' + crypto.createHash('md5').update(t).digest('hex').slice(0, 8) + '.json')); } catch (e) { continue; }
+      lb = (api.books || []).find(b => (b.url_iarchive || '').replace(/\/$/, '').endsWith('/' + book.item));
+      if (lb) break;
+    }
+    if (!lb) return res;
+    res.catalog = lb.url_librivox || res.catalog;
+    const file = u => decodeURIComponent(u.split('/').pop()).replace(/_(64|128)kb\.mp3$/, '').replace(/\.mp3$/, '');
+    const byFile = new Map(lb.sections.map(s => [file(s.listen_url || ''), s.readers.map(r => r.display_name).join(', ')]));
+    res.readers = book.parts.map((p, i) => byFile.get(file(p.url)) || res.readers[i] || '');
+  } catch (e) { log('LibriVox lookup failed, using book.json reader:', e.message); }
+  return res;
+}
+
+/* ---------- what goes in each video ---------- */
+// Times on the book's audio timeline (all parts end to end, in seconds) and on the video's own clock.
+function plan(B, o) {
+  const { book } = B, cues = book.cues, total = book.parts.reduce((s, p) => s + p.d, 0);
+  const offs = []; let acc = 0; for (const p of book.parts) { offs.push(acc); acc += p.d; }
+  const partAt = t => { let k = 0; while (k + 1 < offs.length && offs[k + 1] <= t + 1e-6) k++; return k; };
+  const cueT = i => cues[i][0] / 100;
+  const cueEnd = i => (cues[i][0] + cues[i][4][cues[i][4].length - 1]) / 100 + 0.6;
+  const chapters = (book.chapters || []).filter(c => c.c < cues.length);
+  const mode = o.mode || (total > SPLIT_AFTER && chapters.length > 1 ? 'episodes' : 'single');
+  const groups = mode === 'single' || chapters.length < 2 ? [{ c0: 0, c1: cues.length, chs: chapters }]
+    : chapters.map((c, k) => ({ c0: c.c, c1: k + 1 < chapters.length ? chapters[k + 1].c : cues.length, chs: [c], n: k + 1 }));
+  const vids = groups.map((g, k) => {
+    // start where the part starts when the chapter opens it, so LibriVox's introduction plays under the title card
+    const p = partAt(cueT(g.c0));
+    const opens = !groups.some((h, j) => j < k && partAt(cueT(h.c0)) === p);
+    const a0 = k === 0 ? 0 : opens ? offs[p] : Math.max(0, cueT(g.c0) - 1);
+    const a1 = k + 1 < groups.length ? (() => { const q = partAt(cueT(groups[k + 1].c0));
+      return q !== p && !groups.some((h, j) => j <= k && partAt(cueT(h.c0)) === q) ? offs[q] : Math.max(cueT(groups[k + 1].c0) - 1, cueEnd(g.c1 - 1)); })() : total;
+    const first = cueT(g.c0), last = cueEnd(g.c1 - 1);
+    // the video clock: v = lead + (a - a0) / rate
+    const lead = Math.max(0, TITLE_MIN - (first - a0) / o.rate);
+    const toV = a => lead + (a - a0) / o.rate;
+    const titleEnd = toV(first) - 0.25;
+    const endStart = Math.min(toV(last) + 1.8, toV(a1));
+    const length = Math.max(endStart + END_LEN, toV(a1) + 1.5);
+    const chs = g.chs.map(c => ({ t: titleCase(c.t.replace(/^\d+\s*[-.:]?\s*/, '')), v: Math.max(titleEnd, toV(cueT(c.c)) - 0.6) }));
+    const readers = [...new Set(book.parts.map((_, i) => i).filter(i => offs[i] < a1 && offs[i] + book.parts[i].d > a0)
+      .map(i => B.readers[i]).filter(Boolean))];
+    return { n: g.n || 0, a0, a1, lead, titleEnd, endStart, length, chs, readers, picAt: g.c0,
+             chapter: g.n ? chs[0]?.t || `Chapter ${g.n}` : null, last: k === groups.length - 1, count: groups.length };
+  });
+  return { total, offs, vids };
+}
+
+/* ---------- text: titles, chapters, description ---------- */
+function names(B) {
+  const { book, illustrator } = B;
+  return { title: book.title, author: book.author, illustrator, same: illustrator && illustrator === book.author };
+}
+function videoTitle(B, v) {
+  const N = names(B);
+  const t = v.chapter ? `${N.title}, Chapter ${v.n}: ${v.chapter}` : `${N.title} by ${N.author}`;
+  for (const tail of [' | Read-Along Story for Kids', ' | Read-Along for Kids', ' | Read-Along', '']) if ((t + tail).length <= 100) return t + tail;
+  return t.slice(0, 99) + '…';
+}
+function chapterMarks(B, v) {
+  const marks = [{ v: 0, t: v.chapter ? `Title: ${v.chapter}` : 'Title' }, ...v.chs.map(c => ({ v: c.v, t: c.t })), { v: v.endStart, t: 'The End and credits' }];
+  if (v.chapter) marks.splice(1, 1, { v: v.titleEnd, t: 'Story' });
+  // YouTube shows chapters only with at least three, the first at 0:00, each 10 seconds or longer
+  const ok = marks.length >= 3 && marks.every((m, k) => k === 0 || m.v - marks[k - 1].v >= 10) && v.length - marks[marks.length - 1].v >= 10;
+  return ok ? marks : [];
+}
+function description(B, v) {
+  const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
+  const L = [];
+  L.push(v.chapter ? `${N.title}, Chapter ${v.n} of ${v.count}: ${v.chapter}. A read-along story for kids.`
+                   : `${N.title}, a read-along story for kids.`);
+  L.push('', 'Each word appears as it is read, so children can follow the story and learn to read along. ' +
+    (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
+  L.push('', `Story: ${N.author}`, `Pictures: ${N.illustrator || N.author}`, `Read by: ${r}, for LibriVox`);
+  const marks = chapterMarks(B, v);
+  if (marks.length) { L.push('', 'Chapters:'); for (const m of marks) L.push(`${stamp(m.v)} ${m.t}`); }
+  L.push('', 'Credits',
+    `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain. ` +
+    `Thank you! ${B.catalog || 'https://librivox.org'}`,
+    `The pictures are ${N.illustrator ? `${N.illustrator}'s` : 'the'} original illustrations, now in the public domain.`,
+    `Read along on your own device, free: ${SITE_URL}#/kids/${B.book.id}`,
+    '', 'The story, the pictures and the recording are all in the public domain.');
+  return L.join('\n');
+}
+
+/* ---------- a tiny web server for the site ---------- */
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+                '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+function serve() {
+  const srv = http.createServer((q, s) => {
+    if (q.url === '/__blank') { s.writeHead(200, { 'content-type': 'text/html' }); s.end('<!DOCTYPE html><title></title>'); return; }
+    const p = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+    const f = p.endsWith(path.sep) ? path.join(p, 'index.html') : p;
+    if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
+    s.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(s);
+  });
+  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
+}
+
+/* ---------- the cards ---------- */
+const CARD_CSS = `
+#vcard{position:fixed;inset:0;z-index:100;background:var(--kbg,#fff6e6);color:var(--kink,#2b2118);display:flex;align-items:center;
+  justify-content:center;gap:90px;padding:90px 120px;box-sizing:border-box;font-family:Andika,system-ui,sans-serif;text-align:left}
+#vcard[hidden]{display:none}
+#vcard .vpic{flex:0 0 auto;height:820px;max-width:760px;display:flex;align-items:center;justify-content:center}
+#vcard .vpic img{max-height:820px;max-width:760px;border-radius:22px;box-shadow:0 18px 50px rgba(43,33,24,.22)}
+#vcard .vtx{flex:0 1 860px}
+#vcard h1{font-size:96px;line-height:1.08;margin:0 0 28px;font-weight:700}
+#vcard .vch{font-size:40px;color:var(--kacc,#e8743b);font-weight:700;margin:0 0 18px}
+#vcard p{font-size:42px;line-height:1.35;margin:0 0 10px}
+#vcard .vdim{color:var(--kdim,#8a7a66);font-size:32px;margin-top:34px}
+#vcard.end{flex-direction:column;gap:0;text-align:center}
+#vcard.end h1{font-size:120px;margin-bottom:46px}
+#vcard.end dl{display:grid;grid-template-columns:auto auto;gap:14px 34px;font-size:42px;margin:0 0 50px;text-align:left}
+#vcard.end dt{color:var(--kdim,#8a7a66);text-align:right}#vcard.end dd{margin:0;font-weight:700}
+#vcard.end .vdim{margin:6px 0;font-size:30px}
+.kids.reading .ktop,.kids.reading .kctl{display:none!important}
+.kids.reading{padding:64px 90px!important}
+.kids.reading .kpage{gap:70px}
+.kids.reading .kpic{flex:1 1 0}
+.kids.reading .kpic~.ktext{flex:1.1 1 0}
+.kids.reading .kpic img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.kids.band-baby .ktext{font-size:calc(74px * var(--fit,1))}
+.kids.band-4_8 .ktext{font-size:calc(62px * var(--fit,1))}
+.kids.band-8_12 .ktext{font-size:calc(40px * var(--kscale,1))}`;
+
+function titleHtml(B, v) {
+  const N = names(B), r = v.readers.join(', ');
+  const pic = v.chapter ? picFor(B, v.picAt) || B.cover : B.cover;
+  return `${pic ? `<div class="vpic"><img src="books/${encodeURIComponent(B.book.id)}/${esc(pic)}" alt=""></div>` : ''}
+    <div class="vtx">${v.chapter ? `<p class="vch">Chapter ${v.n}</p>` : ''}<h1>${esc(v.chapter || N.title)}</h1>
+    ${v.chapter ? `<p>from <b>${esc(N.title)}</b></p>` : ''}
+    <p>${N.same ? 'Words and pictures by' : 'By'} <b>${esc(N.author)}</b></p>
+    ${N.illustrator && !N.same ? `<p>Pictures by <b>${esc(N.illustrator)}</b></p>` : ''}
+    ${r ? `<p>Read by <b>${esc(r)}</b></p>` : ''}<p class="vdim">A LibriVox recording</p></div>`;
+}
+function endHtml(B, v) {
+  const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
+  return `<h1>${v.chapter && !v.last ? `End of Chapter ${v.n}` : 'The End'}</h1>
+    <dl><dt>Story</dt><dd>${esc(N.author)}</dd><dt>Pictures</dt><dd>${esc(N.illustrator || N.author)}</dd>
+    <dt>Read by</dt><dd>${esc(r)}</dd></dl>
+    <p class="vdim">Recorded for LibriVox, librivox.org. Thank you, volunteers!</p>
+    <p class="vdim">Story, pictures and recording are in the public domain.</p>
+    <p class="vdim">Read along at hartj77-blip.github.io/Read-and-Listen</p>`;
+}
+// the picture showing at cue c: the last one attached at or before it
+function picFor(B, c) { let p = null; for (const m of B.book.images || []) if (m.c <= c) p = m.src; return p; }
+
+/* ---------- in the page: the reader on a virtual clock ---------- */
+// Runs inside the page. Replaces the audio element with a stand-in whose time is window.__vt, and makes every
+// CSS animation and smooth scroll follow the video clock instead of the wall clock.
+function shim(css) {
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  window.__vt = 0; window.__now = 0;
+  const audio = document.getElementById('au');
+  for (const [k, v] of Object.entries({ paused: false, ended: false, error: null }))
+    Object.defineProperty(audio, k, { configurable: true, get: () => v });
+  Object.defineProperty(audio, 'src', { configurable: true, get: () => '', set: () => {} });
+  audio.load = () => {}; audio.play = () => Promise.resolve(); audio.pause = () => {};
+  Object.defineProperty(chain, 'time', { configurable: true, get: () => window.__vt });
+  const starts = new WeakMap(), scrolls = new Map(), scrollTo = Element.prototype.scrollTo;
+  Element.prototype.scrollTo = function (o) {
+    if (o && typeof o === 'object' && o.behavior === 'smooth') scrolls.set(this, { from: this.scrollTop, to: o.top, t0: window.__now });
+    else scrollTo.apply(this, arguments);
+  };
+  window.__step = async (t, now) => {
+    window.__vt = t; window.__now = now;
+    if (kids.active) kids.tick();
+    for (const [e, s] of scrolls) {
+      const u = Math.min(1, (now - s.t0) / 0.45), k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      e.scrollTop = s.from + (s.to - s.from) * k; if (u >= 1) scrolls.delete(e);
+    }
+    for (const a of document.getAnimations()) {
+      if (!starts.has(a)) starts.set(a, now);
+      a.pause(); a.currentTime = (now - starts.get(a)) * 1000;
+    }
+    await Promise.all([...document.images].map(i => i.complete ? 0 : i.decode().catch(() => {})));
+    for (const i of document.querySelectorAll('.kpic img'))   // pictures grow to fill the frame, but at most 1.8 times
+      if (i.naturalWidth && !i.style.maxWidth) { i.style.maxWidth = i.naturalWidth * 1.8 + 'px'; i.style.maxHeight = i.naturalHeight * 1.8 + 'px'; }
+  };
+  window.__card = (html, cls, opacity, zoom) => {
+    let c = document.getElementById('vcard');
+    if (!c) { c = document.createElement('div'); c.id = 'vcard'; c.className = 'kids'; document.body.appendChild(c); }
+    if (html != null && c.dataset.key !== cls + html.length) { c.innerHTML = html; c.dataset.key = cls + html.length; }
+    c.className = 'kids ' + (cls || ''); c.hidden = opacity <= 0; c.style.opacity = opacity;
+    const img = c.querySelector('.vpic img'); if (img) img.style.transform = `scale(${zoom || 1})`;
+  };
+}
+
+async function openReader(browser, base, B, o) {
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  page.on('pageerror', e => log('page error:', e.message));
+  await page.route(/\.mp3(\?|#|$)/, r => r.abort());           // the sound is added afterwards
+  await page.route(`**/books/${encodeURIComponent(B.book.id)}/book.json`, r => r.fulfill({ json: B.book }));
+  await page.goto(base + '#/kids', { waitUntil: 'networkidle' });
+  if (o.band) await page.evaluate(([id, band]) => { const k = kids._K; k.list = (k.list || []).filter(x => x.id !== id).concat({ id, age: band }); }, [B.book.id, o.band]);
+  await page.evaluate(shim, CARD_CSS);
+  // every picture and typeface ready before the first frame, so nothing pops in late
+  await page.evaluate(async srcs => {
+    kids.loadFonts();
+    await new Promise(ok => { const l = document.getElementById('kidsFonts'); l.sheet ? ok() : l.addEventListener('load', ok); setTimeout(ok, 8000); });
+    const fams = ['Andika', 'Germania One', 'Lilita One', 'Titan One', 'Fredoka', 'Big Shoulders Display', 'Racing Sans One',
+                  'Shantell Sans', 'Poiret One', 'Black Ops One', 'IM Fell English SC'];
+    await Promise.all(fams.flatMap(f => ['400', '600', '700'].map(w => document.fonts.load(`${w} 40px "${f}"`).catch(() => {}))));
+    await Promise.all(srcs.map(s => { const i = new Image(); i.src = s; return i.decode().catch(() => {}); }));
+    await document.fonts.ready;
+  }, [...new Set([B.cover, ...(B.book.images || []).map(m => m.src)].filter(Boolean))].map(s => `books/${B.book.id}/${s}`));
+  await page.evaluate(id => { location.hash = '#/kids/' + encodeURIComponent(id); }, B.book.id);
+  await page.waitForFunction(() => kids.active && document.querySelector('.kpage .ktext'));
+  await page.evaluate(rate => { kids._K.rate = rate; }, o.rate);
+  return page;
+}
+
+/* ---------- frames ---------- */
+async function record(browser, base, B, v, o, file) {
+  const page = await openReader(browser, base, B, o);
+  const cdp = await page.context().newCDPSession(page);
+  const [from, to] = o.preview ? [Math.max(0, o.preview[0]), Math.min(v.length, o.preview[1])] : [0, v.length];
+  const n = Math.round((to - from) * o.fps);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-r', String(o.fps), file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg (frames) failed')) : ok()));
+  const title = titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
+  for (let f = 0; f < n; f++) {
+    const now = from + f / o.fps;
+    const a = v.a0 + Math.max(0, now - v.lead) * o.rate;
+    // title card until the reading starts (a slow push in on the picture), fading into the reader; end card fading in
+    let card = null, op = 0, cls = '';
+    if (now < v.titleEnd) { card = title; op = Math.min(1, (v.titleEnd - now) / 0.7); }
+    else if (now >= v.endStart) { card = end; cls = 'end'; op = Math.min(1, (now - v.endStart) / 0.8); }
+    await page.evaluate(([a, now, card, cls, op, z]) => { window.__card(card, cls, op, z); return window.__step(a, now); },
+      [Math.min(a, v.a1 - 0.05), now, card, cls, op, 1 + 0.04 * Math.min(1, now / Math.max(1, v.titleEnd))]);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
+    if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(ok => ff.stdin.once('drain', ok));
+    if (f % (o.fps * 10) === 0 || f === n - 1) {
+      const el = (Date.now() - t0) / 1000, left = f ? el / f * (n - f) : 0;
+      process.stdout.write(`\r[video] frame ${f + 1}/${n} (${stamp(now)} of ${stamp(to)}), ${stamp(left)} left   ${f === n - 1 ? '\n' : ''}`);
+    }
+  }
+  ff.stdin.end(); await done; await page.close();
+  return [from, to];
+}
+
+/* ---------- sound ---------- */
+async function audio(B, plan, v, o, [from, to], file) {
+  const { book } = B, ins = [], parts = [];
+  // the parts this video's stretch of the book covers, each cut to its piece
+  book.parts.forEach((p, i) => {
+    const s = Math.max(v.a0, plan.offs[i]), e = Math.min(v.a1, plan.offs[i] + p.d);
+    if (e - s < 0.01) return;
+    const name = decodeURIComponent(p.url.split('/').pop()), local = path.join(CACHE, book.id, 'audio', name);
+    if (!fs.existsSync(local)) { log('downloading', name); curl(p.url, local); }
+    ins.push('-ss', (s - plan.offs[i]).toFixed(3), '-t', (e - s).toFixed(3), '-i', local); parts.push(parts.length);
+  });
+  const lead = Math.round(v.lead * 1000);
+  const tempo = o.rate === 1 ? '' : `,atempo=${o.rate}`;
+  const f = `${parts.map(k => `[${k}:a]`).join('')}concat=n=${parts.length}:v=0:a=1,aresample=48000${tempo},` +
+    `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,adelay=${lead}:all=1,apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
+  await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
+}
+
+/* ---------- thumbnail: the cover picture and the title, 1280x720 ---------- */
+async function thumbnail(browser, base, B, v, file) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.goto(base + '__blank');
+  const N = names(B), pic = v.chapter ? picFor(B, v.picAt) || B.cover : B.cover;
+  const big = v.chapter || N.title;
+  const size = big.length > 40 ? 64 : big.length > 24 ? 80 : 96;
+  await page.setContent(`<!DOCTYPE html><html><head><base href="${base}">
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+    <style>body{margin:0;width:1280px;height:720px;background:#fff6e6;color:#2b2118;font-family:Andika,sans-serif;display:flex;
+      align-items:center;gap:56px;padding:0 64px;box-sizing:border-box;overflow:hidden}
+      .p{flex:0 0 auto;height:620px;width:540px;display:flex;align-items:center;justify-content:center}
+      .p img{max-height:620px;max-width:540px;border-radius:18px;box-shadow:0 12px 34px rgba(43,33,24,.25)}
+      h1{font-size:${size}px;line-height:1.05;margin:0 0 22px}p{font-size:40px;margin:0;color:#e8743b;font-weight:700}
+      .c{font-size:36px;color:#8a7a66;margin:0 0 14px}</style></head>
+    <body>${pic ? `<div class="p"><img src="books/${encodeURIComponent(B.book.id)}/${esc(pic)}"></div>` : ''}
+    <div>${v.chapter ? `<p class="c">${esc(N.title)}, Chapter ${v.n}</p>` : ''}<h1>${esc(big)}</h1><p>Read-along story</p></div></body></html>`,
+    { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
+  await page.close();
+}
+
+/* ---------- main ---------- */
+async function main() {
+  const o = parseArgs(process.argv.slice(2));
+  const B = loadBook(o), P = plan(B, o);
+  const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
+  const todo = P.vids.filter(v => !o.episodes.length || o.episodes.includes(v.n));
+  log(`${B.book.title}: ${P.vids.length} video(s), band ${B.band}, rate ${o.rate}, read by ${[...new Set(B.readers)].join(', ') || '?'}`);
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
+  try {
+    for (const v of todo) {
+      const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
+      log(`${videoTitle(B, v)}: ${stamp(v.length)} (book ${stamp(v.a0)}–${stamp(v.a1)})`);
+      fs.writeFileSync(stem + '.txt', description(B, v) + '\n');
+      await thumbnail(browser, base, B, v, stem + '.jpg');
+      fs.writeFileSync(stem + '.json', JSON.stringify({
+        file: path.basename(stem) + '.mp4', thumbnail: path.basename(stem) + '.jpg', title: videoTitle(B, v),
+        description: description(B, v), playlist: v.chapter ? `${B.book.title} (read-along)` : null, episode: v.n || null,
+        tags: ['read along', 'read-along', 'story for kids', 'learn to read', 'audiobook', 'public domain', B.book.title, B.book.author,
+               B.illustrator, 'LibriVox'].filter(Boolean),
+        madeForKids: true, categoryId: '27', language: B.book.lang || 'en', length: +v.length.toFixed(2),
+      }, null, 1) + '\n');
+      if (!o.video) continue;
+      const tmpV = stem + '.video.mp4', tmpA = stem + '.audio.m4a';
+      const span = await record(browser, base, B, v, o, tmpV);
+      await audio(B, P, v, o, span, tmpA);
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmpV, '-i', tmpA, '-map', '0:v', '-map', '1:a', '-c', 'copy',
+        '-movflags', '+faststart', '-metadata', `title=${videoTitle(B, v)}`, stem + '.mp4']);
+      fs.rmSync(tmpV); fs.rmSync(tmpA);
+      log('wrote', path.relative(ROOT, stem + '.mp4'));
+    }
+  } finally { await browser.close(); srv.close(); }
+}
+
+if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });
+module.exports = { serve, openReader, loadBook, parseArgs, plan, description, chapterMarks, videoTitle, titleCase, stamp };
