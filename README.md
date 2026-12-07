@@ -131,16 +131,21 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   LibriVox and the reader, the author and the illustrator; the text's source library is not named or branded;
   word effects act out what the word means, with no emoji, symbols or mood colours.
 
-**Uploading** with [`video/upload.js`](video/upload.js) (YouTube Data API, marked *Made for Kids*):
+**Uploading** with [`video/upload.js`](video/upload.js), to YouTube (marked *Made for Kids*) and to Google Drive:
 
-1. In Google Cloud, enable the *YouTube Data API v3*, create an OAuth client of type *Desktop app*, and save its
-   JSON as `video/youtube-client.json`.
-2. `node upload.js auth` and sign in with the channel's account (the token stays in `video/.youtube-token.json`).
+1. In Google Cloud, enable the *YouTube Data API v3* and the *Google Drive API*, create an OAuth client of type
+   *Desktop app*, and save its JSON as `video/youtube-client.json`.
+2. `node upload.js auth` and sign in with the YouTube channel's account (the token stays in `video/.youtube-token.json`).
 3. `node upload.js out/peter_rabbit_potter/peter_rabbit_potter.json` uploads it as **private** (check it in
    YouTube Studio, then publish), sets the thumbnail (needs a verified channel) and, for episodes, adds it to the
    book's playlist. `--privacy unlisted|public` and `--publish-at <time>` change that. The video id is written
    back to the `.json`, so nothing is uploaded twice. The default API quota allows about six uploads a day.
    Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
+4. **Google Drive copies, full quality:** `node upload.js auth drive` (once; any Google account, separate from the
+   YouTube one), then `node upload.js drive out/*/*.json` puts each video, its thumbnail and its description in a
+   *Read-Along Videos* folder in My Drive (`--folder` picks another name). Files already there are skipped. It uses
+   Drive's `drive.file` permission, so it sees only the files and folder it made itself; the token stays in
+   `video/.drive-token.json`.
 
 ## Book format (`book.json`)
 
@@ -176,7 +181,8 @@ Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids
 Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One and
 IM Fell English SC, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
 The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org),
-and uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3); the readers' names come from
+uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3) and copied to Google Drive through the
+[Google Drive API](https://developers.google.com/drive/api); the readers' names come from
 the [LibriVox API](https://librivox.org/api/info). The fireplace is cut from
 [Valley Forge Yule Log](https://archive.org/details/nps-video-vafo-valley-forge-yule-log) (National Park Service,
 public domain); the menorah photo is
