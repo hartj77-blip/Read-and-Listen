@@ -43,8 +43,10 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kprog{flex:1;height:10px;border-radius:5px;background:var(--kline);overflow:hidden}
 .kprog i{display:block;height:100%;width:0;background:var(--kacc);border-radius:5px;transition:width .4s}
 .kpage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:8px 4px}
-.kpage.in-r{animation:kin-r .45s ease-out}
-.kpage.in-l{animation:kin-l .45s ease-out}
+.ktext.in-r{animation:kin-r .45s ease-out}
+.ktext.in-l{animation:kin-l .45s ease-out}
+.kpic.new{animation:kpicin .6s ease-out}
+@keyframes kpicin{from{opacity:0}}
 @keyframes kin-r{from{opacity:0;transform:translateX(40px)}}
 @keyframes kin-l{from{opacity:0;transform:translateX(-40px)}}
 .kpic{margin:0;cursor:pointer}
@@ -71,100 +73,234 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kids.band-8_12 .kw.now{background:none;box-shadow:none;color:var(--kacc)}
 .kw.said{animation:ksaid .6s ease-out}
 @keyframes ksaid{40%{background:var(--kacc);color:#fff}}
-/* ---------- word effects ----------
-   Words with an effect are split into letters (.kl, --i = letter number) so each effect has its own
-   shape: letters hop in a wave, drop one by one, tiptoe, fade in turn. Each effect acts out what the word
-   means; no pictures or mood colours, since kids are learning the words themselves. Everything is scaled
-   by --amp (8-12 readers get a gentler version). */
-.kw[data-m]{position:relative}
+/* ---------- word effects: kinetic type, like a lyric video ----------
+   Each effect acts out what its word means, in two parts:
+   - an entrance (.go), paced by how long the voice takes over the word (--dur), letter by letter (--step);
+   - a resting style once the word has been read (.r), so the page keeps showing what the words mean:
+     climbed stays on its stairs, crack stays split, tiny stays small, vanished stays faint.
+   No pictures and no mood colours (kids are learning the words themselves). Letters carry --i (number),
+   --u (0 first .. 1 last), --arc (1 at the ends, 0 in the middle) and --z (a fixed small irregularity).
+   --amp scales everything (8-12 readers get a calmer version). */
+.kw[data-m]{position:relative;--dur:.8s;--step:.05s;--spring:cubic-bezier(.34,1.56,.64,1)}
+/* typefaces that look like the word (free Google Fonts, loaded only in kids mode). Every one keeps normal
+   lowercase shapes, since kids are learning what the words look like. They apply from the start, so the
+   line doesn't reflow when the word is read; sizes still change on the beat. */
+.kw[data-m=sharp]{font-family:"Germania One","Andika",serif}
+.kw[data-m=loud]{font-family:"Lilita One","Andika",sans-serif}
+.kw[data-m=grow]{font-family:"Titan One","Andika",sans-serif}
+.kw[data-m=round]{font-family:"Fredoka","Andika",sans-serif;font-weight:600}
+.kw[data-m=tall]{font-family:"Big Shoulders Display","Andika",sans-serif;font-weight:700}
+.kw[data-m=zoom]{font-family:"Racing Sans One","Andika",sans-serif}
+.kw[data-m=bounce],.kw[data-m=wobble],.kw[data-m=laugh]{font-family:"Shantell Sans","Andika",sans-serif;font-weight:600}
+.kw[data-m=quiet]{font-family:"Poiret One","Andika",sans-serif;font-weight:400}
+.kw[data-m=stamp]{font-family:"Black Ops One","Andika",sans-serif}
+.kw[data-m=sign]{font-family:"IM Fell English SC","Andika",serif}
 .kl{display:inline-block;white-space:pre}
-/* styles that stay */
-.kw[data-m=loud]{font-weight:700;color:var(--kacc);font-size:1.12em;letter-spacing:.02em}
-.kw[data-m=quiet]{font-style:italic;font-size:.86em;color:var(--kdim)}
-.kw[data-m=sneeze]{font-weight:700}
-.kw[data-m=sign]{font-variant:small-caps;letter-spacing:.06em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
+.kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step))!important}
+.kw.now[data-m]{background:none;box-shadow:none}
+.kw.now[data-m] .kl{color:var(--kacc)}
 
-/* letter effects: each letter starts a little after the one before */
-.kw[data-m=bounce]{--step:50ms}
-.kw.go[data-m=bounce] .kl{animation:khop .55s ease-out 2}
-@keyframes khop{40%{transform:translateY(calc(-.6em * var(--amp))) scaleY(1.08)}75%{transform:translateY(0) scaleY(.88)}}
-.kw.go[data-m=fall] .kl{animation:kdrop 1.3s cubic-bezier(.4,0,.7,1)}
-@keyframes kdrop{40%{transform:translateY(calc(.7em * var(--amp))) rotate(calc(35deg * var(--amp)));opacity:.4}55%{transform:translateY(calc(.7em * var(--amp))) rotate(calc(35deg * var(--amp)));opacity:.4}100%{transform:none;opacity:1}}
-.kw.go[data-m=wobble] .kl{animation:kjelly 1s ease-in-out}
-@keyframes kjelly{25%{transform:rotate(calc(-18deg * var(--amp))) translateY(calc(-.08em * var(--amp)))}60%{transform:rotate(calc(14deg * var(--amp)))}}
-.kw[data-m=creep]{--step:110ms}
-.kw.go[data-m=creep] .kl{animation:ktiptoe 1.8s ease-in-out}
-@keyframes ktiptoe{30%{transform:translate(calc(.35em * var(--amp)),calc(-.15em * var(--amp)))}60%{transform:translateX(calc(.35em * var(--amp)))}}
-.kw[data-m=laugh]{--step:30ms}
-.kw.go[data-m=laugh] .kl{animation:kgiggle .25s ease-in-out 4}
-@keyframes kgiggle{50%{transform:translateY(calc(-.18em * var(--amp))) rotate(calc(8deg * var(--amp)))}}
-.kw.go[data-m=cry] .kl{animation:kdroop 1.6s ease-in-out}
-@keyframes kdroop{30%,75%{transform:translateY(calc(.25em * var(--amp))) rotate(calc(10deg * var(--amp))) scaleY(.85)}}
-.kw[data-m=stamp]{--step:120ms}
-.kw.go[data-m=stamp] .kl{animation:kstomp .45s ease-in}
-@keyframes kstomp{40%{transform:translateY(calc(-.45em * var(--amp)))}70%{transform:translateY(calc(.06em * var(--amp))) scale(1.15,.75)}}
-.kw.go[data-m=climb] .kl{animation:kstairs 1.6s ease-in-out}
-@keyframes kstairs{50%,70%{transform:translateY(calc(var(--i) * -.12em * var(--amp)))}}
-.kw[data-m=swim]{--step:90ms}
-.kw.go[data-m=swim]{animation:kglide 1.8s ease-in-out}
-@keyframes kglide{50%{transform:translateX(calc(.5em * var(--amp)))}}
-.kw.go[data-m=swim] .kl{animation:kstroke .6s ease-in-out 2}
-@keyframes kstroke{30%{transform:translate(calc(.08em * var(--amp)),calc(-.15em * var(--amp))) rotate(calc(-10deg * var(--amp)))}60%{transform:translateY(calc(.06em * var(--amp)))}}
-.kw.go[data-m=scratch] .kl{animation:kscritch .1s linear 8}
-@keyframes kscritch{50%{transform:translate(calc(.07em * var(--amp)),calc(-.06em * var(--amp))) rotate(calc(-6deg * var(--amp)))}}
-.kw.go[data-m=hide] .kl{animation:kduck 1.6s ease-in-out}
-.kw.go[data-m=peek] .kl{animation:kpeep 1.6s ease-out}
-@keyframes kpeep{0%{transform:translateY(calc(.55em * var(--amp)));opacity:.1}45%{transform:translateY(calc(.1em * var(--amp)));opacity:1}60%{transform:translateY(calc(-.1em * var(--amp)))}}
-@keyframes kduck{25%,60%{transform:translateY(calc(.55em * var(--amp)));opacity:.1}}
-.kw.go[data-m=twinkle] .kl{animation:kglint 1.4s ease-in-out}
-@keyframes kglint{30%{color:#e7a600;text-shadow:0 0 .35em #ffd24a,0 0 .7em #ffd24a;transform:scale(calc(1 + .25 * var(--amp)))}}
-.kw.go[data-m=vanish] .kl{animation:kfade 2s ease-in-out}
-@keyframes kfade{30%,60%{opacity:0;transform:translateY(calc(-.2em * var(--amp))) scale(.6)}}
-.kw.go[data-m=quiet] .kl{animation:khush 1.6s ease-in-out}
-@keyframes khush{40%{opacity:.25;transform:scale(.85)}}
-.kw.go[data-m=fly] .kl{animation:kflutter 1.6s ease-in-out}
-@keyframes kflutter{35%{transform:translateY(calc(-.8em * var(--amp))) rotate(calc(-12deg * var(--amp)))}65%{transform:translateY(calc(-.5em * var(--amp))) rotate(calc(10deg * var(--amp)))}}
-.kw.go[data-m=zoom] .kl{animation:kdash .9s cubic-bezier(.5,0,.2,1)}
-@keyframes kdash{30%{transform:translateX(calc(.7em * var(--amp))) skewX(calc(-25deg * var(--amp)));opacity:.5}60%{transform:translateX(calc(-.1em * var(--amp)))}}
+/* bounce: letters hop one after another and land with a squash; they stay a little uneven */
+.kw.r[data-m=bounce] .kl{transform:translateY(calc(var(--z) * -.02em * var(--amp)))}
+.kw.go[data-m=bounce] .kl{animation:khop var(--dur) ease-out backwards}
+@keyframes khop{0%{transform:none}35%{transform:translateY(calc(-.7em * var(--amp))) scaleY(1.1)}62%{transform:translateY(0) scale(1.15,.8)}80%{transform:translateY(calc(-.12em * var(--amp)))}}
 
-/* each letter starts a step after the one before */
-.kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step, 55ms))}
+/* shake: a fast rattle; the letters stay a little shaky */
+.kw.r[data-m=shake] .kl{transform:rotate(calc(var(--z) * 1.6deg * var(--amp)))}
+.kw.go[data-m=shake]{animation:krattle calc(var(--dur) / 6) linear 6}
+@keyframes krattle{25%{transform:translate(calc(-.09em * var(--amp)),calc(.02em * var(--amp)))}75%{transform:translate(calc(.09em * var(--amp)),calc(-.02em * var(--amp)))}}
 
-/* whole-word effects */
-.kw.go[data-m=spin]{animation:kspin 1.1s ease-in-out}
-@keyframes kspin{to{transform:rotate(calc(360deg * var(--amp)))}}
-.kw.go[data-m=grow]{animation:kgrow 1.4s ease-in-out;z-index:1}
-@keyframes kgrow{40%,60%{transform:scale(calc(1 + .7 * var(--amp)))}}
-.kw.go[data-m=grow] .kl{animation:kspread 1.4s ease-in-out}
-@keyframes kspread{40%,60%{margin:0 calc(.04em * var(--amp))}}
-.kw.go[data-m=shrink]{animation:kshrink 1.4s ease-in-out}
-@keyframes kshrink{40%,60%{transform:scale(calc(1 - .5 * var(--amp)))}}
-.kw.go[data-m=shrink] .kl{animation:ksqueeze 1.4s ease-in-out}
-@keyframes ksqueeze{40%,60%{margin:0 calc(-.06em * var(--amp))}}
-.kw.go[data-m=shake]{animation:kshake .08s linear 10}
-@keyframes kshake{25%{transform:translateX(calc(-.12em * var(--amp))) rotate(calc(-2deg * var(--amp)))}75%{transform:translateX(calc(.12em * var(--amp))) rotate(calc(2deg * var(--amp)))}}
-.kw.go[data-m=loud]{animation:kboom .7s ease-out}
-@keyframes kboom{15%{transform:scale(calc(1 + .6 * var(--amp))) rotate(calc(-6deg * var(--amp)))}30%{transform:scale(calc(1 + .5 * var(--amp))) rotate(calc(5deg * var(--amp)))}}
-.kw.go[data-m=sneeze]{animation:kachoo .9s ease-out}
-@keyframes kachoo{40%{transform:scale(calc(1 - .15 * var(--amp))) translateX(calc(-.15em * var(--amp)))}55%{transform:scale(calc(1 + .5 * var(--amp))) translateX(calc(.3em * var(--amp)))}}
-.kw.go[data-m=drowsy]{animation:knod 2s ease-in-out;transform-origin:left bottom}
-@keyframes knod{40%,70%{transform:rotate(calc(12deg * var(--amp))) translateY(calc(.12em * var(--amp)))}}
-.kw.go[data-m=pull]{animation:ktaffy 1.2s ease-in-out;transform-origin:left center}
-@keyframes ktaffy{45%{transform:scaleX(calc(1 + .6 * var(--amp))) scaleY(.85)}}
-.kw.go[data-m=hug]{animation:khug 1.2s ease-in-out}
-@keyframes khug{45%{transform:scale(calc(1 - .3 * var(--amp)),calc(1 + .15 * var(--amp)))}}
-.kw.go[data-m=sign]{animation:kmark 1s ease-in-out}
-@keyframes kmark{40%{transform:scale(calc(1 + .15 * var(--amp)))}}
+/* spin: the whole word turns right round */
+.kw.go[data-m=spin]{animation:kturn var(--dur) var(--spring)}
+@keyframes kturn{from{transform:rotate(calc(-360deg * var(--amp)))}}
 
-/* babies: a gentle pop on the key words only, and their picture */
+/* grow (big, huge, grew): swells and stays bigger */
+.kw.r[data-m=grow]{font-size:1.28em}
+.kw.go[data-m=grow]{animation:kbigger var(--dur) var(--spring)}
+@keyframes kbigger{from{transform:scale(.77)}}
+
+/* shrink (small, tiny, little): shrinks and stays small */
+.kw.r[data-m=shrink]{font-size:.72em}
+.kw.go[data-m=shrink]{animation:ksmaller var(--dur) var(--spring)}
+@keyframes ksmaller{from{transform:scale(1.39)}}
+
+/* stretch: the letters pull apart and stay stretched */
+.kw.r[data-m=stretch]{letter-spacing:calc(.2em * var(--amp))}
+.kw.go[data-m=stretch]{animation:kwide var(--dur) var(--spring)}
+@keyframes kwide{from{letter-spacing:0}}
+
+/* tall: the letters grow upwards and stay tall */
+.kw.r[data-m=tall] .kl{transform:scaleY(calc(1 + .5 * var(--amp)));transform-origin:50% 85%}
+.kw.go[data-m=tall] .kl{animation:ktall var(--dur) var(--spring) backwards}
+@keyframes ktall{from{transform:scaleY(1)}}
+
+/* round: the letters bend into an arch */
+.kw.r[data-m=round] .kl{transform:translateY(calc((1 - var(--arc)) * -.22em * var(--amp))) rotate(calc((var(--u) - .5) * 40deg * var(--amp)))}
+.kw.go[data-m=round] .kl{animation:kbend var(--dur) ease-out backwards}
+@keyframes kbend{from{transform:none}}
+
+/* slow (slowly): the letters arrive one at a time, far apart */
+.kw.r[data-m=slow]{letter-spacing:calc(.12em * var(--amp))}
+.kw.go[data-m=slow] .kl{animation:kslow calc(var(--dur) * 1.5) ease-in-out backwards}
+.kw.go[data-m=slow]{--step:calc(var(--dur) * .35 / var(--n, 4))}
+@keyframes kslow{from{opacity:0;transform:translateX(calc(-.25em * var(--amp)))}}
+
+/* fly: the letters lift off one by one; the word stays up in the air */
+.kw.r[data-m=fly] .kl{transform:translateY(calc(-.22em * var(--amp))) rotate(calc(var(--z) * 1.5deg * var(--amp)))}
+.kw.go[data-m=fly] .kl{animation:kliftoff var(--dur) ease-out backwards}
+@keyframes kliftoff{0%{transform:none}55%{transform:translateY(calc(-.6em * var(--amp))) rotate(calc(-10deg * var(--amp)))}}
+
+/* zoom (run, rush, dash): shoots in from behind and keeps its forward lean */
+.kw.r[data-m=zoom]{transform:skewX(calc(-14deg * var(--amp)))}
+.kw.go[data-m=zoom]{animation:kdash var(--dur) cubic-bezier(.2,.9,.2,1)}
+@keyframes kdash{0%{transform:translateX(calc(-1.6em * var(--amp))) skewX(calc(-30deg * var(--amp)));opacity:0}45%{transform:translateX(calc(.12em * var(--amp))) skewX(calc(-20deg * var(--amp)));opacity:1}}
+
+/* fall (fell, slipped, tumbled): the letters drop and land tipped over */
+.kw.r[data-m=fall] .kl{transform:translateY(calc((.1em + var(--z) * .015em) * var(--amp))) rotate(calc(var(--z) * 5deg * var(--amp)))}
+.kw.go[data-m=fall] .kl{animation:kfall var(--dur) cubic-bezier(.5,0,.75,0) backwards}
+@keyframes kfall{0%{transform:translateY(calc(-.5em * var(--amp)));opacity:.3}75%{transform:translateY(calc(.18em * var(--amp))) rotate(calc(var(--z) * 7deg * var(--amp)))}}
+
+/* wobble (wriggle, waddle, dance): a jelly wave through the letters; they stay a little wonky */
+.kw.r[data-m=wobble] .kl{transform:rotate(calc(var(--z) * 3deg * var(--amp)))}
+.kw.go[data-m=wobble] .kl{animation:kjelly var(--dur) ease-in-out backwards}
+@keyframes kjelly{0%{transform:none}25%{transform:rotate(calc(-16deg * var(--amp))) translateY(calc(-.08em * var(--amp)))}55%{transform:rotate(calc(12deg * var(--amp)))}80%{transform:rotate(calc(-5deg * var(--amp)))}}
+
+/* loud (bang, barked, roared): slams in and stays big and heavy */
+.kw.r[data-m=loud]{font-size:1.2em;letter-spacing:.01em}
+.kw.go[data-m=loud]{animation:kslam calc(var(--dur) * .8) cubic-bezier(.2,.9,.3,1.2)}
+@keyframes kslam{0%{transform:scale(calc(1 + 1.3 * var(--amp)));opacity:0}40%{transform:scale(.92);opacity:1}55%{transform:translateX(calc(-.05em * var(--amp)))}70%{transform:translateX(calc(.05em * var(--amp)))}}
+
+/* crack (crack, smash, broke): the word splits along a jagged line and stays broken */
+.kw[data-m=crack]::before,.kw[data-m=crack]::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;white-space:pre;
+  color:var(--kink);opacity:0;pointer-events:none}
+.kw.now[data-m=crack]::before,.kw.now[data-m=crack]::after{color:var(--kacc)}
+.kw.r[data-m=crack] .kl{color:transparent!important}
+.kw.r[data-m=crack]::before,.kw.r[data-m=crack]::after{opacity:1}
+.kw.r[data-m=crack]::before{clip-path:polygon(0 0,55% 0,47% 24%,58% 46%,46% 68%,55% 100%,0 100%);transform-origin:0 100%;
+  transform:translateX(calc(-.06em * var(--amp))) rotate(calc(-5deg * var(--amp)))}
+.kw.r[data-m=crack]::after{clip-path:polygon(55% 0,100% 0,100% 100%,55% 100%,46% 68%,58% 46%,47% 24%);transform-origin:100% 100%;
+  transform:translateX(calc(.06em * var(--amp))) rotate(calc(5deg * var(--amp)))}
+.kw.go[data-m=crack]::before{animation:kcrackL var(--dur) cubic-bezier(.2,.9,.2,1)}
+.kw.go[data-m=crack]::after{animation:kcrackR var(--dur) cubic-bezier(.2,.9,.2,1)}
+@keyframes kcrackL{0%,30%{transform:none}38%{transform:translate(calc(-.02em * var(--amp)),calc(.03em * var(--amp)))}}
+@keyframes kcrackR{0%,30%{transform:none}38%{transform:translate(calc(.03em * var(--amp)),calc(-.02em * var(--amp)))}}
+
+/* sharp (sharp, thorn, needle): pointed, chiselled letters, cut in with a glint */
+.kw.r[data-m=sharp]{font-size:1.1em;letter-spacing:.03em}
+.kw.go[data-m=sharp] .kl{animation:kslice calc(var(--dur) * .7) cubic-bezier(.2,.9,.2,1) backwards}
+@keyframes kslice{0%{transform:translateX(calc(.5em * var(--amp))) skewX(calc(-40deg * var(--amp)));opacity:0}60%{opacity:1;text-shadow:0 0 .2em #fff,0 0 .4em #ffffffaa}}
+
+/* quiet (whispered, softly): fades in small and light, and stays that way */
+.kw.r[data-m=quiet]{font-size:.9em;letter-spacing:.04em;opacity:.7}
+.kw.go[data-m=quiet] .kl{animation:khush calc(var(--dur) * 1.4) ease-out backwards}
+@keyframes khush{from{opacity:0}}
+
+/* creep (crept, tiptoe, sneak): the letters tiptoe in, low and spread out */
+.kw.r[data-m=creep]{letter-spacing:calc(.05em * var(--amp))}
+.kw.r[data-m=creep] .kl{transform:translateY(calc(.06em * var(--amp)))}
+.kw.go[data-m=creep]{--step:calc(var(--dur) * .25 / var(--n, 4))}
+.kw.go[data-m=creep] .kl{animation:ktiptoe calc(var(--dur) * 1.4) ease-in-out backwards}
+@keyframes ktiptoe{0%{transform:translateX(calc(-.4em * var(--amp)));opacity:0}30%{transform:translate(calc(-.25em * var(--amp)),calc(-.1em * var(--amp)));opacity:1}60%{transform:translateX(calc(-.1em * var(--amp)))}80%{transform:translateY(calc(-.06em * var(--amp)))}}
+
+/* drowsy (yawned, asleep): the word nods off, drooping towards its end */
+.kw.r[data-m=drowsy] .kl{transform:translateY(calc(var(--u) * .14em * var(--amp))) rotate(calc(var(--u) * 14deg * var(--amp)))}
+.kw.r[data-m=drowsy]{opacity:.8}
+.kw.go[data-m=drowsy] .kl{animation:knodoff calc(var(--dur) * 1.8) ease-in-out backwards}
+@keyframes knodoff{from{transform:none}}
+
+/* laugh (giggle, chuckle): quick little hops all through the word */
+.kw.r[data-m=laugh] .kl{transform:translateY(calc(var(--z) * -.025em * var(--amp))) rotate(calc(var(--z) * 2deg * var(--amp)))}
+.kw.go[data-m=laugh]{--step:.025s}
+.kw.go[data-m=laugh] .kl{animation:kgiggle calc(var(--dur) / 3) ease-in-out 3 backwards}
+@keyframes kgiggle{0%{transform:none}50%{transform:translateY(calc(-.2em * var(--amp)))}}
+
+/* smile (grin): the word curves up at both ends */
+.kw.r[data-m=smile] .kl{transform:translateY(calc((var(--arc) - 1) * -.0em + var(--arc) * -.2em * var(--amp)))}
+.kw.go[data-m=smile] .kl{animation:kbend var(--dur) ease-out backwards}
+
+/* cry (sobbed, wept, tears): the letters sag one by one and stay drooping */
+.kw.r[data-m=cry] .kl{transform:translateY(calc(var(--u) * .2em * var(--amp))) rotate(calc(var(--u) * 7deg * var(--amp)))}
+.kw.go[data-m=cry] .kl{animation:ksag calc(var(--dur) * 1.4) ease-in backwards}
+@keyframes ksag{from{transform:none}}
+
+/* sneeze (achoo, Kertyschoo!): winds up, then bursts apart */
+.kw.r[data-m=sneeze]{font-weight:700;letter-spacing:calc(.08em * var(--amp))}
+.kw.go[data-m=sneeze]{animation:kachoo var(--dur) cubic-bezier(.3,0,.2,1)}
+@keyframes kachoo{0%{transform:none;letter-spacing:0}45%{transform:scale(.85) translateX(calc(-.12em * var(--amp)));letter-spacing:-.04em}60%{transform:scale(calc(1 + .35 * var(--amp))) translateX(calc(.15em * var(--amp)));letter-spacing:calc(.3em * var(--amp))}}
+
+/* stamp (stomped, marched, kicked): each letter stamps down hard; the word stays heavy */
+.kw.r[data-m=stamp]{font-size:1.06em}
+.kw.go[data-m=stamp]{--step:calc(var(--dur) * .6 / var(--n, 4))}
+.kw.go[data-m=stamp] .kl{animation:kstomp calc(var(--dur) * .5) cubic-bezier(.6,0,.9,.5) backwards}
+@keyframes kstomp{0%{transform:translateY(calc(-.5em * var(--amp)))}70%{transform:translateY(0) scale(1.18,.78)}}
+
+/* climb: the letters step up and stay on their stairs */
+.kw.r[data-m=climb] .kl{transform:translateY(calc(var(--i) * -.06em * var(--amp)))}
+.kw.go[data-m=climb] .kl{animation:kstep var(--dur) var(--spring) backwards}
+@keyframes kstep{from{transform:none}}
+
+/* swim (swam, paddle): glides forward, letters stroking in turn; keeps a forward lean */
+.kw.r[data-m=swim]{transform:skewX(calc(-8deg * var(--amp)))}
+.kw.go[data-m=swim]{animation:kglide calc(var(--dur) * 1.4) ease-out}
+@keyframes kglide{from{transform:translateX(calc(-.6em * var(--amp)))}}
+.kw.go[data-m=swim] .kl{animation:kstroke calc(var(--dur) / 2) ease-in-out 2 backwards}
+@keyframes kstroke{0%{transform:none}40%{transform:translateY(calc(-.14em * var(--amp))) rotate(calc(-10deg * var(--amp)))}}
+
+/* pull (tug, drag, lift): stretches out from its start and stays drawn out */
+.kw.r[data-m=pull]{transform:scaleX(calc(1 + .2 * var(--amp)));transform-origin:0 50%}
+.kw.go[data-m=pull]{animation:kpull var(--dur) cubic-bezier(.3,1.4,.6,1)}
+@keyframes kpull{from{transform:scaleX(.9)}50%{transform:scaleX(calc(1 + .35 * var(--amp)))}}
+
+/* scratch (dig, nibble, gnaw): a quick back-and-forth scrabble; the letters stay rough */
+.kw.r[data-m=scratch] .kl{transform:rotate(calc(var(--z) * 2.5deg * var(--amp)))}
+.kw.go[data-m=scratch] .kl{animation:kscritch calc(var(--dur) / 6) linear 6 backwards}
+@keyframes kscritch{50%{transform:translate(calc(.07em * var(--amp)),calc(-.05em * var(--amp))) rotate(calc(-8deg * var(--amp)))}}
+
+/* hide (hid, hidden): the word sinks down out of sight and stays half hidden */
+.kw[data-m=hide],.kw[data-m=peek]{overflow:hidden;height:1.1em;line-height:1.1em;vertical-align:-.24em}
+.kw.r[data-m=hide] .kl{transform:translateY(calc(.36em * var(--amp)))}
+.kw.go[data-m=hide] .kl{animation:ksink var(--dur) ease-in backwards}
+@keyframes ksink{from{transform:none}}
+
+/* peek (peeped, peeked): comes up from below to look */
+.kw.go[data-m=peek] .kl{animation:kpeep var(--dur) var(--spring) backwards}
+@keyframes kpeep{from{transform:translateY(.9em)}}
+
+/* twinkle (sparkle, shine, glow): a light runs along the letters; they keep a soft glow */
+.kw.r[data-m=twinkle] .kl{text-shadow:0 0 .25em #ffd24a99}
+.kw.go[data-m=twinkle] .kl{animation:kglint calc(var(--dur) * 1.2) ease-in-out backwards}
+@keyframes kglint{0%{text-shadow:none}35%{text-shadow:0 0 .3em #ffd24a,0 0 .7em #ffd24a;transform:scale(calc(1 + .22 * var(--amp)))}}
+
+/* vanish (vanished, disappeared): the letters fade away one by one, leaving a ghost */
+.kw.r[data-m=vanish]{opacity:.28}
+.kw.go[data-m=vanish]{animation:kgone calc(var(--dur) * 1.6) ease-in}
+@keyframes kgone{from{opacity:1}}
+.kw.go[data-m=vanish] .kl{animation:kfadeout calc(var(--dur) * 1.6) ease-in backwards}
+@keyframes kfadeout{0%{opacity:1;transform:none}60%{opacity:.4;transform:translateY(calc(-.15em * var(--amp))) scale(.85)}}
+
+/* hug (cuddle): the letters squeeze up close and stay together */
+.kw.r[data-m=hug]{letter-spacing:-.05em}
+.kw.go[data-m=hug]{animation:khug var(--dur) var(--spring)}
+@keyframes khug{from{letter-spacing:.1em}}
+
+/* sign (DRINK ME): a printed label, given a little emphasis */
+.kw[data-m=sign]{letter-spacing:.04em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
+.kw.go[data-m=sign]{animation:kmark var(--dur) var(--spring)}
+@keyframes kmark{from{transform:scale(.8)}}
+
+/* babies: no lasting styles and no letter play, just a gentle pop on the key words */
+.kids.band-baby .kw[data-m] .kl{transform:none!important;animation:none!important;clip-path:none}
+.kids.band-baby .kw.r[data-m]{font-size:1em;letter-spacing:normal;opacity:1;transform:none}
+.kids.band-baby .kw[data-m=crack]::before,.kids.band-baby .kw[data-m=crack]::after{display:none}
+.kids.band-baby .kw.r[data-m=crack] .kl{color:inherit!important}
 .kids.band-baby .kw.go[data-m]{animation:kpop .7s ease-out}
-.kids.band-baby .kw.go[data-m] .kl{animation:none}
 @keyframes kpop{40%{transform:scale(1.2)}}
 
 /* the end: a star */
 .kdone{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   background:var(--kbg);text-align:center;font-size:24px;animation:kin-r .5s ease-out}
-.kdone .kbig{font-size:120px;line-height:1;margin:0;color:#ffc531;animation:kgrow 1.2s ease-in-out 2}
+.kdone .kbig{font-size:120px;line-height:1;margin:0;color:#ffc531;animation:kstarpulse 1.2s ease-in-out 2}
+@keyframes kstarpulse{45%{transform:scale(1.35)}}
 .kdone b{font-size:30px}
 .kburst{position:absolute;left:50%;top:38%;width:0;height:0;pointer-events:none}
 .kburst i{position:absolute;font-style:normal;color:#ffc531;font-size:28px;animation:kfly-out 1.4s ease-out forwards;transform:rotate(var(--a))}
@@ -177,5 +313,5 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
   font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
 .lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
 
-@media (prefers-reduced-motion:reduce){.kw.go,.kpage{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.ktext,.kpic{animation:none!important}}
 @media (max-height:560px){.kplay{width:64px;height:64px;font-size:26px}.kbtn{min-width:50px;min-height:50px}.kids.band-baby .kpic img{max-height:44vh}}

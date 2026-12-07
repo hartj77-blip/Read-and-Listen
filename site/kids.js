@@ -18,18 +18,22 @@ const kids = (() => {
     bounce: 'bounce jump hop leap leapt skip sprang sprung springing bounded bounding pounce trot prance frisk caper lippity',
     shake: 'shake shook shaken shiver tremble quiver quake rattle shudder jerk jiggle',
     spin: 'spin spun turn twirl whirl roll twist swirl',
-    grow: 'grow grew grown swell swelled stretch puff expand',
+    grow: 'grow grew grown swell swelled puff expand',
+    stretch: 'stretch',
     shrink: 'shrink shrank shrunk squeeze squash',
     fly: 'fly flew flown float soar drift flutter glide swoop flap sail hover',
     zoom: 'run ran rush dash race hurry hurried scamper scurry zoom chase scuttle dart hasten fled flee bolt',
     fall: 'fall fell fallen drop tumble topple sink sank slip stumble trip dive dived flop sprawl plunge',
     wobble: 'wobble wiggle wriggle waddle sway rocked rocking dance writhe wave',
-    loud: 'bang crash boom pop splash thump bump roar shout scream yell knock clap snap squeak hiss bark growl howl ' +
-          'shriek thunder crack rumble clang clatter smash hurrah hooray thud slam bellow screech',
+    loud: 'bang crash boom pop splash thump bump roar shout scream yell knock clap squeak hiss bark growl howl ' +
+          'shriek thunder rumble clang clatter hurrah hooray thud slam bellow screech',
+    crack: 'crack cracked snap smash split shatter break broke broken burst',
+    sharp: 'sharp sharply sharpen spike spiky prickly prick thorn thorny needle pointed claw jagged',
     quiet: 'whisper softly quietly hush murmur mutter rustle sigh',
     creep: 'creep crept sneak sneaked tiptoe crawl prowl slink slunk',
     drowsy: 'sleep slept asleep sleepy yawn snore doze nod dream dreamt drowsy slumber nap',
-    laugh: 'laugh giggle chuckle titter chortle grin smile tickle',
+    laugh: 'laugh giggle chuckle titter chortle tickle',
+    smile: 'smile grin',
     cry: 'sob weep wept wail whimper tears tearful sniff sniffle cries crying',
     sneeze: 'sneeze achoo atishoo kertyschoo cough hiccup startle',
     stamp: 'stamp stomp march kick',
@@ -44,7 +48,8 @@ const kids = (() => {
     hug: 'hug cuddle',
   };
   // size words describe things rather than act, so they only move for the younger bands, once a page
-  const SIZE = { grow: 'big bigger biggest huge enormous giant tall taller', shrink: 'small smaller tiny little wee' };
+  const SIZE = { grow: 'big bigger biggest huge enormous giant', tall: 'tall taller tallest', shrink: 'small smaller tiny little wee',
+                 round: 'round', slow: 'slow slowly' };
   const LEX = new Map(), SIZES = new Set();
   for (const [k, ws] of Object.entries(MOVES)) for (const w of ws.split(' ')) LEX.set(w, k);
   for (const [k, ws] of Object.entries(SIZE)) for (const w of ws.split(' ')) { LEX.set(w, k); SIZES.add(w); }
@@ -60,6 +65,7 @@ const kids = (() => {
       if (b.length < 3) continue;          // "shed" is not "sh" + ed
       if (LEX.has(b)) return b;
       if (/(.)\1$/.test(b)) { b = b.slice(0, -1); if (LEX.has(b)) return b; }   // hopped -> hop
+      if (suf === 'ly' && /i$/.test(b) && LEX.has(b.slice(0, -1) + 'y')) return b.slice(0, -1) + 'y';
     }
     return null;
   }
@@ -87,6 +93,7 @@ const kids = (() => {
     const next = letters(ws[j + 1] || '');
     if (l === 'turn' && !['round', 'around', 'about', 'over', 'somersault', 'somersaults', 'cartwheels'].includes(next)) return null;
     if (['fell', 'fall', 'fallen', 'drop'].includes(w) && next === 'asleep') return 'drowsy';
+    if (l === 'round' && ['turn', 'turned', 'turning', 'turns', 'looked', 'look', 'came', 'go', 'went', 'all'].includes(letters(ws[j - 1] || ''))) return null;
     if (SIZES.has(l)) return 'size:' + LEX.get(l);
     return LEX.get(l);
   }
@@ -119,8 +126,17 @@ const kids = (() => {
   }
   function applyDark() { el().classList.toggle('dark', store.get('kdark') === '1'); }
 
+  // typefaces for the word effects: free Google Fonts, fetched the first time kids mode opens
+  const FONTS = 'https://fonts.googleapis.com/css2?family=Germania+One&family=Lilita+One&family=Titan+One&family=Fredoka:wght@600'
+    + '&family=Big+Shoulders+Display:wght@700&family=Racing+Sans+One&family=Shantell+Sans:wght@600&family=Poiret+One'
+    + '&family=Black+Ops+One&family=IM+Fell+English+SC&display=swap';
+  function loadFonts() {
+    if (document.getElementById('kidsFonts')) return;
+    const l = document.createElement('link'); l.id = 'kidsFonts'; l.rel = 'stylesheet'; l.href = FONTS; document.head.appendChild(l);
+  }
+
   async function show(id) {
-    init();
+    init(); loadFonts();
     store.set('kids', '1');
     document.body.classList.add('kidsmode');
     el().hidden = false; applyDark();
@@ -242,12 +258,17 @@ const kids = (() => {
     const P = K.pages[k], cues = K.book.cues, main = el().querySelector('.kpage');
     if (!P || !main) return;
     K.page = k; K.words = []; K.wt = []; K.ptr = 0; K.now = null;
-    const frag = document.createDocumentFragment();
-    if (P.pic) {
-      const f = document.createElement('figure'); f.className = 'kpic';
-      f.innerHTML = `<img src="books/${encodeURIComponent(K.book.id)}/${P.pic}" alt="">`; frag.appendChild(f);
+    // the picture stays put while the text turns; it only changes (with a soft fade) when the picture does
+    let fig = main.querySelector('.kpic');
+    if ((fig?.dataset.src || null) !== (P.pic || null)) {
+      fig?.remove(); fig = null;
+      if (P.pic) {
+        fig = document.createElement('figure'); fig.className = 'kpic new'; fig.dataset.src = P.pic;
+        fig.innerHTML = `<img src="books/${encodeURIComponent(K.book.id)}/${P.pic}" alt="">`;
+        main.prepend(fig);
+      }
     }
-    const text = document.createElement('div'); text.className = 'ktext'; frag.appendChild(text);
+    const text = document.createElement('div'); text.className = 'ktext';
     let block = null, para = null, sizeUsed = false;
     for (const u of P.units) {
       const [st, pa, kind, t, wo] = cues[u.i];
@@ -261,19 +282,33 @@ const kids = (() => {
         const e = document.createElement('span'); e.className = 'kw'; e.textContent = ws[j] ?? '';
         let mv = kind === 1 ? null : effectAt(ws, j);
         if (mv && mv.startsWith('size:')) { mv = K.band !== '8-12' && !sizeUsed ? mv.slice(5) : null; if (mv) sizeUsed = true; }
-        if (mv) {   // letters in their own boxes, so each letter can move
-          e.dataset.m = mv; e.textContent = '';
-          [...(ws[j] ?? '')].forEach((ch, n) => { const l = document.createElement('span'); l.className = 'kl'; l.style.setProperty('--i', n); l.textContent = ch; e.appendChild(l); });
-        }
         const wt = (st + (wo[j] ?? wo[wo.length - 1] ?? 0)) / 100;
+        if (mv) {   // letters in their own boxes, so each letter can move
+          const word = ws[j] ?? '', chars = [...word], n = chars.length;
+          // how long the voice takes over this word paces the effect, like a lyric video
+          const next = j + 1 < wo.length ? (st + wo[j + 1]) / 100 : wt + 0.6;
+          const dur = Math.min(1.4, Math.max(0.5, (next - wt) * 1.6));
+          e.dataset.m = mv; e.dataset.t = word; e.textContent = '';
+          e.style.setProperty('--dur', dur.toFixed(2) + 's');
+          e.style.setProperty('--step', Math.min(0.07, dur * 0.5 / Math.max(1, n)).toFixed(3) + 's');
+          e.style.setProperty('--n', n);
+          chars.forEach((ch, k) => {
+            const l = document.createElement('span'); l.className = 'kl'; l.textContent = ch;
+            const u = n > 1 ? k / (n - 1) : 0.5;                 // 0 at the first letter, 1 at the last
+            l.style.setProperty('--i', k); l.style.setProperty('--u', u.toFixed(3));
+            l.style.setProperty('--arc', (4 * (u - 0.5) * (u - 0.5)).toFixed(3));   // 1 at the ends, 0 in the middle
+            l.style.setProperty('--z', ((k * 37) % 7 - 3).toString());              // a fixed little irregularity per letter
+            e.appendChild(l);
+          });
+        }
         s.appendChild(e); K.words.push(e); K.wt.push(wt);
       }
       if (u.b < t.split(' ').length) s.append(' …');
       block.appendChild(s);
     }
-    main.replaceChildren(frag);
-    main.classList.remove('in-l', 'in-r'); void main.offsetWidth;
-    if (dir) main.classList.add(dir > 0 ? 'in-r' : 'in-l');
+    main.querySelector('.ktext')?.remove();
+    main.appendChild(text);
+    if (dir) text.classList.add(dir > 0 ? 'in-r' : 'in-l');
     el().querySelector('[data-k="prev"]').disabled = k === 0;
     el().querySelector('[data-k="next"]').disabled = k === K.pages.length - 1;
   }
@@ -291,8 +326,8 @@ const kids = (() => {
     K.ptr = p;
     const n = t >= K.pages[K.page].start ? K.words[p - 1] || null : null;
     if (n !== K.now) {
-      K.now?.classList.remove('now', 'go');
-      if (n) { n.classList.add('now'); if (!au.paused) { n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); } }
+      K.now?.classList.remove('now');
+      if (n) { n.classList.add('now'); if (!au.paused && n.dataset.m) { n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); } }
       K.now = n;
       el().querySelectorAll('.ks.cur').forEach(s => s.classList.remove('cur'));
       n?.parentElement.classList.add('cur');
@@ -353,5 +388,5 @@ const kids = (() => {
   }
   function onHoldEnd() { clearTimeout(holdT); holdEl?.classList.remove('holding'); holdEl = null; }
 
-  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, get active() { return !!K.book; }, _K: K };
+  return { show, hide, ended, bandOf, loadList, moveOf, effectAt, loadFonts, get active() { return !!K.book; }, _K: K };
 })();
