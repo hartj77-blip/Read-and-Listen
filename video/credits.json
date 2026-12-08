@@ -4,7 +4,8 @@
     "illustrator": "Beatrix Potter"
   },
   "velveteen_rabbit_librivox": {
-    "illustrator": "William Nicholson"
+    "illustrator": "William Nicholson",
+    "holiday": "Christmas"
   },
   "just_so_kara_librivox": {
     "illustrator": "Rudyard Kipling"
@@ -51,5 +52,9 @@
   },
   "red_riding_hood_piper": {
     "illustrator": "an unknown artist"
+  },
+  "giftofmagi": {
+    "illustrator": "",
+    "holiday": "Christmas"
   }
 }
