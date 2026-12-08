@@ -19,7 +19,7 @@
                              youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
-                             fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
+                             fireplace (a real fire, NPS film), menorah (a real photo), snow, candles or Christmas lights (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
      --fps N --crf N         frame rate (30) and x264 quality (18)
      --no-video              only the thumbnail, description and upload data                                   */
@@ -101,13 +101,18 @@ function loadBook(o) {
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;
   return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
-           kind: extra.kind || 'story', holiday: extra.holiday || '',
+           kind: extra.kind || 'story', holiday: extra.holiday || '', music: extra.music || null,
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
 // in a video they would flash by as pages. Leave them out, and move their pictures and chapter marks to the next line.
+// Also left out: a line naming where the text came from ("This eBook is courtesy of …, online at http://…"; the videos
+// don't name or brand their source), and a "List of Illustrations" or "Contents" heading with nothing after it.
+const SOURCE = /\b(courtesy of|e-?book|project gutenberg|digital\.library)\b|https?:\/\/|\bwww\./i;
+const EMPTY = /^\W*((list of )?illustrations|(table of )?contents)\W*$/i;
 function dropUnread(book) {
   const c = book.cues, keep = c.map((q, i) => {
+    if (SOURCE.test(q[3]) || EMPTY.test(q[3])) return false;
     const next = i + 1 < c.length ? c[i + 1][0] : q[0] + 1e9, words = q[3].split(' ').length;
     return next - q[0] >= Math.min(120, 20 * words);    // a fifth of a second a word, in hundredths
   });
@@ -120,7 +125,7 @@ function dropUnread(book) {
   images.push(...seen.values());
   const chapters = [], chs = new Set();
   for (const ch of book.chapters || []) { const k = to(ch.c); if (!chs.has(k)) { chs.add(k); chapters.push({ ...ch, c: k }); } }
-  log(`leaving out ${c.length - cues.length} line(s) the reader skipped`);
+  log(`leaving out ${c.length - cues.length} line(s): skipped by the reader, or naming the text's source`);
   return { ...book, cues, images, chapters };
 }
 // Who read each part: the LibriVox catalog lists a reader per section; the sections' files match book.json's parts.
@@ -380,7 +385,8 @@ function description(B, v) {
     ...(N.pictures ? [`The pictures are ${N.pictures}'s original illustrations, now in the public domain.`] : []),
     ...(FOOTAGE[B.scene] ? [FOOTAGE[B.scene].credit + ' ' + FOOTAGE[B.scene].page]
       : B.scene ? [{ snow: 'The falling snow is', candles: 'The candles are' }[B.scene] + ' drawn for this video.'] : []),
-    '', `The ${B.kind}${N.pictures ? ', the pictures' : ''} and the recording are all in the public domain.`);
+    ...(B.music ? [`The music at the start is ${B.music.title}, played by ${B.music.by}, a public domain recording.`, B.music.page] : []),
+    '', `The ${B.kind}${N.pictures ? ', the pictures' : ''}${B.music ? ', the recording and the music' : ' and the recording'} are all in the public domain.`);
   return L.join('\n');
 }
 
@@ -466,7 +472,8 @@ function endHtml(B, v) {
     <dt>Read by</dt><dd>${esc(r)}</dd></dl>
     <p class="vdim">Recorded for LibriVox, librivox.org. Thank you, volunteers!</p>
     ${FOOTAGE[B.scene] ? `<p class="vdim">${esc(FOOTAGE[B.scene].card)}</p>` : ''}
-    <p class="vdim">${B.kind === 'poem' ? 'Poem' : 'Story'}${N.pictures ? ', pictures' : ''} and recording are in the public domain.</p>
+    ${B.music ? `<p class="vdim">Music: ${esc(B.music.title)}, ${esc(B.music.by)}</p>` : ''}
+    <p class="vdim">${B.kind === 'poem' ? 'Poem' : 'Story'}${N.pictures ? ', pictures' : ''}${B.music ? ', music' : ''} and recording are in the public domain.</p>
     <p class="vdim">Read along at hartj77-blip.github.io/Read-and-Listen</p>`;
 }
 // the picture showing at cue c: the last one attached at or before it
@@ -624,13 +631,24 @@ async function audio(B, plan, v, o, [from, to], file) {
   // the silence under the title card before the reading starts: real samples, because adelay only shifts timestamps here
   // and the reading came out `lead` seconds ahead of its words
   const fmt = 'aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo';
-  if (v.lead > 0) ins.push('-f', 'lavfi', '-t', v.lead.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo');
+  // or, for a book with music (credits.json), a few seconds of it that fade out before the reader starts
+  const music = v.lead > 0 && B.music ? B.music : null;
+  if (music) ins.push('-ss', String(music.at || 0), '-t', (v.lead + 1).toFixed(3), '-i', musicFile(music));
+  else if (v.lead > 0) ins.push('-f', 'lavfi', '-t', v.lead.toFixed(3), '-i', 'anullsrc=r=48000:cl=stereo');
+  const intro = !music ? fmt : `aresample=48000,${fmt},loudnorm=I=-24:TP=-6:LRA=7,aresample=48000,${fmt},afade=t=in:d=0.4,` +
+    `afade=t=out:st=${Math.max(0, v.lead - 2.4).toFixed(3)}:d=2,apad,atrim=0:${v.lead.toFixed(3)}`;
   const tempo = o.rate === 1 ? '' : `,atempo=${o.rate}`;
   const f = `${parts.map(k => `[${k}:a]`).join('')}concat=n=${parts.length}:v=0:a=1,aresample=48000${tempo},` +
     `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,${fmt}[r];` +
-    (v.lead > 0 ? `[${parts.length}:a]${fmt}[z];[z][r]concat=n=2:v=0:a=1,` : '[r]') +
+    (v.lead > 0 ? `[${parts.length}:a]${intro}[z];[z][r]concat=n=2:v=0:a=1,` : '[r]') +
     `apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
   await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
+}
+
+function musicFile(m) {
+  const local = path.join(CACHE, 'music', decodeURIComponent(m.url.split('/').pop()));
+  if (!fs.existsSync(local)) { log('downloading', path.basename(local)); curl(m.url, local); }
+  return local;
 }
 
 /* ---------- thumbnail: the cover picture and the title, 1280x720 ---------- */

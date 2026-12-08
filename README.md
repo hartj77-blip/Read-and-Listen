@@ -127,7 +127,7 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   YouTube's end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
 - **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
   chapter (`--single` or `--episodes` to choose); a chapter with under 4 minutes of reading (a title page, a closing
-  note) joins its neighbour. Title-page lines the reader skipped are left out.
+  note) joins its neighbour. Title-page lines the reader skipped are left out, and so are a line naming where the text came from ("This eBook is courtesy of …") and an empty "List of Illustrations" or "Contents" heading.
 - **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
@@ -137,11 +137,15 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
 - **Holiday scenes** (`--scene`, or `scene` in `video/credits.json`): the page sits on a paper panel in front of
   a real fire in a real fireplace (`fireplace`, public-domain film by the National Park Service), a real photo of a lit
   menorah (`menorah`, CC BY 2.0, credited in the video and description), or a scene drawn in code: falling snow
-  (`snow`) or Hanukkah candles that light one by one as the story goes on (`candles`). `credits.json` can also
-  set `holiday` ("Christmas", "Hanukkah") for the title, tags and description, and `kind` ("poem").
+  (`snow`), Hanukkah candles that light one by one as the story goes on (`candles`), or a simple string of
+  warm-white Christmas lights loosely draped across the top, shimmering gently (`lights`). `credits.json` can also
+  set `holiday` ("Christmas", "Hanukkah") for the title, tags and description, `kind` ("poem"), and `music`: a
+  public-domain recording that plays under the title card and fades out as the reader starts, credited on the end
+  card and in the description.
   Holiday books so far: *'Twas the Night Before Christmas* (Clement C. Moore, pictures by Jessie Willcox Smith,
-  read by Kara Shallenberg), the same poem and pictures read by another LibriVox reader, and Emma Lazarus's Hanukkah
-  poem *The Feast of Lights* (read by Lucy Perry; menorah).
+  read by Kara Shallenberg), the same poem and pictures read by another LibriVox reader, *The Velveteen Rabbit*
+  (it begins on Christmas morning), O. Henry's *The Gift of the Magi* (read by Betsie Bush; not on the kids' shelf, so
+  it is made with `--band 8-12`), and Emma Lazarus's Hanukkah poem *The Feast of Lights* (read by Lucy Perry; menorah).
 - **Rules the videos keep:** public domain only (the original illustrations, LibriVox audio, the NPS fire), except the menorah photo, which is CC BY and credited; credits for
   LibriVox and the reader, the author and the illustrator; the text's source library is not named or branded;
   word effects act out what the word means, with no emoji, symbols or mood colours.

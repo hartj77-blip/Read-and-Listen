@@ -1,10 +1,10 @@
 'use strict';
-/* Holiday scenes for the videos: falling snow and Hanukkah candles that light one by one, drawn in code (nothing to
+/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and a string of Christmas lights, drawn in code (nothing to
    license), and a real fire in a real fireplace, from public-domain film (FOOTAGE below). The page and its words sit on a calm paper panel in front, so reading stays easy.
 
    drawScene(ctx, w, h, t, o) paints one frame at video time t (seconds). It is a pure function of t, so every
    frame is the same on every run and the scene follows the video clock like everything else.
-   o: { scene: 'snow' | 'candles', lit: 0..9 candles lit (candles only), ground: true/false }
+   o: { scene: 'snow' | 'candles' | 'lights', lit: 0..9 candles lit (candles only), ground: true/false }
    It is passed into the page as source text, so it must not use anything from outside its own body. */
 
 function drawScene(ctx, w, h, t, o) {
@@ -79,13 +79,38 @@ function drawScene(ctx, w, h, t, o) {
       ctx.arc(p.x, p.y - 88 * s, 8 * s, 0, Math.PI); ctx.fill();
     }
   }
+
+  else if (o.scene === 'lights') {
+    // Christmas: a simple string of warm-white lights, loosely draped across the top in three swags. The bulbs
+    // hang just below the wire and shimmer gently, each at its own pace.
+    const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#efe7da'); bg.addColorStop(1, '#e6dccb');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const swags = [[-20, 34, w / 3, 26, 64], [w / 3, 26, 2 * w / 3, 30, 72], [2 * w / 3, 30, w + 20, 36, 60]];
+    const pts = [];
+    for (const [x0, y0, x1, y1, sag] of swags)
+      for (let k = 0; k <= 60; k++) { const u = k / 60; pts.push([x0 + (x1 - x0) * u, (y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)) * s]); }
+    ctx.strokeStyle = '#3a3128'; ctx.lineWidth = 2.2 * s; ctx.lineJoin = 'round';
+    ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    let acc = 0, n = 0;
+    for (let k = 1; k < pts.length; k++) {
+      acc += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      if (acc < 74 * s) continue;
+      acc = 0; const [x, y0] = pts[k], y = y0 + 12 * s, i = n++;
+      const tw = 0.8 + 0.2 * Math.sin(t * (0.9 + (i * 0.37) % 0.9) + i * 2.3);
+      ctx.fillStyle = '#3a3128'; ctx.fillRect(x - 3.5 * s, y0, 7 * s, 9 * s);                                  // socket
+      const gl = ctx.createRadialGradient(x, y + 6 * s, 0, x, y + 6 * s, 42 * s);
+      gl.addColorStop(0, 'rgba(255,214,120,.85)'); gl.addColorStop(0.25, 'rgba(255,190,80,.4)'); gl.addColorStop(1, 'rgba(255,180,60,0)');
+      ctx.globalAlpha = tw; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y + 6 * s, 42 * s, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.ellipse(x, y + 6 * s, 6.5 * s, 10 * s, 0, 0, 6.2832); ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
 // how the reader's panel sits in front of each scene (top, right, bottom, left): room at the bottom for the
 // menorah, and on the right for the fire
 const SCENE_INSET = { snow: [56, 80, 120, 80], fireplace: [48, 740, 48, 56], candles: [48, 120, 310, 120],
-                      menorah: [48, 56, 48, 820] };
+                      menorah: [48, 56, 48, 820], lights: [140, 48, 48, 48] };
 
 // Scenes that are film or photographs rather than drawing. The clip is cut from the source once (video/cache/footage), made into
 // a seamless loop (its last second fades into its first), moved right by `shift` pixels so the fire shows beside
