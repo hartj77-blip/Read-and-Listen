@@ -28,6 +28,19 @@
   "added": 1796658133
  },
  {
+  "id": "christmascarol_librivox",
+  "title": "A Christmas Carol",
+  "author": "Charles Dickens",
+  "reader": "Glen Hallstrom",
+  "duration": 9827.58,
+  "match": 0.902,
+  "gutenberg": 46,
+  "item": "christmascarol_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796765799
+ },
+ {
   "id": "princess_of_mars_librivox",
   "title": "A Princess of Mars",
   "author": "Edgar Rice Burroughs",
