@@ -32,7 +32,16 @@ const kids = (() => {
           'groan snarl snort whistle cheer slap smack spank whack',
     crack: 'crack cracked snap smash split shatter break broke broken burst',
     sharp: 'sharp sharply sharpen needle pointy pointed claw jagged',
-    spiky: 'spike spiky prickly prickle prick thorn thorny bristle bristly hedgehog porcupine thistle holly cactus spine spiny',
+    spiky: 'spike spiky prickly prickle prick bristle bristly hedgehog porcupine holly cactus spine spiny',
+    // themed typefaces: the word is set in letters that look like the thing
+    thorn: 'thorn thorny bramble briar brier thistle',
+    knight: 'sword knight castle armour armor shield lance spear dagger dragon throne kingdom',
+    spooky: 'ghost ghostly witch goblin haunt haunted spooky monster ogre skeleton phantom',
+    pirate: 'pirate treasure anchor',
+    stone: 'stone stony rocky boulder pebble cliff',
+    wood: 'wood wooden log plank timber bamboo',
+    sweet: 'candy cake sugar honey jam pudding pie tart toffee',
+    magic: 'magic magical wizard fairy enchant enchanted wand',
     leafy: 'leaf leaves leafy flower flowery blossom bloom petal bud sprout garden ivy vine fern moss mossy ' +
            'daisy tulip clover lettuce cabbage parsley',
     snow: 'snow snowy snowflake snowball frost frosty ice icy icicle freeze froze frozen chilly',
@@ -56,7 +65,8 @@ const kids = (() => {
     flip: 'upside topsy',
   };
   // silhouettes: the word takes the shape of the thing it names (grass stands in blades and blows in the wind)
-  const NOUNS = new Set(['grass', 'tree', 'peak', 'sea', 'snake', 'fish', 'wings', 'arch', 'stairs']);
+  const NOUNS = new Set(['grass', 'tree', 'peak', 'sea', 'snake', 'fish', 'wings', 'arch', 'stairs',
+    'thorn', 'knight', 'spooky', 'pirate', 'stone', 'wood', 'sweet', 'magic']);
   const SHAPE = {
     grass: 'grass grassy meadow lawn reed hay straw',
     tree: 'tree forest oak pine fir willow elm beech',
@@ -116,7 +126,7 @@ const kids = (() => {
   for (const o of Object.values(OFF)) for (const k in o) if (k !== 'exact') o[k] = set(o[k]);
   // some words only move with the right word after them: turned round, but not "it was her turn"
   const ONLY = { turn: set('round around about over somersault somersaults cartwheels') };
-  const NEG = set('not never cannot neither nor without'), GOES = set('help only stopped stop ceased'), THING = set('leafy snow spiky sharp ' + Object.keys(SHAPE).join(' '));   // things stay what they are when denied
+  const NEG = set('not never cannot neither nor without'), GOES = set('help only stopped stop ceased'), THING = set('leafy snow spiky sharp thorn knight spooky pirate stone wood sweet magic ' + Object.keys(SHAPE).join(' '));   // things stay what they are when denied
   const DET = set('the a an his her its their my your our this that these those him them it me us you');
   // size words that are stressed, or said of the thing itself: so big, how small, it was tiny
   const STRESS = set('so very too such how quite most more as was were is are am be been grew grow grows grown became become looked seemed got');
@@ -280,7 +290,8 @@ const kids = (() => {
   const FAMILIES = ['Germania One', 'Lilita One', 'Titan One', 'Fredoka:wght@600', 'Big Shoulders Display:wght@700', 'Racing Sans One',
     'Shantell Sans:wght@600', 'Poiret One', 'Black Ops One', 'IM Fell English SC', 'Rubik Glitch', 'Rubik Wet Paint', 'Rubik Gemstones',
     'Rubik 80s Fade', 'Rubik Bubbles', 'Rubik Distressed', 'Rubik Vinyl', 'Rubik Spray Paint', 'Comfortaa:wght@400', 'Akronim',
-    'Krona One', 'Sniglet:wght@800', 'Mystery Quest', 'Rubik Beastly', 'Henny Penny', 'Snowburst One'];
+    'Krona One', 'Sniglet:wght@800', 'Mystery Quest', 'Rubik Beastly', 'Henny Penny', 'Snowburst One', 'Eater', 'Pirata One',
+    'Creepster', 'Trade Winds', 'Piedra', 'Hanalei Fill', 'Spicy Rice', 'Aladin'];
   const FONTS = 'https://fonts.googleapis.com/css2?' + FAMILIES.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap';
   function loadFonts() {
     if (document.getElementById('kidsFonts')) return;

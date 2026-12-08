@@ -41,7 +41,7 @@ age band; edit that file to add or remove books.
 | Band | Pages | Effects |
 |---|---|---|
 | `baby` (0–3) | one short line, the picture fills the screen | words appear one at a time as they're read, a gentle pop on the key words; tap the picture to hear the page |
-| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, a stressed *so small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters), and some take the shape of the thing they name: *grass* stands in blades that blow in the wind, *hill* rises to a peak, *river* rolls, *snake* thins to its tail and slithers, a *bird*'s ends beat like wings, *fire* flickers, *smoke* curls away |
+| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, a stressed *so small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters; a *thorn* has thorns, *sword* and *castle* are in knightly blackletter, a *ghost* is spooky, *treasure* is piratical, *stone* is chiselled, *wood* is made of planks, *cake* is sweet and *magic* curls), and some take the shape of the thing they name: *grass* stands in blades that blow in the wind, *hill* rises to a peak, *river* rolls, *snake* thins to its tail and slithers, a *bird*'s ends beat like wings, *fire* flickers, *smoke* curls away |
 | `8-12` | about 100 words (60 on a phone), bigger than the adult reader | subtler movement, chapter progress, and an **Aa** sheet of reading options |
 
 The two younger bands read at 0.85× so new readers can follow. Older readers choose in **Aa**: speed
@@ -197,8 +197,8 @@ Gutenberg texts are used without the Project Gutenberg trademark header and lice
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
 Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One,
 IM Fell English SC, Rubik Glitch, Rubik Wet Paint, Rubik Gemstones, Rubik 80s Fade, Rubik Bubbles, Rubik Distressed,
-Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny and
-Snowburst One, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
+Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny,
+Snowburst One, Eater, Pirata One, Creepster, Trade Winds, Piedra, Hanalei Fill, Spicy Rice and Aladin, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
 The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org), with
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) finding LibriVox's spoken announcements to cut,
 uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3) and copied to Google Drive through the

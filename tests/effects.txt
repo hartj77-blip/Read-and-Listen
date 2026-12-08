@@ -768,3 +768,12 @@ shape:wings	… storm, the dreary hooting of the screech [[owl,]] or the sudden 
 shape:wings	… wish you could see her after the [[birds!]]
 -	Gun after gun was [[fired]] over him.
 shape:fish	The [[fishes]] swam under the bridge all day.
+thorn	The prince pushed through the [[thorns]] to the door.
+knight	He drew his [[sword]] and stood before the gate.
+spooky	A [[ghost]] walked the hall at midnight.
+stone	She sat down on a [[stone]] by the road.
+wood	The [[wooden]] horse stood in the corner.
+sweet	Mother baked a [[cake]] for tea.
+magic	The old woman said the [[magic]] words.
+pirate	They dug up the [[treasure]] under the palm.
+-	The hill was thickly [[wooded]] on the north side.

@@ -145,6 +145,14 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw[data-m=spiky]{font-family:"Rubik Beastly","Andika",sans-serif;font-weight:400}
 .kw[data-m=leafy]{font-family:"Henny Penny","Andika",serif;font-weight:400}
 .kw[data-m=snow]{font-family:"Snowburst One","Andika",sans-serif;font-weight:400}
+.kw[data-m=thorn]{font-family:"Eater","Andika",serif;font-weight:400;font-size:.92em}
+.kw[data-m=knight]{font-family:"Pirata One","Andika",serif;font-weight:400;font-size:1.15em}
+.kw[data-m=spooky]{font-family:"Creepster","Andika",sans-serif;font-weight:400;font-size:1.08em}
+.kw[data-m=pirate]{font-family:"Trade Winds","Andika",serif;font-weight:400}
+.kw[data-m=stone]{font-family:"Piedra","Andika",sans-serif;font-weight:400;font-size:1.08em}
+.kw[data-m=wood]{font-family:"Hanalei Fill","Andika",sans-serif;font-weight:400}
+.kw[data-m=sweet]{font-family:"Spicy Rice","Andika",serif;font-weight:400}
+.kw[data-m=magic]{font-family:"Aladin","Andika",serif;font-weight:400;font-size:1.12em}
 .kl{display:inline-block;white-space:pre}
 .kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step))!important}
 .kw.now[data-m]{background:none;box-shadow:none}
