@@ -41,7 +41,7 @@ age band; edit that file to add or remove books.
 | Band | Pages | Effects |
 |---|---|---|
 | `baby` (0–3) | one short line, the picture fills the screen | words appear one at a time as they're read, a gentle pop on the key words; tap the picture to hear the page |
-| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, a stressed *so small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters) |
+| `4-8` | one or two sentences (long ones split at commas), big type | words appear one at a time; action words move (jump bounces, shake shakes, spin spins…), BANG is big, whispers are small, a stressed *so small* shrinks; many words also get a typeface that looks like them (prickly is spiky, leaves are leafy, snow is frosty, tears drip, sparkle glitters; a *thorn* has thorns, *sword* and *castle* are in knightly blackletter, a *ghost* is spooky, *treasure* is piratical, *stone* is chiselled, *wood* is made of planks, *cake* is sweet and *magic* curls), and some take the shape of the thing they name: *grass* stands in blades that blow in the wind, *hill* rises to a peak, *river* rolls, *snake* thins to its tail and slithers, a *bird*'s ends beat like wings, *fire* flickers, *smoke* curls away |
 | `8-12` | about 100 words (60 on a phone), bigger than the adult reader | subtler movement, chapter progress, and an **Aa** sheet of reading options |
 
 The two younger bands read at 0.85× so new readers can follow. Older readers choose in **Aa**: speed
@@ -58,9 +58,11 @@ A word only moves when it means what it says where it stands. The reader looks a
 moves when it didn't happen ("did not even *bark*", "we cannot *fly*"), when the word is part of another phrase
 ("*grew* to like it", "her eye *fell* upon", "*burst* into laughter", "a *long* time", "*round* the corner") or
 when it is a name (Little Benjamin). Size words (*little*, *big*, *long*…) move when they are stressed ("so
-big", "longer and longer"); one that only describes ("the little door") moves once a page. The word lists and
+big", "longer and longer"); one that only describes ("the little door") moves once a page. Shape words (grass,
+tree, hill, sea, snake, fish, bird, fire, rain, wind, smoke, rainbow, ladder and their kin) are drawn with letters
+only, no pictures, and each shape plays once a page. The word lists and
 the context rules are at the top of [`site/kids.js`](site/kids.js). [`tests/effects.txt`](tests/effects.txt)
-holds about 690 sentences from the books, each marked by hand with the effect its word should get; `node --test`
+holds about 750 sentences from the books, each marked by hand with the effect its word should get; `node --test`
 checks them (also in CI), and `node tests/effects-audit.js main` lists every effect in every kids' book that a
 change added or took away.
 
@@ -195,8 +197,8 @@ Gutenberg texts are used without the Project Gutenberg trademark header and lice
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
 Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One,
 IM Fell English SC, Rubik Glitch, Rubik Wet Paint, Rubik Gemstones, Rubik 80s Fade, Rubik Bubbles, Rubik Distressed,
-Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny and
-Snowburst One, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
+Rubik Vinyl, Rubik Spray Paint, Rubik Beastly, Comfortaa, Akronim, Krona One, Sniglet, Mystery Quest, Henny Penny,
+Snowburst One, Eater, Pirata One, Creepster, Trade Winds, Piedra, Hanalei Fill, Spicy Rice and Aladin, all free under the SIL Open Font License from [Google Fonts](https://fonts.google.com).
 The YouTube videos are made with [Playwright](https://playwright.dev) (Chromium) and [FFmpeg](https://ffmpeg.org), with
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) finding LibriVox's spoken announcements to cut,
 uploaded through the [YouTube Data API](https://developers.google.com/youtube/v3) and copied to Google Drive through the

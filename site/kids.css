@@ -145,6 +145,14 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw[data-m=spiky]{font-family:"Rubik Beastly","Andika",sans-serif;font-weight:400}
 .kw[data-m=leafy]{font-family:"Henny Penny","Andika",serif;font-weight:400}
 .kw[data-m=snow]{font-family:"Snowburst One","Andika",sans-serif;font-weight:400}
+.kw[data-m=thorn]{font-family:"Eater","Andika",serif;font-weight:400;font-size:.92em}
+.kw[data-m=knight]{font-family:"Pirata One","Andika",serif;font-weight:400;font-size:1.15em}
+.kw[data-m=spooky]{font-family:"Creepster","Andika",sans-serif;font-weight:400;font-size:1.08em}
+.kw[data-m=pirate]{font-family:"Trade Winds","Andika",serif;font-weight:400}
+.kw[data-m=stone]{font-family:"Piedra","Andika",sans-serif;font-weight:400;font-size:1.08em}
+.kw[data-m=wood]{font-family:"Hanalei Fill","Andika",sans-serif;font-weight:400}
+.kw[data-m=sweet]{font-family:"Spicy Rice","Andika",serif;font-weight:400}
+.kw[data-m=magic]{font-family:"Aladin","Andika",serif;font-weight:400;font-size:1.12em}
 .kl{display:inline-block;white-space:pre}
 .kw.go[data-m] .kl{animation-delay:calc(var(--i) * var(--step))!important}
 .kw.now[data-m]{background:none;box-shadow:none}
@@ -355,14 +363,105 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
 .kw.go[data-m=flip]{animation:kflip var(--dur) var(--spring)}
 @keyframes kflip{from{transform:none}}
 
+/* ---------- silhouettes: the word takes the shape of the thing it names ----------
+   Still only letters: their sizes and places draw the outline (transform), and a slow loop keeps it alive
+   (rotate / translate, so the two never fight). The entrance grows the shape out of the plain word (scale). */
+.kw[data-m=grass]{font-family:"Big Shoulders Display","Andika",sans-serif;font-weight:700}
+.kw[data-m=tree]{font-family:"Henny Penny","Andika",serif;font-weight:400}
+.kw[data-m=peak]{font-family:"Titan One","Andika",sans-serif}
+.kw[data-m=sea],.kw[data-m=fish],.kw[data-m=arch]{font-family:"Fredoka","Andika",sans-serif;font-weight:600}
+.kw[data-m=snake],.kw[data-m=wings]{font-family:"Shantell Sans","Andika",sans-serif;font-weight:600}
+.kw[data-m=fire]{font-family:"Mystery Quest","Andika",serif;font-weight:400}
+.kw[data-m=rain],.kw[data-m=smoke]{font-family:"Poiret One","Andika",sans-serif;font-weight:400}
+.kw[data-m=wind]{font-family:"Racing Sans One","Andika",sans-serif}
+.kw[data-m=stairs]{font-family:"Black Ops One","Andika",sans-serif}
+@keyframes kshape{from{scale:1 .15;opacity:0}}
+
+/* grass: thin blades of uneven height, rooted in the line, blowing in the wind one after another */
+.kw.r[data-m=grass]{letter-spacing:.02em}
+.kw.r[data-m=grass] .kl{transform-origin:50% 88%;transform:scale(.8,calc(1 + (.42 + var(--z) * .1) * var(--amp)));
+  animation:kblow 2.4s ease-in-out calc(var(--i) * .16s - 2.4s) infinite alternate}
+.kw.go[data-m=grass] .kl{animation:kshape calc(var(--dur) * 1.2) var(--spring) backwards,kblow 2.4s ease-in-out infinite alternate;
+  animation-delay:calc(var(--i) * var(--step)),calc(var(--i) * .16s)!important}
+@keyframes kblow{from{rotate:calc(-6deg * var(--amp))}to{rotate:calc(13deg * var(--amp))}}
+
+/* tree (forest, oak): a crown, tallest in the middle, swaying on its trunk */
+.kw.r[data-m=tree]{transform-origin:50% 100%;animation:ksway 3.4s ease-in-out infinite alternate}
+.kw.r[data-m=tree] .kl{transform-origin:50% 88%;transform:scaleY(calc(1 + (1 - var(--arc)) * .7 * var(--amp)))}
+.kw.go[data-m=tree] .kl{animation:kshape calc(var(--dur) * 1.3) ease-out backwards}
+@keyframes ksway{from{rotate:calc(-3deg * var(--amp))}to{rotate:calc(3deg * var(--amp))}}
+
+/* peak (hill, mountain): rises to a point in the middle and stands still */
+.kw.r[data-m=peak] .kl{transform-origin:50% 88%;transform:scaleY(calc(1 + (1 - var(--arc)) * .9 * var(--amp)))}
+.kw.go[data-m=peak] .kl{animation:kshape calc(var(--dur) * 1.3) ease-out backwards}
+
+/* sea (river, lake): the letters ride a wave that keeps rolling through the word */
+.kw.r[data-m=sea] .kl{animation:kbob 1.8s ease-in-out calc(var(--i) * .22s - 3.6s) infinite alternate}
+.kw.go[data-m=sea] .kl{animation:kbob 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .22s)!important}
+@keyframes kbob{from{translate:0 calc(-.13em * var(--amp));rotate:calc(-7deg * var(--amp))}to{translate:0 calc(.11em * var(--amp));rotate:calc(7deg * var(--amp))}}
+
+/* snake (worm, eel): thins towards its tail and slithers */
+.kw.r[data-m=snake] .kl{margin-right:calc(var(--u) * -.14em * var(--amp));transform-origin:50% 75%;transform:scale(calc(1 - var(--u) * .45 * var(--amp)));
+  animation:kslither 1.1s ease-in-out calc(var(--i) * .17s - 2.2s) infinite alternate}
+.kw.go[data-m=snake]{animation:kglide calc(var(--dur) * 1.4) ease-out}
+.kw.go[data-m=snake] .kl{animation:kslither 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .17s)!important}
+@keyframes kslither{from{translate:0 calc(-.11em * var(--amp));rotate:calc(12deg * var(--amp))}to{translate:0 calc(.11em * var(--amp));rotate:calc(-12deg * var(--amp))}}
+
+/* fish: a fat middle and pointed ends; it drifts, and the last letter is the tail that wags */
+.kw.r[data-m=fish]{animation:kdrift 3s ease-in-out infinite alternate}
+.kw.r[data-m=fish] .kl{transform-origin:50% 60%;transform:scale(calc(1 + (1 - var(--arc)) * .12 * var(--amp)),calc(1 + (.5 - var(--arc)) * .7 * var(--amp)))}
+.kw.r[data-m=fish] .kl:last-child{transform-origin:0 60%;animation:kwag .5s ease-in-out infinite alternate}
+.kw.go[data-m=fish] .kl{animation:kshape var(--dur) ease-out backwards}
+.kw.go[data-m=fish] .kl:last-child{animation:kwag .5s ease-in-out infinite alternate}
+@keyframes kdrift{from{translate:calc(-.08em * var(--amp)) 0}to{translate:calc(.1em * var(--amp)) calc(-.04em * var(--amp))}}
+@keyframes kwag{from{rotate:calc(-12deg * var(--amp))}to{rotate:calc(12deg * var(--amp))}}
+
+/* wings (bird, butterfly): both ends beat up and down, then it glides with its wings up */
+.kw.r[data-m=wings] .kl{transform:translateY(calc(var(--arc) * -.2em * var(--amp))) rotate(calc((var(--u) - .5) * -34deg * var(--amp)))}
+.kw.go[data-m=wings] .kl{animation:kflap calc(var(--dur) / 3) ease-in-out 6 alternate;animation-delay:0s!important}
+@keyframes kflap{to{transform:translateY(calc(var(--arc) * .16em * var(--amp))) rotate(calc((var(--u) - .5) * 30deg * var(--amp)))}}
+
+/* fire (flame, candle): tongues of flame that leap and flicker, each in its own time */
+.kw.r[data-m=fire] .kl{transform-origin:50% 90%;transform:scaleY(calc(1 + (.16 + var(--z) * .04) * var(--amp)));
+  animation:kflick calc(.62s + var(--z) * .06s) ease-in-out calc(var(--i) * -.23s) infinite alternate}
+.kw.go[data-m=fire] .kl{animation:kshape var(--dur) ease-out backwards,kflick calc(.62s + var(--z) * .06s) ease-in-out infinite alternate}
+@keyframes kflick{from{scale:1 .9;rotate:calc(-5deg * var(--amp))}50%{scale:.94 calc(1 + .3 * var(--amp));rotate:calc(4deg * var(--amp))}to{scale:1.04 1;rotate:calc(-2deg * var(--amp))}}
+
+/* rain: the letters fall as drops, one after another, and the word stays slanted like a shower */
+.kw.r[data-m=rain]{transform:skewX(calc(-12deg * var(--amp)));letter-spacing:.06em}
+.kw.go[data-m=rain] .kl{animation:kdrip calc(var(--dur) * .6) cubic-bezier(.5,0,.9,.6) 3 backwards}
+.kw.go[data-m=rain]{--step:calc(var(--dur) * .5 / var(--n, 4))}
+@keyframes kdrip{0%{translate:calc(.2em * var(--amp)) calc(-.9em * var(--amp));opacity:0;scale:.8 1.3}85%{translate:0 0;opacity:1;scale:.8 1.3}92%{scale:1.2 .8}}
+
+/* wind (breeze, gale): blown in from the side; it stays bent over and fluttering */
+.kw.r[data-m=wind]{transform:skewX(calc(-18deg * var(--amp)));letter-spacing:.05em}
+.kw.r[data-m=wind] .kl{animation:kflutter .9s ease-in-out calc(var(--i) * .11s - 1.8s) infinite alternate}
+.kw.go[data-m=wind]{animation:kdash var(--dur) cubic-bezier(.2,.9,.2,1)}
+.kw.go[data-m=wind] .kl{animation:kflutter .9s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .11s)!important}
+@keyframes kflutter{from{translate:calc(-.03em * var(--amp)) 0;rotate:calc(-4deg * var(--amp))}to{translate:calc(.07em * var(--amp)) calc(-.04em * var(--amp));rotate:calc(6deg * var(--amp))}}
+
+/* smoke (steam, mist, fog): curls upwards, thinning out towards its end */
+.kw.r[data-m=smoke] .kl{transform:translateY(calc(var(--u) * var(--u) * -.34em * var(--amp)));opacity:calc(1 - var(--u) * .55);
+  filter:blur(calc(var(--u) * .035em));animation:kcurl 2.6s ease-in-out calc(var(--i) * .3s - 5.2s) infinite alternate}
+.kw.go[data-m=smoke] .kl{animation:khush calc(var(--dur) * 1.6) ease-out backwards,kcurl 2.6s ease-in-out infinite alternate;
+  animation-delay:calc(var(--i) * var(--step)),calc(var(--i) * .3s)!important}
+@keyframes kcurl{from{translate:calc(-.05em * var(--amp)) 0;rotate:calc(-5deg * var(--amp))}to{translate:calc(.06em * var(--amp)) calc(-.05em * var(--amp));rotate:calc(6deg * var(--amp))}}
+
+/* arch (rainbow, bridge): the letters bend into an arch;  stairs (ladder): each letter a step up */
+.kw.r[data-m=arch] .kl{transform:translateY(calc((1 - var(--arc)) * -.3em * var(--amp))) rotate(calc((var(--u) - .5) * 50deg * var(--amp)))}
+.kw.go[data-m=arch] .kl{animation:kbend var(--dur) ease-out backwards}
+.kw.r[data-m=stairs] .kl{transform:translateY(calc(var(--i) * -.07em * var(--amp)))}
+.kw.go[data-m=stairs] .kl{animation:kstep var(--dur) var(--spring) backwards}
+
 /* sign (DRINK ME): a printed label, given a little emphasis */
 .kw[data-m=sign]{letter-spacing:.04em;padding:0 .3em;border:.08em solid var(--kacc);border-radius:.2em;background:var(--kcard)}
 .kw.go[data-m=sign]{animation:kmark var(--dur) var(--spring)}
 @keyframes kmark{from{transform:scale(.8)}}
 
 /* babies: no lasting styles and no letter play, just a gentle pop on the key words */
-.kids.band-baby .kw[data-m] .kl{transform:none!important;animation:none!important;clip-path:none}
+.kids.band-baby .kw[data-m] .kl{transform:none!important;animation:none!important;clip-path:none;opacity:1;filter:none}
 .kids.band-baby .kw.r[data-m]{font-size:1em;letter-spacing:normal;opacity:1;transform:none}
+.kids.band-baby .kw.r[data-m]:not(.go){animation:none}
 .kids.band-baby .kw.r[data-m=flip]{transform:none}
 .kids.band-baby .kw[data-m=crack]::before,.kids.band-baby .kw[data-m=crack]::after{display:none}
 .kids.band-baby .kw.r[data-m=crack] .kl{color:inherit!important}
@@ -386,7 +485,7 @@ body.kidsmode #libView,body.kidsmode #readView{display:none!important}
   font:700 16px "Andika",system-ui,sans-serif;text-decoration:none}
 .lang.kidtag{border-color:#e8743b;color:#e8743b;margin-left:4px}
 
-@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.kw.r,.ktext,.kpic,.ksheet{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kw.go,.kw.go .kl,.kw.r,.kw.r .kl,.ktext,.kpic,.ksheet{animation:none!important}}
 /* phones: the five controls must fit side by side on the narrowest iPhone */
 @media (max-width:480px){
   .kctl{gap:8px}.kreader{gap:6px}
