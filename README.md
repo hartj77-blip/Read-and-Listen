@@ -127,7 +127,7 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   YouTube's end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
 - **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
   chapter (`--single` or `--episodes` to choose); a chapter with under 4 minutes of reading (a title page, a closing
-  note) joins its neighbour. Title-page lines the reader skipped are left out.
+  note) joins its neighbour. Title-page lines the reader skipped are left out, and so are a line naming where the text came from ("This eBook is courtesy of …") and an empty "List of Illustrations" or "Contents" heading.
 - **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with

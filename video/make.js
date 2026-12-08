@@ -106,8 +106,13 @@ function loadBook(o) {
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
 // in a video they would flash by as pages. Leave them out, and move their pictures and chapter marks to the next line.
+// Also left out: a line naming where the text came from ("This eBook is courtesy of …, online at http://…"; the videos
+// don't name or brand their source), and a "List of Illustrations" or "Contents" heading with nothing after it.
+const SOURCE = /\b(courtesy of|e-?book|project gutenberg|digital\.library)\b|https?:\/\/|\bwww\./i;
+const EMPTY = /^\W*((list of )?illustrations|(table of )?contents)\W*$/i;
 function dropUnread(book) {
   const c = book.cues, keep = c.map((q, i) => {
+    if (SOURCE.test(q[3]) || EMPTY.test(q[3])) return false;
     const next = i + 1 < c.length ? c[i + 1][0] : q[0] + 1e9, words = q[3].split(' ').length;
     return next - q[0] >= Math.min(120, 20 * words);    // a fifth of a second a word, in hundredths
   });
@@ -120,7 +125,7 @@ function dropUnread(book) {
   images.push(...seen.values());
   const chapters = [], chs = new Set();
   for (const ch of book.chapters || []) { const k = to(ch.c); if (!chs.has(k)) { chs.add(k); chapters.push({ ...ch, c: k }); } }
-  log(`leaving out ${c.length - cues.length} line(s) the reader skipped`);
+  log(`leaving out ${c.length - cues.length} line(s): skipped by the reader, or naming the text's source`);
   return { ...book, cues, images, chapters };
 }
 // Who read each part: the LibriVox catalog lists a reader per section; the sections' files match book.json's parts.
