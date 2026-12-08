@@ -391,6 +391,15 @@ const chain = {
     if (!s) return false;
     this.seek(s[1], true); return true;
   },
+  // a few tenths of a second before a file ends, start the next one while still playing. A locked phone
+  // (or a page in the background) may refuse to start a player that has stopped, so waiting for 'ended' there
+  // left the book silent at the end of the file.
+  edge() {
+    if (au.paused || this.want != null || this.i + 1 >= this.parts.length) return false;
+    const d = au.duration;
+    if (!(d > 1) || !isFinite(d) || d - au.currentTime > 0.6) return false;
+    this.seek(this.offs[this.i + 1] + 0.01, true); return true;
+  },
   play() { if (this.i < 0) return; return au.play().catch(() => {}); },
   pause() { au.pause(); },
   setRate(r) { this.rate = r; au.playbackRate = r; au.defaultPlaybackRate = r; },
@@ -621,6 +630,10 @@ au.addEventListener('waiting', () => busy(true));
 au.addEventListener('seeked', () => tick(true));
 let lastPS = 0;
 au.addEventListener('timeupdate', () => {
+  // the per-frame loop doesn't run while the phone is locked: skip announcements, move to the next file and
+  // keep the sleep timer here too
+  if (!au.paused && (chain.hop(chain.time) || chain.edge())) return;
+  if (book && !au.paused) checkSleep(chain.time);
   savePos(); if (au.paused) tick();
   if (!au.paused) {   // listening time, by the wall clock
     const n = performance.now();
