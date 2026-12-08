@@ -8,4 +8,3 @@ video/out/
 video/youtube-client.json
 video/.youtube-token.json
 video/.drive-token.json
-tools/node_modules/

@@ -479,7 +479,7 @@ smile	The Woman [[smiled]] as she looked down upon the
 fly	… and always; but I am now going to [[throw]] my two boots and my little
 shake	But Suleiman-bin-Daoud [[shook]] his head and said, ‘O my
 loud	… this garden here would immediately vanish in a [[clap]] of thunder.’
-cal:grass	… all your stamping wouldn’t bend one blade of [[grass.]]
+shape:grass	… all your stamping wouldn’t bend one blade of [[grass.]]
 twinkle	… Balkis, and saw the most beautiful Queen’s eyes [[shining]] like deep pools with starlight on
 vanish	… that I believe he can make Suleiman-bin-Daoud’s Palace [[disappear]] by stamping his foot, I’m sure
 stamp	… (that was where the impudent Butterfly was sitting) [[‘stamps]] his left front forefoot you will
@@ -516,7 +516,7 @@ drowsy	… so powerful that anyone who breathes it falls [[asleep,]] and if the 
 drowsy	… away from the scent of the flowers he [[sleeps]] on and on forever.
 zoom	"Run [[fast,"]] said the Scarecrow to the Lion,
 drowsy	… came upon their friend the Lion, lying fast [[asleep]] among the poppies.
-cal:grass	… greatly astonished to find herself lying upon the [[grass,]] with thousands of mice standing around
+shape:grass	… greatly astonished to find herself lying upon the [[grass,]] with thousands of mice standing around
 size:tall	It was [[high,]] and thick, and of a bright
 plain:shrink	… head, where they were locked together by a [[little]] key that was at the end
 plain:shrink	It was the sweetest [[little]] room in the world, with a
@@ -575,7 +575,7 @@ leafy	… LARGE rose-tree stood near the entrance of the [[garden:]] the roses g
 stamp	… or two, looking for them, and then quietly [[marched]] off after the others.
 loud	"Yes!" [[shouted]] Alice.
 loud	… places!" shouted the Queen in a voice of [[thunder,]] and people began running about in
-cal:hedgehog	… quarrelling all the while, and fighting for the [[hedgehogs;]] and in a very short time
+spiky	… quarrelling all the while, and fighting for the [[hedgehogs;]] and in a very short time
 plain:shrink	… the Duchess by this time, and was a [[little]] startled when she heard her voice
 size:shrink	"When we were [[little,"]] the Mock Turtle went on at
 fall	… looked at poor Alice, who felt ready to [[sink]] into the earth.
@@ -639,7 +639,7 @@ crack	… had died but a short time since; she [[broke]] a blood vessel in a fit
 drowsy	… or a deer, lead the bewildered hunter a [[weary]] chase through tangled forests and among
 plain:shrink	They are like those [[little]] nooks of still water, which border
 plain:grow	… small, and flat at top, with huge ears, [[large]] green glassy eyes, and a long
-cal:grass	… barrel; and then stole sparkling away through the [[grass,]] to a neighboring brook, that babbled
+shape:grass	… barrel; and then stole sparkling away through the [[grass,]] to a neighboring brook, that babbled
 size:round	… Brom Van Brunt, the hero of the country [[round,]] which rang with his feats of
 size:tall	… was as erect, and carried his head as [[high]] as ever.
 plain:round	… a negro in tow-cloth jacket and trowsers, a [[round-crowned]] fragment of a hat, like the
@@ -670,7 +670,7 @@ plain:shrink	Fly over my city, [[little]] Swallow, and tell me what you
 leafy	… said the Prince, “you must take it off, [[leaf]] by leaf, and give it to
 plain:shrink	The poor [[little]] Swallow grew colder and colder, but
 plain:shrink	… into his room, and lay down on his [[little]] pallet-bed, and began to think of
-cal:grass	… was a large lovely garden, with soft green [[grass.]]
+shape:grass	… was a large lovely garden, with soft green [[grass.]]
 leafy	… I will knock down the wall, and my [[garden]] shall be the children’s playground for
 plain:grow	… about any more, so he sat in a [[huge]] armchair, and watched the children at
 leafy	… dead under the tree, all covered with white [[blossoms.]]
@@ -711,16 +711,16 @@ shape:fire	… and he saw the light of the [[fire]] in the Cave, and he smelt
 shape:fire	… delight, Week-long the festive torches shall be [[burned,]] Music and revelry wed day with
 shape:fire	… little stories about children who had got [[burnt,]] and eaten up by wild beasts,
 shape:fire	… went in the nursery, and a light [[burned]] all night and through it all
-cal:fish	… But the [[trout]] was so displeased with the taste
+shape:fish	… But the [[trout]] was so displeased with the taste
 -	… First I’ll draw Daddy [[fishing.]]
-cal:fish	… go fishing and catch a dish of [[minnows]] for my dinner," said Mr. Jeremy
-cal:fish	… neatly spreads his claws, And welcomes little [[fishes]] in, With gently smiling jaws!"
+shape:fish	… go fishing and catch a dish of [[minnows]] for my dinner," said Mr. Jeremy
+shape:fish	… neatly spreads his claws, And welcomes little [[fishes]] in, With gently smiling jaws!"
 -	… squirrels got up very early and went [[fishing;]] they caught seven fat minnows as
-cal:grass	… I am thankful I am made of [[straw]] and cannot be easily damaged.
-cal:grass	… and held Toto in her arms, the [[straw]] covered them entirely.
-cal:grass	… fired, one heart of flame, Though broken [[reeds,]] had risen, and were men, They
-cal:grass	… rapid stream, where we may see the [[straw]] and bubble riding quietly at anchor,
-cal:grass	… see that you are only stuffed with [[straw.']]
+shape:grass	… I am thankful I am made of [[straw]] and cannot be easily damaged.
+shape:grass	… and held Toto in her arms, the [[straw]] covered them entirely.
+shape:grass	… fired, one heart of flame, Though broken [[reeds,]] had risen, and were men, They
+shape:grass	… rapid stream, where we may see the [[straw]] and bubble riding quietly at anchor,
+shape:grass	… see that you are only stuffed with [[straw.']]
 shape:peak	… gully, apparently the dry bed of a [[mountain]] torrent.
 shape:peak	… or rather lap of land among high [[hills,]] which is one of the quietest
 shape:peak	… side he looked down into a deep [[mountain]] glen, wild, lonely, and shagged, the
@@ -741,21 +741,21 @@ shape:smoke	… They harried his hitherto peaceful domains; [[smoked]] out his s
 shape:smoke	… a large kitchen, which was full of [[smoke]] from one end to the other:
 shape:smoke	… but when pleased, he would inhale the [[smoke]] slowly and tranquilly, and emit it
 shape:smoke	… very minute and second, Best Beloved, the [[smoke]] of the fire at the back
-cal:snake	… "I'm not a [[serpent!"]] said Alice indignantly.
-cal:snake	… It’s the noise a [[snake]] makes, Daddy, when it is thinking
-cal:snake	… They turned the [[hissy-snake]] the other way round for the
-cal:snake	… on; two families were fighting for an [[eel's]] head, which, after all, was carried
-cal:snake	… the end and the carp-mouth before the [[snake—as-as-as.]]
+shape:snake	… "I'm not a [[serpent!"]] said Alice indignantly.
+shape:snake	… It’s the noise a [[snake]] makes, Daddy, when it is thinking
+shape:snake	… They turned the [[hissy-snake]] the other way round for the
+shape:snake	… on; two families were fighting for an [[eel's]] head, which, after all, was carried
+shape:snake	… the end and the carp-mouth before the [[snake—as-as-as.]]
 shape:stairs	… "I will make a [[ladder,"]] said the Tin Woodman, "for we
 shape:stairs	… The Lion climbed the [[ladder]] next, and the Tin Woodman came
 shape:stairs	… and Toto, and told them that the [[ladder]] was ready.
 shape:stairs	… mended,’ answered little Hans, coming down the [[ladder.]]
 shape:stairs	… seven passages and up three flights of [[stairs]] until they came to a room
-cal:tree	… From an opening between the [[trees]] he could overlook all the lower
-cal:tree	… It was almost dark under the [[trees,]] for the branches shut out the
-cal:tree	… broke to pieces against one of the [[trees]] behind him.
-cal:tree	… sitting under the trunk of a fallen [[tree.]]
-cal:tree	… steps, one hundred abreast, and beneath his [[camphor-tree,]] still weak with laughing, they saw
+shape:tree	… From an opening between the [[trees]] he could overlook all the lower
+shape:tree	… It was almost dark under the [[trees,]] for the branches shut out the
+shape:tree	… broke to pieces against one of the [[trees]] behind him.
+shape:tree	… sitting under the trunk of a fallen [[tree.]]
+shape:tree	… steps, one hundred abreast, and beneath his [[camphor-tree,]] still weak with laughing, they saw
 shape:wind	… a whirring noise to sound like the [[wind,]] and he took a running jump
 shape:wind	… little Hans could hardly see, and the [[wind]] was so strong that he could
 shape:wind	… raced off into the bushes like the [[wind,]] with the birch-bark in his hand,
@@ -766,56 +766,5 @@ shape:wings	… Nightingale’s voice grew fainter, and her little [[wings]] beg
 shape:wings	… another bow the Monkey King spread his [[wings]] and flew away through the window,
 shape:wings	… storm, the dreary hooting of the screech [[owl,]] or the sudden rustling in the
 shape:wings	… wish you could see her after the [[birds!]]
-
-# animals and things the word draws
-cal:balloon	… "A [[balloon,"]] said Oz, "is made of silk,
-cal:balloon	… The [[balloon]] was by this time tugging hard
-cal:basket	… She took a little [[basket]] and filled it with bread from
-cal:basket	… the Scarecrow seized the oil-can from Dorothy's [[basket]] and oiled the Woodman's jaws, so
-cal:bear	… "Papa Bear, Mamma Bear, and the Tiny [[Bear."]]
-cal:bear	… The grandmother liked the three [[bears]] so well and the bears were
-cal:bed	… that the Boy had played with in [[bed]] must be burnt.
-cal:bed	… was hanging on a peg beside her [[bed.]]
-cal:cat	… Then [[Cat]] pretended to be sorry and said,
-cal:cat	… ‘Ah,’ said the [[Cat,]] listening, ‘that is a very foolish
-cal:cloud	… long before Oz came out of the [[clouds]] to rule over this land.
-cal:cloud	… the azure sky and the bright evening [[cloud.]]
-cal:crocodile	… do you happen to have seen a [[Crocodile]] in these promiscuous parts?’
-cal:crocodile	… history of the accident, all except the [[Lizard,]] who seemed too much overcome to
-cal:crown	… to meet William and offer him the [[crown.]]
-cal:duck	… it is to see a brood of [[ducklings]] with a hen!
-cal:egg	… I have put in it [[eggs,]] butter and cake, and other dainties."
-cal:egg	… make your mouth all around like an [[egg]] or a stone.
-cal:elephant	… ‘’Scuse me,’ said the [[Elephant’s]] Child most politely, ‘but have you
-cal:elephant	… ‘’Scuse me,’ said the [[Elephant’s]] Child, ‘but could you kindly tell
-cal:fish	… a time is enough,’ said the ‘Stute [[Fish.]]
-cal:fish	… she saw a shoal of very big [[carp]] going up the river just when
-cal:frog	… catch deer or monkeys he would eat [[frogs]] and beetles; and when he could
-cal:frog	… that do people harm, The mole and [[toad]] and newt and viper; And people
-cal:giraffe	… the Ostrich, and my tall uncle, the [[Giraffe,]] who can kick ever so hard,
-cal:grass	… On the green [[lawn]] before it many men and women
-cal:grass	… had brains in your head, instead of [[straw."]]
-cal:horse	… That night when the Man and the [[Horse]] and the Dog came home from
-cal:horse	… of the day the Man called the [[Horse]] and the Dog and the Ox
-cal:house	… hours in the nursery, when all the [[house]] was silent, and his talks with
-cal:house	… night before Christmas, when all through the [[house]] Not a creature was stirring, not
-cal:key	… the door, locked it, and put the [[key]] carefully in the pocket of her
-cal:mouse	… One by one the [[mice]] came creeping back, and Toto did
-cal:mouse	… feet, and many of the small grey [[mice]] came running up to her.
-cal:pig	… "Did you say [[pig,]] or fig?" said the Cat.
-cal:pig	… was neither more nor less than a [[pig,]] and she felt that it would
-cal:rabbit	… a kind-hearted little boy and he liked [[Bunny]] to be comfortable.
-cal:rabbit	… almonds and a clockwork mouse, but the [[Rabbit]] was quite the best of all.
-cal:squirrel	… He was after his favourite sport of [[squirrel]] shooting, and the still solitudes had
-cal:sun	… The [[sun]] and wind had changed her, too.
-cal:sun	… have just come in out of the [[sunshine.]]
-cal:table	… and the great hall, with the glass [[table]] and the little door, had vanished
-cal:table	… and when she went back to the [[table]] for it, she found she could
-cal:tortoise	… your paw, and when you meet a [[Tortoise]] you must shell him till he
-cal:tortoise	… ‘A [[Tortoise]] can’t curl himself up,’ Mother Jaguar
-cal:tree	… climbed to the top of a palm [[tree]] with nothing on but his hat,
-cal:whale	… Then the [[Whale]] stood up on his tail and
--	He was gray also, from his long [[beard]] to his rough boots.
--	He [[ducked]] his head under the low beam.
--	The sky [[clouded]] over before noon.
-cal:duck	The [[ducks]] swam across the pond.
+-	Gun after gun was [[fired]] over him.
+shape:fish	The [[fishes]] swam under the bridge all day.
