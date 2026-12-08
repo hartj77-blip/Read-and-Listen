@@ -1,10 +1,10 @@
 'use strict';
-/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and Christmas fir boughs with lights, drawn in code (nothing to
+/* Holiday scenes for the videos: falling snow, Hanukkah candles that light one by one, and a string of Christmas lights, drawn in code (nothing to
    license), and a real fire in a real fireplace, from public-domain film (FOOTAGE below). The page and its words sit on a calm paper panel in front, so reading stays easy.
 
    drawScene(ctx, w, h, t, o) paints one frame at video time t (seconds). It is a pure function of t, so every
    frame is the same on every run and the scene follows the video clock like everything else.
-   o: { scene: 'snow' | 'candles' | 'boughs', lit: 0..9 candles lit (candles only), ground: true/false }
+   o: { scene: 'snow' | 'candles' | 'lights', lit: 0..9 candles lit (candles only), ground: true/false }
    It is passed into the page as source text, so it must not use anything from outside its own body. */
 
 function drawScene(ctx, w, h, t, o) {
@@ -80,74 +80,29 @@ function drawScene(ctx, w, h, t, o) {
     }
   }
 
-  else if (o.scene === 'boughs') {
-    // Christmas: fir sprays gathered at the top corners, along the top and down both sides, strung with small
-    // warm-white lights. The sprays are painted once (they don't move) and kept with the canvas; only the lights
-    // shimmer. A spray is a twig that curves a little, with side twigs, and smaller ones off those, all covered in
-    // short needles pointing every way, so it looks full rather than flat; a soft shadow sets it off the wall.
-    let C = ctx.canvas.__boughs;
-    if (!C || C.w !== w || C.h !== h) {
-      const r = rnd(29), cv = new OffscreenCanvas(w, h), g = cv.getContext('2d');
-      const tree = new OffscreenCanvas(w, h), b = tree.getContext('2d');
-      b.lineCap = 'round';
-      const DARK = ['#0d2e1c', '#113823', '#16422a'], MID = ['#1c4f31', '#235c39', '#2a6841'], LIGHT = ['#3b7d4c', '#4c8f58', '#6aa56a'];
-      const spots = [];
-      const spray = (x, y, a, len, depth) => {
-        let px = x, py = y, ang = a;
-        const curl = (r() - 0.5) * 0.004 / s, droop = Math.cos(a) * 0.0016 / s;
-        const kids = [];
-        for (let k = 0; k < len; k += 4.2 * s) {
-          const u = k / len, nx = px + Math.cos(ang) * 4.2 * s, ny = py + Math.sin(ang) * 4.2 * s;
-          b.strokeStyle = '#3b2a1c'; b.lineWidth = Math.max(1, (depth ? 2 : 3.6) * (1 - u * 0.7)) * s;
-          b.beginPath(); b.moveTo(px, py); b.lineTo(nx, ny); b.stroke();
-          px = nx; py = ny; ang += curl + droop * Math.abs(Math.cos(ang));
-          if (depth < 2 && k > 16 * s && r() < 0.24 && u < 0.85) kids.push([px, py, ang + (r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.35), len * (0.5 - u * 0.35) * (0.7 + r() * 0.5), depth + 1]);
-          if (depth < 2 && r() < 0.05) spots.push([px, py]);
-          // needles: a ring of short ones round the twig, longer at the sides, shorter (foreshortened) in front
-          const nl = (depth ? 21 : 25) * s * (1 - u * 0.4);
-          for (let q = 0; q < 5; q++) {
-            const side = q % 2 ? 1 : -1, spread = q < 2 ? 0.8 + r() * 0.3 : q < 4 ? 0.4 + r() * 0.25 : (r() - 0.5) * 0.6;
-            const L = nl * (q < 2 ? 1 : q < 4 ? 0.75 : 0.4) * (0.75 + r() * 0.5), na = ang + side * spread;
-            const pal = q < 2 ? DARK : q < 4 ? MID : LIGHT;
-            b.strokeStyle = pal[(r() * 3) | 0]; b.lineWidth = (1.7 + r() * 0.8) * s;
-            const ex = px + Math.cos(na) * L, ey = py + Math.sin(na) * L;
-            b.beginPath(); b.moveTo(px, py); b.lineTo(ex, ey); b.stroke();
-            if (r() < 0.5) { b.strokeStyle = 'rgba(170,215,160,.55)'; b.lineWidth = 1 * s;
-              b.beginPath(); b.moveTo(px + (ex - px) * 0.5, py + (ey - py) * 0.5); b.lineTo(ex, ey); b.stroke(); }
-          }
-        }
-        for (const c of kids) spray(...c);
-      };
-      const J = v => (r() - 0.5) * v;
-      // top-left corner
-      for (let k = 0; k < 6; k++) spray(-40 * s + J(40 * s), -40 * s + J(40 * s), 0.25 + k * 0.2 + J(0.15), (360 + r() * 140) * s, 0);
-      // along the top, hanging sprays with gaps between
-      for (let x = 520 * s; x < w - 520 * s; x += 230 * s) spray(x + J(60 * s), -50 * s, Math.PI / 2 + (r() < 0.5 ? -1 : 1) * (1.05 + r() * 0.25), (250 + r() * 90) * s, 0);
-      // top-right corner
-      for (let k = 0; k < 7; k++) spray(w + 40 * s + J(40 * s), -40 * s + J(40 * s), Math.PI - 0.2 - k * 0.2 + J(0.15), (380 + r() * 150) * s, 0);
-      // down both sides
-      for (let y = 330 * s; y < h + 80 * s; y += 175 * s) {
-        spray(w + 40 * s, y + J(50 * s), Math.PI + 0.12 + J(0.35), (300 + r() * 110) * s, 0);
-        spray(-40 * s, y + 60 * s + J(50 * s), 0.12 + J(0.35), (270 + r() * 100) * s, 0);
-      }
-      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#efe7da'); bg.addColorStop(1, '#e4d9c6');
-      g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.save(); g.filter = `blur(${7 * s}px) brightness(0)`; g.globalAlpha = 0.28; g.drawImage(tree, 3 * s, 7 * s); g.restore();
-      g.drawImage(tree, 0, 0);
-      // the lights: on the sprays, not too close together
-      const bulbs = [];
-      for (const p of spots) if (bulbs.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 95 * s)) bulbs.push(p);
-      C = ctx.canvas.__boughs = { w, h, cv, bulbs };
+  else if (o.scene === 'lights') {
+    // Christmas: a simple string of warm-white lights, loosely draped across the top in three swags. The bulbs
+    // hang just below the wire and shimmer gently, each at its own pace.
+    const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#efe7da'); bg.addColorStop(1, '#e6dccb');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const swags = [[-20, 34, w / 3, 26, 64], [w / 3, 26, 2 * w / 3, 30, 72], [2 * w / 3, 30, w + 20, 36, 60]];
+    const pts = [];
+    for (const [x0, y0, x1, y1, sag] of swags)
+      for (let k = 0; k <= 60; k++) { const u = k / 60; pts.push([x0 + (x1 - x0) * u, (y0 + (y1 - y0) * u + sag * 4 * u * (1 - u)) * s]); }
+    ctx.strokeStyle = '#3a3128'; ctx.lineWidth = 2.2 * s; ctx.lineJoin = 'round';
+    ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    let acc = 0, n = 0;
+    for (let k = 1; k < pts.length; k++) {
+      acc += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      if (acc < 74 * s) continue;
+      acc = 0; const [x, y0] = pts[k], y = y0 + 12 * s, i = n++;
+      const tw = 0.8 + 0.2 * Math.sin(t * (0.9 + (i * 0.37) % 0.9) + i * 2.3);
+      ctx.fillStyle = '#3a3128'; ctx.fillRect(x - 3.5 * s, y0, 7 * s, 9 * s);                                  // socket
+      const gl = ctx.createRadialGradient(x, y + 6 * s, 0, x, y + 6 * s, 42 * s);
+      gl.addColorStop(0, 'rgba(255,214,120,.85)'); gl.addColorStop(0.25, 'rgba(255,190,80,.4)'); gl.addColorStop(1, 'rgba(255,180,60,0)');
+      ctx.globalAlpha = tw; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y + 6 * s, 42 * s, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.ellipse(x, y + 6 * s, 6.5 * s, 10 * s, 0, 0, 6.2832); ctx.fill();
     }
-    ctx.drawImage(C.cv, 0, 0);
-    C.bulbs.forEach(([x, y], i) => {
-      const tw = 0.78 + 0.22 * Math.sin(t * (0.9 + (i * 0.37) % 0.9) + i * 2.3);
-      const gl = ctx.createRadialGradient(x, y, 0, x, y, 44 * s);
-      gl.addColorStop(0, 'rgba(255,220,130,1)'); gl.addColorStop(0.2, 'rgba(255,190,70,.6)'); gl.addColorStop(1, 'rgba(255,170,50,0)');
-      ctx.globalAlpha = tw; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 44 * s, 0, 6.2832); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(x, y, 5.5 * s, 0, 6.2832); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
@@ -155,7 +110,7 @@ function drawScene(ctx, w, h, t, o) {
 // how the reader's panel sits in front of each scene (top, right, bottom, left): room at the bottom for the
 // menorah, and on the right for the fire
 const SCENE_INSET = { snow: [56, 80, 120, 80], fireplace: [48, 740, 48, 56], candles: [48, 120, 310, 120],
-                      menorah: [48, 56, 48, 820], boughs: [150, 170, 44, 170] };
+                      menorah: [48, 56, 48, 820], lights: [140, 48, 48, 48] };
 
 // Scenes that are film or photographs rather than drawing. The clip is cut from the source once (video/cache/footage), made into
 // a seamless loop (its last second fades into its first), moved right by `shift` pixels so the fire shows beside
