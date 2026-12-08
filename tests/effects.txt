@@ -712,10 +712,10 @@ shape:fire	… delight, Week-long the festive torches shall be [[burned,]] Music
 shape:fire	… little stories about children who had got [[burnt,]] and eaten up by wild beasts,
 shape:fire	… went in the nursery, and a light [[burned]] all night and through it all
 cal:fish	… But the [[trout]] was so displeased with the taste
-cal:fish	… First I’ll draw Daddy [[fishing.]]
+-	… First I’ll draw Daddy [[fishing.]]
 cal:fish	… go fishing and catch a dish of [[minnows]] for my dinner," said Mr. Jeremy
 cal:fish	… neatly spreads his claws, And welcomes little [[fishes]] in, With gently smiling jaws!"
-cal:fish	… squirrels got up very early and went [[fishing;]] they caught seven fat minnows as
+-	… squirrels got up very early and went [[fishing;]] they caught seven fat minnows as
 cal:grass	… I am thankful I am made of [[straw]] and cannot be easily damaged.
 cal:grass	… and held Toto in her arms, the [[straw]] covered them entirely.
 cal:grass	… fired, one heart of flame, Though broken [[reeds,]] had risen, and were men, They
@@ -815,3 +815,7 @@ cal:tortoise	… your paw, and when you meet a [[Tortoise]] you must shell him t
 cal:tortoise	… ‘A [[Tortoise]] can’t curl himself up,’ Mother Jaguar
 cal:tree	… climbed to the top of a palm [[tree]] with nothing on but his hat,
 cal:whale	… Then the [[Whale]] stood up on his tail and
+-	He was gray also, from his long [[beard]] to his rough boots.
+-	He [[ducked]] his head under the low beam.
+-	The sky [[clouded]] over before noon.
+cal:duck	The [[ducks]] swam across the pond.

@@ -396,6 +396,7 @@ const kids = (() => {
     }
     const l = lemma(w); if (!l) return null;
     const kind = LEX.get(l);
+    if (CAL[kind] && w !== l && !/s$/.test(w)) return null;   // a beard is not a bear, and ducked is not a duck: drawn things are nouns
     const mid = j > 0 && !/[.!?:"“”]$/.test(ws[j - 1] || '');
     if (mid && /^\p{Lu}\p{Ll}/u.test(core) && !['loud', 'sneeze'].includes(kind) && !CAL[kind]) return null;   // a name: Jack Sharp; but the Rabbit is a rabbit
     // neighbours in the same clause: nothing before the word if a clause just ended, nothing after if this word ends one
