@@ -67,6 +67,19 @@
   "added": 1796915347
  },
  {
+  "id": "tale_two_cities_librivox",
+  "title": "A Tale of Two Cities",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 53997.61,
+  "match": 0.949,
+  "gutenberg": 98,
+  "item": "tale_two_cities_librivox",
+  "lang": "en",
+  "chapters": 45,
+  "added": 1796916430
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
