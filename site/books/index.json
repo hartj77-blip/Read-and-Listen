@@ -289,6 +289,19 @@
   "added": 1796916947
  },
  {
+  "id": "gulliver_ld_librivox",
+  "title": "Gulliver's Travels",
+  "author": "Jonathan Swift",
+  "reader": "Lizzie Driver",
+  "duration": 41010.29,
+  "match": 0.944,
+  "gutenberg": 829,
+  "item": "gulliver_ld_librivox",
+  "lang": "en",
+  "chapters": 41,
+  "added": 1796919145
+ },
+ {
   "id": "herland_0806_librivox",
   "title": "Herland",
   "author": "Charlotte Perkins Gilman",
