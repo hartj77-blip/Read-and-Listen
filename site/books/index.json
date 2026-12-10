@@ -418,6 +418,19 @@
   "added": 1796590561
  },
  {
+  "id": "canterville_ghost_librivox",
+  "title": "The Canterville Ghost",
+  "author": "Oscar Wilde",
+  "reader": "David Barnes",
+  "duration": 4989.26,
+  "match": 0.956,
+  "gutenberg": 14522,
+  "item": "canterville_ghost_librivox",
+  "lang": "en",
+  "chapters": 8,
+  "added": 1796916981
+ },
+ {
   "id": "country_of_the_blind_wells",
   "title": "The Country of the Blind",
   "author": "H. G. Wells",
