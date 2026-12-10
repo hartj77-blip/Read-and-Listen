@@ -1028,6 +1028,19 @@
   "added": 1796915775
  },
  {
+  "id": "mysterious_island_ms_librivox",
+  "title": "The Mysterious Island",
+  "author": "Jules Verne",
+  "reader": "Mark F. Smith",
+  "duration": 79106.93,
+  "match": 0.958,
+  "gutenberg": 1268,
+  "item": "mysterious_island_ms_librivox",
+  "lang": "en",
+  "chapters": 62,
+  "added": 1796920900
+ },
+ {
   "id": "mystery_yellow_room_0901_librivox",
   "title": "The Mystery of the Yellow Room",
   "author": "Gaston Leroux",
