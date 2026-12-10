@@ -444,6 +444,19 @@
   "added": 1796606322
  },
  {
+  "id": "moby_dick_librivox",
+  "title": "Moby Dick, or the Whale",
+  "author": "Herman Melville",
+  "reader": "Stewart Wills",
+  "duration": 88690.81,
+  "match": 0.94,
+  "gutenberg": 2701,
+  "item": "moby_dick_librivox",
+  "lang": "en",
+  "chapters": 140,
+  "added": 1796919315
+ },
+ {
   "id": "omnilingual_librivox",
   "title": "Omnilingual",
   "author": "H. Beam Piper",
