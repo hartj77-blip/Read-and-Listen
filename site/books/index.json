@@ -302,6 +302,19 @@
   "added": 1796669246
  },
  {
+  "id": "amateur_cracksman_librivox",
+  "title": "The Amateur Cracksman",
+  "author": "E.W. Hornung",
+  "reader": "Kristin Hughes",
+  "duration": 19529.38,
+  "match": 0.96,
+  "gutenberg": 706,
+  "item": "amateur_cracksman_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796915855
+ },
+ {
   "id": "boxcarchildren_1310_librivox",
   "title": "The Box-Car Children",
   "author": "Gertrude Chandler Warner",
