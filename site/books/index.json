@@ -1011,5 +1011,18 @@
   "lang": "en",
   "chapters": 13,
   "added": 1796915531
+ },
+ {
+  "id": "wuthering_heights_rg_librivox",
+  "title": "Wuthering Heights (Solo Version)",
+  "author": "Emily Bronte",
+  "reader": "Ruth Golding",
+  "duration": 53338.02,
+  "match": 0.94,
+  "gutenberg": 768,
+  "item": "wuthering_heights_rg_librivox",
+  "lang": "en",
+  "chapters": 34,
+  "added": 1796917405
  }
 ]
