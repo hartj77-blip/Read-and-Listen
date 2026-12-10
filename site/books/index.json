@@ -601,6 +601,19 @@
   "added": 1796658214
  },
  {
+  "id": "scarlet_pimpernel_ks_librivox",
+  "title": "The Scarlet Pimpernel",
+  "author": "Baroness Emmuska Orczy",
+  "reader": "Karen Savage",
+  "duration": 28162.4,
+  "match": 0.94,
+  "gutenberg": 60,
+  "item": "scarlet_pimpernel_ks_librivox",
+  "lang": "en",
+  "chapters": 31,
+  "added": 1796916740
+ },
+ {
   "id": "sign_of_four_librivox",
   "title": "The Sign of the Four",
   "author": "Arthur Conan Doyle",
