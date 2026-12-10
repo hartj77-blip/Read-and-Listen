@@ -1195,6 +1195,19 @@
   "added": 1796614537
  },
  {
+  "id": "three_men_boat_librivox",
+  "title": "Three Men in a Boat (To Say Nothing of the Dog)",
+  "author": "Jerome K. Jerome",
+  "reader": "",
+  "duration": 23929.1,
+  "match": 0.955,
+  "gutenberg": 308,
+  "item": "three_men_boat_librivox",
+  "lang": "en",
+  "chapters": 20,
+  "added": 1796919136
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
