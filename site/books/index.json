@@ -690,6 +690,19 @@
   "added": 1796915378
  },
  {
+  "id": "being_earnest_librivox",
+  "title": "The Importance of Being Earnest",
+  "author": "Oscar Wilde",
+  "reader": "John Gonzalez",
+  "duration": 8282.04,
+  "match": 0.891,
+  "gutenberg": 844,
+  "item": "being_earnest_librivox",
+  "lang": "en",
+  "chapters": 4,
+  "added": 1796918768
+ },
+ {
   "id": "invisible_man_librivox",
   "title": "The Invisible Man",
   "author": "H.G. Wells",
