@@ -690,6 +690,19 @@
   "added": 1796658197
  },
  {
+  "id": "robinson_crusoe_librivox",
+  "title": "The Life and Strange Surprising Adventures of Robinson Crusoe of York, Mariner",
+  "author": "Daniel Defoe",
+  "reader": "Denny Sayers",
+  "duration": 50114.54,
+  "match": 0.964,
+  "gutenberg": 521,
+  "item": "robinson_crusoe_librivox",
+  "lang": "en",
+  "chapters": 21,
+  "added": 1796918060
+ },
+ {
   "id": "lost_world_mfs_librivox",
   "title": "The Lost World",
   "author": "Arthur Conan Doyle",
