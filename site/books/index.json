@@ -523,6 +523,19 @@
   "added": 1796658214
  },
  {
+  "id": "sign_of_four_librivox",
+  "title": "The Sign of the Four",
+  "author": "Arthur Conan Doyle",
+  "reader": "Robin Cotter",
+  "duration": 15445.52,
+  "match": 0.966,
+  "gutenberg": 2097,
+  "item": "sign_of_four_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796915601
+ },
+ {
   "id": "the_star_wells",
   "title": "The Star",
   "author": "H. G. Wells",
