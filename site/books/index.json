@@ -120,6 +120,19 @@
   "added": 1796614537
  },
  {
+  "id": "anne_greengables_librivox",
+  "title": "Anne of Green Gables",
+  "author": "Lucy Maud Montgomery",
+  "reader": "Karen Savage",
+  "duration": 31074.8,
+  "match": 0.967,
+  "gutenberg": 45,
+  "item": "anne_greengables_librivox",
+  "lang": "en",
+  "chapters": 38,
+  "added": 1796918898
+ },
+ {
   "id": "anthem_librivox",
   "title": "Anthem",
   "author": "Ayn Rand",
