@@ -534,6 +534,19 @@
   "added": 1796915775
  },
  {
+  "id": "mystery_yellow_room_0901_librivox",
+  "title": "The Mystery of the Yellow Room",
+  "author": "Gaston Leroux",
+  "reader": "",
+  "duration": 30142.48,
+  "match": 0.923,
+  "gutenberg": 1685,
+  "item": "mystery_yellow_room_0901_librivox",
+  "lang": "en",
+  "chapters": 29,
+  "added": 1796916387
+ },
+ {
   "id": "owl_and_pussycat_lear",
   "title": "The Owl and the Pussy-Cat",
   "author": "Edward Lear",
