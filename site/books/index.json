@@ -197,6 +197,19 @@
   "added": 1796607143
  },
  {
+  "id": "jane_eyre_ver03_0809_librivox",
+  "title": "Jane Eyre",
+  "author": "Charlotte Brontë",
+  "reader": "Elizabeth Klett",
+  "duration": 66998.99,
+  "match": 0.953,
+  "gutenberg": 1260,
+  "item": "jane_eyre_ver03_0809_librivox",
+  "lang": "en",
+  "chapters": 38,
+  "added": 1796916916
+ },
+ {
   "id": "journey_centre_earth_1108_librivox",
   "title": "Journey to the Centre of the Earth",
   "author": "Jules Verne",
