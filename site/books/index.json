@@ -107,6 +107,19 @@
   "added": 1796614537
  },
  {
+  "id": "anthem_librivox",
+  "title": "Anthem",
+  "author": "Ayn Rand",
+  "reader": "Chere Theriot",
+  "duration": 7920.22,
+  "match": 0.961,
+  "gutenberg": 1250,
+  "item": "anthem_librivox",
+  "lang": "en",
+  "chapters": 13,
+  "added": 1796917270
+ },
+ {
   "id": "beyond_lies_the_wub_dick",
   "title": "Beyond Lies the Wub",
   "author": "Philip K. Dick",
