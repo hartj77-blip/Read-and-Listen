@@ -989,6 +989,19 @@
   "added": 1796916387
  },
  {
+  "id": "odyssey_butler_librivox",
+  "title": "The Odyssey",
+  "author": "Homer",
+  "reader": "",
+  "duration": 42620.68,
+  "match": 0.949,
+  "gutenberg": 1727,
+  "item": "odyssey_butler_librivox",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796919814
+ },
+ {
   "id": "owl_and_pussycat_lear",
   "title": "The Owl and the Pussy-Cat",
   "author": "Edward Lear",
