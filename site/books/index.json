@@ -54,6 +54,19 @@
   "added": 1796765799
  },
  {
+  "id": "little_princess_krs",
+  "title": "A Little Princess",
+  "author": "Frances Hodgson Burnett",
+  "reader": "Karen Savage",
+  "duration": 20474.7,
+  "match": 0.953,
+  "gutenberg": 146,
+  "item": "little_princess_krs",
+  "lang": "en",
+  "chapters": 20,
+  "added": 1796918748
+ },
+ {
   "id": "princess_of_mars_librivox",
   "title": "A Princess of Mars",
   "author": "Edgar Rice Burroughs",
