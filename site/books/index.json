@@ -236,6 +236,19 @@
   "added": 1796614537
  },
  {
+  "id": "king_solomon_librivox",
+  "title": "King Solomon's Mines",
+  "author": "H. Rider Haggard",
+  "reader": "John Nicholson",
+  "duration": 35481.38,
+  "match": 0.947,
+  "gutenberg": 2166,
+  "item": "king_solomon_librivox",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796916941
+ },
+ {
   "id": "red_riding_hood_piper",
   "title": "Little Red Riding Hood",
   "author": "Watty Piper",
