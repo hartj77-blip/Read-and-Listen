@@ -237,6 +237,19 @@
   "added": 1796658158
  },
  {
+  "id": "little_women_0711_librivox",
+  "title": "Little Women",
+  "author": "Louisa May Alcott",
+  "reader": "",
+  "duration": 68396.88,
+  "match": 0.951,
+  "gutenberg": 514,
+  "item": "little_women_0711_librivox",
+  "lang": "en",
+  "chapters": 48,
+  "added": 1796916881
+ },
+ {
   "id": "max_und_moritz_librivox",
   "title": "Max und Moritz",
   "author": "Wilhelm Busch",
