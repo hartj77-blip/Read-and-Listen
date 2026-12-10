@@ -484,6 +484,19 @@
   "added": 1796916335
  },
  {
+  "id": "tom_sawyer_librivox",
+  "title": "The Adventures of Tom Sawyer",
+  "author": "Mark Twain",
+  "reader": "John Greenman",
+  "duration": 24382.46,
+  "match": 0.958,
+  "gutenberg": 74,
+  "item": "tom_sawyer_librivox",
+  "lang": "en",
+  "chapters": 37,
+  "added": 1796918468
+ },
+ {
   "id": "amateur_cracksman_librivox",
   "title": "The Amateur Cracksman",
   "author": "E.W. Hornung",
