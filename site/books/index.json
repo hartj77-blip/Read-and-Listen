@@ -854,6 +854,19 @@
   "added": 1796665028
  },
  {
+  "id": "turn_screw_librivox",
+  "title": "The Turn of the Screw",
+  "author": "Henry James",
+  "reader": "Nikolle Doolin",
+  "duration": 20611.55,
+  "match": 0.97,
+  "gutenberg": 209,
+  "item": "turn_screw_librivox",
+  "lang": "en",
+  "chapters": 25,
+  "added": 1796917228
+ },
+ {
   "id": "ugly_duckling_andersen",
   "title": "The Ugly Duckling",
   "author": "Hans Christian Andersen",
