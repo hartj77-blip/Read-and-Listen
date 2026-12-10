@@ -1160,6 +1160,19 @@
   "added": 1796665028
  },
  {
+  "id": "story_keller_librivox",
+  "title": "The Story of My Life",
+  "author": "Helen Keller",
+  "reader": "",
+  "duration": 13896.12,
+  "match": 0.959,
+  "gutenberg": 2397,
+  "item": "story_keller_librivox",
+  "lang": "en",
+  "chapters": 23,
+  "added": 1796920109
+ },
+ {
   "id": "three_little_pigs_librivox",
   "title": "The Story of the Three Little Pigs",
   "author": "L. Leslie Brooke",
