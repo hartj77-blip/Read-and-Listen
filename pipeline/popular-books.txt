@@ -35,7 +35,7 @@ count_monte_cristo_0711_librivox 1184
 treasure_island_ap_librivox 120
 three_musketeers_0712_librivox 1257
 robinson_crusoe_librivox 521
-swiss_family_robinson_librivox
+swiss_family_robinson_librivox 11703
 king_solomon_librivox 2166
 scarlet_pimpernel_ks_librivox 60
 39_steps_0807_librivox 558
@@ -91,7 +91,7 @@ raven 1065
 
 # Philosophy
 art_of_war_librivox 132
-meditations_0708_librivox 2680
+meditations_0708_librivox 15877
 prince_librivox 1232
 beyond_good_and_evil_librivox 4363
 walden_librivox 205
