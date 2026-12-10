@@ -445,6 +445,19 @@
   "added": 1796669246
  },
  {
+  "id": "adventures_pinocchio_librivox",
+  "title": "The Adventures of Pinocchio",
+  "author": "C. Collodi",
+  "reader": "",
+  "duration": 16551.48,
+  "match": 0.956,
+  "gutenberg": 500,
+  "item": "adventures_pinocchio_librivox",
+  "lang": "en",
+  "chapters": 36,
+  "added": 1796918205
+ },
+ {
   "id": "adventures_holmes",
   "title": "The Adventures of Sherlock Holmes",
   "author": "Sir Arthur Conan Doyle",
