@@ -106,6 +106,19 @@
   "added": 1796916430
  },
  {
+  "id": "huck_finn_librivox",
+  "title": "Adventures of Huckleberry Finn",
+  "author": "Mark Twain",
+  "reader": "Annie Coleman",
+  "duration": 38545.71,
+  "match": 0.917,
+  "gutenberg": 76,
+  "item": "huck_finn_librivox",
+  "lang": "en",
+  "chapters": 44,
+  "added": 1796919826
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
