@@ -496,6 +496,19 @@
   "added": 1796606322
  },
  {
+  "id": "meditations_0708_librivox",
+  "title": "Meditations",
+  "author": "Marcus Aurelius",
+  "reader": "",
+  "duration": 25146.59,
+  "match": 0.93,
+  "gutenberg": 15877,
+  "item": "meditations_0708_librivox",
+  "lang": "en",
+  "chapters": 14,
+  "added": 1796927777
+ },
+ {
   "id": "moby_dick_librivox",
   "title": "Moby Dick, or the Whale",
   "author": "Herman Melville",
