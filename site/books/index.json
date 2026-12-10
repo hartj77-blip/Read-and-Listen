@@ -417,6 +417,19 @@
   "added": 1796612348
  },
  {
+  "id": "hound_baskervilles_librivox",
+  "title": "The Hound of the Baskervilles",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "Laurie Anne",
+  "duration": 21184.99,
+  "match": 0.978,
+  "gutenberg": 2852,
+  "item": "hound_baskervilles_librivox",
+  "lang": "en",
+  "chapters": 16,
+  "added": 1796915378
+ },
+ {
   "id": "invisible_man_librivox",
   "title": "The Invisible Man",
   "author": "H.G. Wells",
