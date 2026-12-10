@@ -614,6 +614,19 @@
   "added": 1796915855
  },
  {
+  "id": "art_of_war_librivox",
+  "title": "The Art of War",
+  "author": "Sun Tzu",
+  "reader": "Moira Fogarty",
+  "duration": 4337.82,
+  "match": 0.929,
+  "gutenberg": 132,
+  "item": "art_of_war_librivox",
+  "lang": "en",
+  "chapters": 13,
+  "added": 1796919280
+ },
+ {
   "id": "boxcarchildren_1310_librivox",
   "title": "The Box-Car Children",
   "author": "Gertrude Chandler Warner",
