@@ -159,6 +159,19 @@
   "added": 1796658123
  },
  {
+  "id": "emma_solo_librivox",
+  "title": "Emma",
+  "author": "Jane Austen",
+  "reader": "Sherry Crowther",
+  "duration": 64978.26,
+  "match": 0.961,
+  "gutenberg": 158,
+  "item": "emma_solo_librivox",
+  "lang": "en",
+  "chapters": 55,
+  "added": 1796917278
+ },
+ {
   "id": "flatland_rg_librivox",
   "title": "Flatland: A Romance of Many Dimensions",
   "author": "Edwin Abbott Abbott",
