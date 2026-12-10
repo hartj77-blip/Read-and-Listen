@@ -1038,6 +1038,19 @@
   "added": 1796614537
  },
  {
+  "id": "wind_in_the_willows_collab_librivox",
+  "title": "The Wind in the Willows",
+  "author": "Kenneth Grahame",
+  "reader": "Peter Yearsley",
+  "duration": 23411.51,
+  "match": 0.953,
+  "gutenberg": 289,
+  "item": "wind_in_the_willows_collab_librivox",
+  "lang": "en",
+  "chapters": 12,
+  "added": 1796918342
+ },
+ {
   "id": "wizardofoz_pc_librivox",
   "title": "The Wonderful Wizard of Oz",
   "author": "L. Frank Baum",
