@@ -1265,6 +1265,19 @@
   "added": 1796916814
  },
  {
+  "id": "swiss_family_robinson_librivox",
+  "title": "The Swiss Family Robinson",
+  "author": "Johann David Wyss",
+  "reader": "Mark F. Smith",
+  "duration": 46105.13,
+  "match": 0.964,
+  "gutenberg": 11703,
+  "item": "swiss_family_robinson_librivox",
+  "lang": "en",
+  "chapters": 60,
+  "added": 1796921824
+ },
+ {
   "id": "benjamin_bunny_potter",
   "title": "The Tale of Benjamin Bunny",
   "author": "Beatrix Potter",
