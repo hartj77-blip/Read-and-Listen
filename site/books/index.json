@@ -1000,6 +1000,19 @@
   "added": 1796665028
  },
  {
+  "id": "uncle_toms_cabin_librivox",
+  "title": "Uncle Tom's Cabin",
+  "author": "Harriet Beecher Stowe",
+  "reader": "John Greenman",
+  "duration": 65216.71,
+  "match": 0.937,
+  "gutenberg": 203,
+  "item": "uncle_toms_cabin_librivox",
+  "lang": "en",
+  "chapters": 45,
+  "added": 1796917711
+ },
+ {
   "id": "war_worlds_solo_librivox",
   "title": "War of the Worlds",
   "author": "H.G. Wells",
