@@ -692,6 +692,19 @@
   "added": 1796919280
  },
  {
+  "id": "franklin_autobio_gg_librivox",
+  "title": "The Autobiography of Benjamin Franklin",
+  "author": "Benjamin Franklin, ed. Frank Woodworth Pine",
+  "reader": "Gary Gilberd",
+  "duration": 27049.3,
+  "match": 0.925,
+  "gutenberg": 20203,
+  "item": "franklin_autobio_gg_librivox",
+  "lang": "en",
+  "chapters": 26,
+  "added": 1796920097
+ },
+ {
   "id": "boxcarchildren_1310_librivox",
   "title": "The Box-Car Children",
   "author": "Gertrude Chandler Warner",
