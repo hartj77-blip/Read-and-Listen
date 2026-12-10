@@ -769,6 +769,19 @@
   "added": 1796916981
  },
  {
+  "id": "count_monte_cristo_0711_librivox",
+  "title": "The Count of Monte Cristo",
+  "author": "Alexandre Dumas",
+  "reader": "",
+  "duration": 199089.84,
+  "match": 0.926,
+  "gutenberg": 1184,
+  "item": "count_monte_cristo_0711_librivox",
+  "lang": "en",
+  "chapters": 117,
+  "added": 1796921944
+ },
+ {
   "id": "country_of_the_blind_wells",
   "title": "The Country of the Blind",
   "author": "H. G. Wells",
