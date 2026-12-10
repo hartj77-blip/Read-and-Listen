@@ -354,6 +354,19 @@
   "added": 1796665028
  },
  {
+  "id": "0_sense_and_sensibility_librivox",
+  "title": "Sense and Sensibility",
+  "author": "Jane Austen",
+  "reader": "Librivox",
+  "duration": 43890.34,
+  "match": 0.944,
+  "gutenberg": 161,
+  "item": "0_sense_and_sensibility_librivox",
+  "lang": "en",
+  "chapters": 50,
+  "added": 1796917005
+ },
+ {
   "id": "taras_bulba_gogol",
   "title": "Taras Bulba",
   "author": "Nikolai Vasilievich Gogol",
