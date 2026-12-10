@@ -431,6 +431,19 @@
   "added": 1796917356
  },
  {
+  "id": "railway_children_librivox",
+  "title": "Railway Children",
+  "author": "E. Nesbit",
+  "reader": "Karen Savage",
+  "duration": 18074.02,
+  "match": 0.955,
+  "gutenberg": 1874,
+  "item": "railway_children_librivox",
+  "lang": "en",
+  "chapters": 15,
+  "added": 1796918932
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
