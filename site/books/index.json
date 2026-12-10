@@ -495,6 +495,19 @@
   "added": 1796665028
  },
  {
+  "id": "memoirs_holmes_0709_librivox",
+  "title": "The Memoirs of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 30879.03,
+  "match": 0.959,
+  "gutenberg": 834,
+  "item": "memoirs_holmes_0709_librivox",
+  "lang": "en",
+  "chapters": 11,
+  "added": 1796915775
+ },
+ {
   "id": "owl_and_pussycat_lear",
   "title": "The Owl and the Pussy-Cat",
   "author": "Edward Lear",
