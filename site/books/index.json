@@ -133,6 +133,19 @@
   "added": 1796665028
  },
  {
+  "id": "blackbeauty_librivox",
+  "title": "Black Beauty: The Autobiography of a Horse",
+  "author": "Anna Sewell",
+  "reader": "",
+  "duration": 22517.0,
+  "match": 0.965,
+  "gutenberg": 271,
+  "item": "blackbeauty_librivox",
+  "lang": "en",
+  "chapters": 50,
+  "added": 1796918241
+ },
+ {
   "id": "dead_souls_0910_librivox1",
   "title": "Dead Souls",
   "author": "Nikolai Vasilievich Gogol, translated by D. J. Hogarth",
