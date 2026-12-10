@@ -54,6 +54,19 @@
   "added": 1796665028
  },
  {
+  "id": "studyinscarlet_0811_librivox",
+  "title": "A Study in Scarlet",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "Laurie Anne",
+  "duration": 15237.98,
+  "match": 0.967,
+  "gutenberg": 244,
+  "item": "studyinscarlet_0811_librivox",
+  "lang": "en",
+  "chapters": 15,
+  "added": 1796915347
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
