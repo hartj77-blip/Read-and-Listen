@@ -690,6 +690,19 @@
   "added": 1796665028
  },
  {
+  "id": "jungle_book_mh_0808_librivox",
+  "title": "The Jungle Book",
+  "author": "Rudyard Kipling",
+  "reader": "",
+  "duration": 18023.65,
+  "match": 0.934,
+  "gutenberg": 236,
+  "item": "jungle_book_mh_0808_librivox",
+  "lang": "en",
+  "chapters": 14,
+  "added": 1796918408
+ },
+ {
   "id": "land_time_forgot_rs_0808_librivox",
   "title": "The Land that Time Forgot",
   "author": "Edgar Rice Burroughs",
