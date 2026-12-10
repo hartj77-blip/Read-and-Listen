@@ -926,6 +926,19 @@
   "added": 1796916740
  },
  {
+  "id": "secret_garden_librivox",
+  "title": "The Secret Garden",
+  "author": "Frances Hodgson Burnett",
+  "reader": "Kara Shallenberg",
+  "duration": 32919.33,
+  "match": 0.951,
+  "gutenberg": 113,
+  "item": "secret_garden_librivox",
+  "lang": "en",
+  "chapters": 27,
+  "added": 1796919073
+ },
+ {
   "id": "sign_of_four_librivox",
   "title": "The Sign of the Four",
   "author": "Arthur Conan Doyle",
