@@ -496,6 +496,19 @@
   "added": 1796658139
  },
  {
+  "id": "dorian_gray_librivox",
+  "title": "The Picture of Dorian Gray",
+  "author": "Oscar Wilde",
+  "reader": "John Gonzalez",
+  "duration": 22299.3,
+  "match": 0.887,
+  "gutenberg": 174,
+  "item": "dorian_gray_librivox",
+  "lang": "en",
+  "chapters": 14,
+  "added": 1796915596
+ },
+ {
   "id": "pied_piper_browning",
   "title": "The Pied Piper of Hamelin",
   "author": "William Patten",
