@@ -654,6 +654,19 @@
   "added": 1796658114
  },
  {
+  "id": "jekyll_and_hyde_klh_0904_librivox",
+  "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+  "author": "Robert Louis Stevenson",
+  "reader": "Kristin Hughes",
+  "duration": 10193.74,
+  "match": 0.965,
+  "gutenberg": 43,
+  "item": "jekyll_and_hyde_klh_0904_librivox",
+  "lang": "en",
+  "chapters": 10,
+  "added": 1796916814
+ },
+ {
   "id": "benjamin_bunny_potter",
   "title": "The Tale of Benjamin Bunny",
   "author": "Beatrix Potter",
