@@ -366,6 +366,19 @@
   "added": 1796915630
  },
  {
+  "id": "peter_pan_0707_librivox",
+  "title": "Peter Pan",
+  "author": "J. M. Barrie",
+  "reader": "Librivox",
+  "duration": 18255.83,
+  "match": 0.956,
+  "gutenberg": 16,
+  "item": "peter_pan_0707_librivox",
+  "lang": "en",
+  "chapters": 17,
+  "added": 1796917998
+ },
+ {
   "id": "pride_and_prejudice_librivox",
   "title": "Pride and Prejudice",
   "author": "Jane Austen",
