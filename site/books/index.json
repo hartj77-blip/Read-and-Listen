@@ -705,6 +705,19 @@
   "added": 1796920097
  },
  {
+  "id": "blue_fairy_book_0707_librivox",
+  "title": "The Blue Fairy Book",
+  "author": "Andrew Lang",
+  "reader": "",
+  "duration": 50864.48,
+  "match": 0.954,
+  "gutenberg": 503,
+  "item": "blue_fairy_book_0707_librivox",
+  "lang": "en",
+  "chapters": 41,
+  "added": 1796920366
+ },
+ {
   "id": "boxcarchildren_1310_librivox",
   "title": "The Box-Car Children",
   "author": "Gertrude Chandler Warner",
