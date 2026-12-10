@@ -146,6 +146,19 @@
   "added": 1796917270
  },
  {
+  "id": "beowulf_te_librivox",
+  "title": "Beowulf",
+  "author": "Unknown",
+  "reader": "",
+  "duration": 9970.49,
+  "match": 0.881,
+  "gutenberg": 981,
+  "item": "beowulf_te_librivox",
+  "lang": "en",
+  "chapters": 14,
+  "added": 1796919266
+ },
+ {
   "id": "beyond_lies_the_wub_dick",
   "title": "Beyond Lies the Wub",
   "author": "Philip K. Dick",
