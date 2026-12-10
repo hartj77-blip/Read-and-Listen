@@ -198,6 +198,19 @@
   "added": 1796658123
  },
  {
+  "id": "dracula_librivox",
+  "title": "Dracula",
+  "author": "Bram Stoker",
+  "reader": "",
+  "duration": 59481.96,
+  "match": 0.944,
+  "gutenberg": 345,
+  "item": "dracula_librivox",
+  "lang": "en",
+  "chapters": 28,
+  "added": 1796919099
+ },
+ {
   "id": "emma_solo_librivox",
   "title": "Emma",
   "author": "Jane Austen",
