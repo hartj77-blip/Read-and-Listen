@@ -178,6 +178,13 @@ Gutenberg text each one was read from (all checked at 93–98% word match). The 
 `pipeline/seed.sh` once to queue a sync for each book that isn't in the catalog yet. The books then
 publish themselves one by one, like any other request.
 
+[`pipeline/popular-books.txt`](pipeline/popular-books.txt) adds 72 of the most popular public-domain books, a
+few from each genre: classics, romance, mystery, adventure, horror, science fiction, fantasy, children's, fairy
+tales, humour, poetry and epics, philosophy, and science, history and lives. For each genre they are the
+most-downloaded LibriVox recordings on archive.org that aren't in the catalog yet, each paired with the
+Gutenberg text (and translation) it was read from. Queue them with `pipeline/seed.sh pipeline/popular-books.txt`.
+A book that matches less than 80% is not published, as with any request.
+
 ## Credits and thanks
 
 ReadListn stands on the work of three free libraries, and we're grateful to all of them:
