@@ -1069,6 +1069,19 @@
   "added": 1796658214
  },
  {
+  "id": "prince_librivox",
+  "title": "The Prince",
+  "author": "Nicolo Machiavelli; translated by W. K. Marriott",
+  "reader": "",
+  "duration": 21282.59,
+  "match": 0.948,
+  "gutenberg": 1232,
+  "item": "prince_librivox",
+  "lang": "en",
+  "chapters": 36,
+  "added": 1796919985
+ },
+ {
   "id": "raven",
   "title": "The Raven",
   "author": "Edgar Allan Poe",
