@@ -249,6 +249,19 @@
   "added": 1796665028
  },
  {
+  "id": "persuasion_0905_librivox",
+  "title": "Persuasion",
+  "author": "Jane Austen",
+  "reader": "",
+  "duration": 26144.21,
+  "match": 0.967,
+  "gutenberg": 105,
+  "item": "persuasion_0905_librivox",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796915630
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
