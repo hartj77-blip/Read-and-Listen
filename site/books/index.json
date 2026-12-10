@@ -740,6 +740,19 @@
   "added": 1796614537
  },
  {
+  "id": "treasure_island_ap_librivox",
+  "title": "Treasure Island",
+  "author": "Robert Louis Stevenson",
+  "reader": "Adrian Praetzellis",
+  "duration": 27162.28,
+  "match": 0.936,
+  "gutenberg": 120,
+  "item": "treasure_island_ap_librivox",
+  "lang": "en",
+  "chapters": 35,
+  "added": 1796916241
+ },
+ {
   "id": "20000_leagues_under_the_seas_librivox",
   "title": "Twenty Thousand Leagues Under the Sea",
   "author": "Jules Verne",
