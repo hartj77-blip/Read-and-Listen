@@ -366,6 +366,19 @@
   "added": 1796915630
  },
  {
+  "id": "pride_and_prejudice_librivox",
+  "title": "Pride and Prejudice",
+  "author": "Jane Austen",
+  "reader": "",
+  "duration": 47221.8,
+  "match": 0.958,
+  "gutenberg": 1342,
+  "item": "pride_and_prejudice_librivox",
+  "lang": "en",
+  "chapters": 61,
+  "added": 1796917356
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
