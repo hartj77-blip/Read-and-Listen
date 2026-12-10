@@ -911,6 +911,19 @@
   "added": 1796915378
  },
  {
+  "id": "illiad_0801_librivox3",
+  "title": "The Iliad",
+  "author": "Homer",
+  "reader": "",
+  "duration": 52197.38,
+  "match": 0.922,
+  "gutenberg": 2199,
+  "item": "illiad_0801_librivox3",
+  "lang": "en",
+  "chapters": 24,
+  "added": 1796921039
+ },
+ {
   "id": "being_earnest_librivox",
   "title": "The Importance of Being Earnest",
   "author": "Oscar Wilde",
