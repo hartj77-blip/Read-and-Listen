@@ -302,6 +302,19 @@
   "added": 1796669246
  },
  {
+  "id": "adventures_holmes",
+  "title": "The Adventures of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 37084.63,
+  "match": 0.967,
+  "gutenberg": 1661,
+  "item": "adventures_holmes",
+  "lang": "en",
+  "chapters": 15,
+  "added": 1796916335
+ },
+ {
   "id": "amateur_cracksman_librivox",
   "title": "The Amateur Cracksman",
   "author": "E.W. Hornung",
