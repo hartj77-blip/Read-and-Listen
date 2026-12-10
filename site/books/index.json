@@ -587,6 +587,19 @@
   "added": 1796658150
  },
  {
+  "id": "gods_of_mars_librivox",
+  "title": "The Gods of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 27720.12,
+  "match": 0.952,
+  "gutenberg": 64,
+  "item": "gods_of_mars_librivox",
+  "lang": "en",
+  "chapters": 23,
+  "added": 1796917767
+ },
+ {
   "id": "happyprinceothertales_1705_librivox",
   "title": "The Happy Prince and Other Tales",
   "author": "Oscar Wilde",
