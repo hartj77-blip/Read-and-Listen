@@ -730,6 +730,19 @@
   "added": 1796658139
  },
  {
+  "id": "phantom6_librivox",
+  "title": "The Phantom of the Opera",
+  "author": "Gaston Leroux",
+  "reader": "",
+  "duration": 33041.55,
+  "match": 0.937,
+  "gutenberg": 175,
+  "item": "phantom6_librivox",
+  "lang": "en",
+  "chapters": 30,
+  "added": 1796917897
+ },
+ {
   "id": "dorian_gray_librivox",
   "title": "The Picture of Dorian Gray",
   "author": "Oscar Wilde",
