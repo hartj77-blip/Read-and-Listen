@@ -808,6 +808,19 @@
   "added": 1796919333
  },
  {
+  "id": "divine_comedy_librivox",
+  "title": "The Divine Comedy",
+  "author": "Dante Alighieri",
+  "reader": "",
+  "duration": 44614.27,
+  "match": 0.924,
+  "gutenberg": 1004,
+  "item": "divine_comedy_librivox",
+  "lang": "en",
+  "chapters": 102,
+  "added": 1796921172
+ },
+ {
   "id": "emperors_new_clothes_andersen",
   "title": "The Emperor's New Clothes",
   "author": "Hans Christian Andersen",
