@@ -172,6 +172,19 @@
   "added": 1796665028
  },
  {
+  "id": "great_expectations_mfs_0812_librivox",
+  "title": "Great Expectations",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 73757.1,
+  "match": 0.957,
+  "gutenberg": 1400,
+  "item": "great_expectations_mfs_0812_librivox",
+  "lang": "en",
+  "chapters": 59,
+  "added": 1796916947
+ },
+ {
   "id": "herland_0806_librivox",
   "title": "Herland",
   "author": "Charlotte Perkins Gilman",
