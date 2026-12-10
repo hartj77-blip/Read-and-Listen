@@ -1283,6 +1283,19 @@
   "added": 1796916756
  },
  {
+  "id": "three_musketeers_0712_librivox",
+  "title": "The Three Musketeers",
+  "author": "Alexandre Dumas",
+  "reader": "",
+  "duration": 89422.47,
+  "match": 0.932,
+  "gutenberg": 1257,
+  "item": "three_musketeers_0712_librivox",
+  "lang": "en",
+  "chapters": 69,
+  "added": 1796920307
+ },
+ {
   "id": "time_machine_ms_librivox",
   "title": "The Time Machine",
   "author": "H. G. Wells",
