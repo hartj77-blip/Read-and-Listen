@@ -202,9 +202,9 @@ Gutenberg text each one was read from (all checked at 93–98% word match). The 
 `pipeline/seed.sh` once to queue a sync for each book that isn't in the catalog yet. The books then
 publish themselves one by one, like any other request.
 
-[`pipeline/popular-books.txt`](pipeline/popular-books.txt) lists 175 of the most popular public-domain books, by
+[`pipeline/popular-books.txt`](pipeline/popular-books.txt) lists 174 of the most popular public-domain books, by
 genre, in two batches. The first 72 are the most-downloaded LibriVox recordings on archive.org in each genre. The
-second 103 are the next most popular, with plays (Shakespeare), self-help and history, and books that have
+second 102 are the next most popular, with plays (Shakespeare), self-help and history, and books that have
 recently entered the US public domain (*The Great Gatsby*, *Winnie-the-Pooh*, *Mrs. Dalloway*, *The Sun Also
 Rises*). Each is paired with the Gutenberg text (and translation) it was read from; a line with no number lets the
 sync search for it. Queue them with `pipeline/seed.sh pipeline/popular-books.txt`.
