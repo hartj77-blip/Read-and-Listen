@@ -120,6 +120,47 @@ def librivox_item(ident):
     }
 
 
+# LibriVox catalog genre -> the site's genres (books/genres.json lists them; curate a book there to override)
+LV_GENRES = [
+    (r'detective|mystery|crime|suspense|espionage', 'Mystery'),
+    (r'romance', 'Romance'),
+    (r'horror|supernatural|gothic|ghost', 'Horror'),
+    (r'science fiction|dystopi', 'Science fiction'),
+    (r'fantas', 'Fantasy'),
+    (r'adventure|nautical|war & military fiction|westerns?', 'Adventure'),
+    (r"children", "Children's"),
+    (r'myth|legend|fairy|folk|epic', 'Fairy tales & myths'),
+    (r'humor|humour|satire|comed', 'Humour'),
+    (r'short stor|short works', 'Short stories'),
+    (r'poetry|poem|verse', 'Poetry'),
+    (r'\bdrama\b|\bplays?\b', 'Plays'),
+    (r'philosoph|self-help|religio|ethic', 'Philosophy'),
+    (r'history|biograph|memoir|autobiograph|letters|science(?! fiction)|nature|travel(?! fiction)|politic', 'History & lives'),
+    (r'christmas|holiday', 'Christmas & holidays'),
+    (r'classics|literary fiction|published 1[5-8]', 'Classics'),
+]
+
+
+def librivox_genres(ident, title):
+    """The site's genres for this recording, from the LibriVox catalog's genres for it. Best effort: [] if unknown."""
+    try:
+        t = re.sub(r'[:;(].*', '', title).strip()
+        d = json.loads(get('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&limit=50&title='
+                           + urllib.parse.quote('^' + t), timeout=60, tries=2))
+        names = next(([g['name'] for g in b.get('genres') or []] for b in d.get('books', [])
+                      if (b.get('url_iarchive') or '').rstrip('/').split('/')[-1] == ident), [])
+    except Exception as e:
+        log(f'   no LibriVox genres: {e}')
+        return []
+    out = []
+    for n in names:
+        for pat, g in LV_GENRES:
+            if re.search(pat, n, re.I) and g not in out:
+                out.append(g)
+    log(f"LibriVox genres {names} -> {out}")
+    return out
+
+
 def clock(v):
     """archive.org lengths come as seconds ("802.51") or clock time ("13:22", "1:02:03")."""
     try:
@@ -814,7 +855,7 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     words_total = sum(len(c['text'].split()) for c in cues)
     out = {
         'v': 1, 'id': book_id or ident, 'item': ident, 'title': item['title'], 'author': item['author'],
-        'reader': item['reader'], 'lang': lang,
+        'reader': item['reader'], 'lang': lang, 'genres': librivox_genres(ident, item['title']),
         'gutenberg': gid, 'duration': round(offset, 2), 'match': r['match'],
         'parts': parts, 'chapters': chapters,
         # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
@@ -836,11 +877,14 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
 
 def update_index():
     books = []
+    gf = BOOKS / 'genres.json'     # curated genres win over the ones the sync guessed from LibriVox
+    curated = json.loads(gf.read_text()).get('books', {}) if gf.exists() else {}
     for f in sorted(BOOKS.glob('*/book.json')):
         j = json.loads(f.read_text())
         books.append({k: j[k] for k in ('id', 'title', 'author', 'reader', 'duration', 'match', 'gutenberg')}
                      | {k: j[k] for k in ('item', 'cover') if j.get(k)}
-                     | {'lang': j.get('lang', 'en'), 'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
+                     | {'lang': j.get('lang', 'en'), 'genres': curated.get(j['id']) or j.get('genres') or [],
+                        'chapters': len(j['chapters']), 'added': int(f.stat().st_mtime)})
     prev = {}
     idx = BOOKS / 'index.json'
     if idx.exists():   # keep the first "added" time (git checkouts reset mtimes)

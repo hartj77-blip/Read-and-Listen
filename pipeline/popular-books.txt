@@ -101,3 +101,132 @@ as_a_man_thinketh_mc_librivox 4507
 origin_species_librivox
 franklin_autobio_gg_librivox 20203
 story_keller_librivox 2397
+
+# ---- Second batch (December 2026): the next most popular, and newly public-domain modern classics ----
+
+# Classics
+greatgatsby_2101_librivox 64317
+mrsdalloway_2111_librivox 71865
+sunalsorises_2202_librivox 67138
+this_side_paradise_librivox 805
+crime_and_punishment_0902_librivox 2554
+brothers_karamazov_1002_librivox 28054
+annakarenina_mas_1202_librivox
+oliver_twist_librivox 730
+david_copperfield_th_librivox 766
+scarlet_letter_0710 33
+age_of_innocence_librivox 541
+ethan_frome_0802_librivox 4517
+heart_of_darkness 219
+siddhartha_ap_librivox 2500
+metamorphosis_librivox
+hunchback_notre_dame_mn_libriox 2610
+middlemarch_version2_1310_librivox 145
+silas_marner_librivox 550
+tess_durbervilles_ap_0810_librivox 110
+return_native_librivox 122
+vanity_fair_librivox 599
+awakening_librivox 160
+room_view_ks_librivox 2641
+howards_end_librivox 2891
+
+# Romance
+northanger_abbey_librivox 121
+mansfield_park_librivox 141
+love_freindship_cs_librivox 1212
+madding_crowd_0807_librivox 27
+north_and_south_0709_librivox 4276
+agnes_grey_0906_librivox 767
+wildfell_hall_0712_librivox 969
+
+# Mystery and crime
+return_holmes_0708_librivox 108
+valleyoffear_1511_librivox 3289
+his_last_bow_version_3_1603_librivox 2350
+innocence_father_brown_librivox 204
+man_thursday_zach_librivox 1695
+woman_white_0811_librivox 583
+moonstone_0802_librivox 155
+lady_audleys_secret_ek_librivox 8954
+
+# Adventure
+around_the_world_in_eighty_days_0908_librivox 103
+kidnapped_0807_librivox 421
+white_fang_librivox 910
+sea_wolf_0907_librivox 1074
+twentyyearsafter_0904_librivox 1259
+man_iron_mask_ms_librivox 2759
+lastofthemohicans_0809_librivox 940
+merry_adventures_robin_hood_librivox 964
+tarzan_apes_mfs 78
+prisoner_of_zenda_librivox 95
+ivanhoe_0906_librivox 82
+captains_courageous_mfs_librivox 2186
+kim_ap_librivox 2226
+
+# Horror and gothic
+carmilla_s_lefanu_librivox 10007
+king_in_yellow_librivox 8492
+monkeys_paw_librivox 12122
+terror_mystery_0707_librivox 537
+
+# Science fiction
+moon_pool_1004_librivox 765
+food_of_the_gods_act 11696
+iron_heel_1007_librivox 1164
+
+# Children's and fantasy
+winniethepooh_2201_librivox 67098
+houseatpoohcorner_2402_librivox 73011
+looking-glass_librivox 12
+anne_avonlea 47
+anne_island 51
+pollyanna-1_pc_librivox 1450
+lord_fauntleroy_librivox 479
+rebecca_sunnybrook_0708_librivox 498
+treasure_seekers_solo_librivox 770
+fivechildren_librivox 778
+enchanted_castle_pe_librivox 3536
+princess_goblin_0907_librivox 708
+marvelous_land_of_oz_librivox 54
+ozma_of_oz_librivox 486
+justwilliam_dw_librivox 34414
+andersens_fairytales_librivox 1597
+reluctant_dragon_librivox
+
+# Humour
+connecticutyankee_librivox 86
+prince_and_pauper_librivox 1837
+innocents_abroad_librivox 3176
+life_mississippi_jg_librivox 245
+candide_librivox 19942
+
+# Plays
+romeo_and_juliet_librivox 1513
+hamlet_0911_librivox 1524
+macbeth_0810_librivox 1533
+midsummer_nights_dream_0806_librivox 1514
+
+# Poetry
+paradise_lost_08083_librivox 26
+prophet1_1901_librivox 58585
+
+# Philosophy and self-help
+pilgrims_progress_librivox 131
+the_consolation_of_philosophy_librivox 14328
+zarathustra_0809_librivox 1998
+antichrist_librivox_ 19322
+republic_version_2_1310_librivox 1497
+science_gettingrich_1005_librivox 59844
+acres_of_diamonds_1008_librivox 368
+game_of_life_0911_librivox 74878
+howtoliveon24hoursaday_1504_librivox 2274
+dream_psychology_librivox 15489
+art_public_speaking_1101_librivox 16317
+
+# History and lives
+communistmanifesto_librivox 61
+commonsense_gg_librivox 147
+souls_of_black_folk_librivox 408
+frederick-douglass_jf_librivox 23
+upfromslavery_0908_librivox 2376
