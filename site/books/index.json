@@ -938,6 +938,19 @@
   "added": 1796917767
  },
  {
+  "id": "greatgatsby_2101_librivox",
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "reader": "",
+  "duration": 20284.08,
+  "match": 0.973,
+  "gutenberg": 64317,
+  "item": "greatgatsby_2101_librivox",
+  "lang": "en",
+  "chapters": 9,
+  "added": 1796993714
+ },
+ {
   "id": "happyprinceothertales_1705_librivox",
   "title": "The Happy Prince and Other Tales",
   "author": "Oscar Wilde",
