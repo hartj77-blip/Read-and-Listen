@@ -8,3 +8,7 @@ video/out/
 video/youtube-client.json
 video/.youtube-token.json
 video/.drive-token.json
+site/book/
+site/genre/
+site/library/
+site/sitemap.xml

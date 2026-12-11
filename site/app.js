@@ -225,33 +225,70 @@ $('mine').addEventListener('click', e => {
   }
 });
 
-/* ---------- catalog: every book anyone has synced ---------- */
-let catQ = '', catLang = store.get('catLang') || 'all';
+/* ---------- catalog: every book anyone has synced, browsable by genre ---------- */
+// genres come with each book in index.json; books/genres.json gives their order (and is where they are curated)
+let catQ = '', catLang = store.get('catLang') || 'all', catGenre = 'all', genreOrder = [], genreOf = {};
+const genreSlug = g => g.toLowerCase().replace(/['’]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+async function loadGenres() {
+  if (genreOrder.length) return;
+  try { const j = await (await fetch('books/genres.json', { cache: 'no-cache' })).json(); genreOrder = j.order || []; genreOf = j.books || {}; } catch (e) {}
+}
 async function showCatalog() {
   const el = $('catalog');
-  await kids.loadList();
+  await Promise.all([kids.loadList(), loadGenres()]);
   if (!library.length) $('catList').innerHTML = '<p class="empty">Loading…</p>';
   await loadLibrary();
-  if (route().view !== 'catalog') return;
+  const r = route();
+  if (r.view !== 'catalog') return;
+  catGenre = r.genre ? ([...genreOrder, ...library.flatMap(b => b.genres || [])].find(g => genreSlug(g) === r.genre) || 'all') : 'all';
   $('catCount').textContent = `${library.length} book${library.length === 1 ? '' : 's'}, synced by everyone who uses this site. Adding one is instant.`;
   renderCatalog();
   void el;
 }
+// no genre chosen: one shelf per genre, scrolling sideways; a genre (#/catalog/<genre>) or a search: every match
 function renderCatalog() {
   const q = catQ.trim().toLowerCase(), mine = new Set(shelfIds());
   const langs = [...new Set(library.map(b => b.lang || 'en'))];
   if (!langs.includes(catLang)) catLang = 'all';
   $('catLangs').hidden = langs.length < 2;
   $('catLangs').innerHTML = ['all', ...langs.sort()].map(l => `<button data-l="${l}" class="${l === catLang ? 'on' : ''}">${l === 'all' ? 'All languages' : esc(LANGS[l]?.[0] || l)}</button>`).join('');
-  const list = library.filter(b => (catLang === 'all' || (b.lang || 'en') === catLang) && (!q || (b.title + ' ' + b.author + ' ' + (b.reader || '')).toLowerCase().includes(q)))
-    .sort((a, b) => (b.added || 0) - (a.added || 0) || a.title.localeCompare(b.title));
-  $('catList').innerHTML = list.length ? '<div class="shelf">' + list.map(b => `<div class="slot"><a class="book" href="#/read/${encodeURIComponent(b.id)}">
+  library.forEach(b => { if (genreOf[b.id]) b.genres = genreOf[b.id]; });   // curated genres, even before the index is rebuilt
+  const inLang = library.filter(b => catLang === 'all' || (b.lang || 'en') === catLang);
+  const of = g => inLang.filter(b => (b.genres || []).includes(g));
+  const count = {};
+  inLang.forEach(b => (b.genres || []).forEach(g => { count[g] = (count[g] || 0) + 1; }));
+  const genres = [...genreOrder.filter(g => count[g]), ...Object.keys(count).filter(g => !genreOrder.includes(g)).sort()];
+  if (catGenre !== 'all' && !count[catGenre]) catGenre = 'all';
+  $('catGenre').innerHTML = `<option value="">${catGenre === 'all' ? 'Jump to a genre…' : 'All genres'}</option>` + genres.map(g =>
+    `<option value="${genreSlug(g)}"${g === catGenre ? ' selected' : ''}>${esc(g)} (${count[g]})</option>`).join('');
+  $('catGenre').hidden = !genres.length;
+  const plain = t => t.replace(/^['‘’"]*(the|a|an)\s+/i, '').replace(/^['‘’"]+/, '');
+  const newest = (a, b) => (b.added || 0) - (a.added || 0) || plain(a.title).localeCompare(plain(b.title));
+  const tag = b => `${langTag(b.lang)}${kids.bandOf(b.id) ? `<span class="lang kidtag">Kids ${kids.bandOf(b.id) === 'baby' ? '0–3' : kids.bandOf(b.id).replace('-', '–')}</span>` : ''}`;
+  const slot = b => `<div class="slot"><a class="book" href="#/read/${encodeURIComponent(b.id)}">
       <img class="cover" src="${coverFor(b)}" alt="" loading="lazy"><div class="t">${esc(b.title)}</div>
-      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small>${langTag(b.lang)}${kids.bandOf(b.id) ? `<span class="lang kidtag">Kids ${kids.bandOf(b.id) === 'baby' ? '0–3' : kids.bandOf(b.id).replace('-', '–')}</span>` : ''}</a>
-      ${mine.has(b.id) ? '<span class="added">✓ On my shelf</span>' : `<button class="add" data-add="${esc(b.id)}">Add</button>`}</div>`).join('') + '</div>'
-    : `<p class="empty">${q ? `Nothing in the catalog matches “${esc(catQ)}”. <a href="#/find">Search LibriVox</a> instead.` : 'The catalog is empty so far.'}</p>`;
+      <small>${esc(b.author)}</small><small>${fmtLong(b.duration)}${b.reader ? ' · ' + esc(b.reader) : ''}</small>${tag(b)}</a>
+      ${mine.has(b.id) ? '<span class="added">✓ On my shelf</span>' : `<button class="add" data-add="${esc(b.id)}">Add</button>`}</div>`;
+  if (catGenre === 'all' && !q && genres.length) {
+    const row = (title, bs, slug) => `<section class="genrerow" id="g-${slug}"><h3>${esc(title)}${slug !== 'new' ? ` <a href="#/catalog/${slug}">See all ${bs.length} ›</a>` : ''}</h3>
+      <div class="strip">${bs.slice(0, 12).map(b => `<a class="sbook" href="#/read/${encodeURIComponent(b.id)}"><img class="cover" src="${coverFor(b)}" alt="" loading="lazy"><span class="t">${esc(b.title)}</span><small>${esc(b.author)}</small></a>`).join('')}</div></section>`;
+    const other = inLang.filter(b => !(b.genres || []).length);
+    $('catList').innerHTML = row('Recently added', [...inLang].sort(newest), 'new')
+      + genres.map(g => row(g, of(g).sort(newest), genreSlug(g))).join('')
+      + (other.length ? row('Other books', other.sort(newest), 'other') : '');
+    return;
+  }
+  const list = (catGenre === 'all' ? inLang : of(catGenre)).filter(b => !q || (b.title + ' ' + b.author + ' ' + (b.reader || '') + ' ' + (b.genres || []).join(' ')).toLowerCase().includes(q)).sort(newest);
+  const head = catGenre === 'all' ? '' : `<h3 class="genrehead"><a href="#/catalog" aria-label="All genres">‹</a> ${esc(catGenre)} <small>${list.length}</small></h3>`;
+  $('catList').innerHTML = head + (list.length ? '<div class="shelf">' + list.map(slot).join('') + '</div>'
+    : `<p class="empty">${q ? `Nothing in the catalog matches “${esc(catQ)}”. <a href="#/find">Search LibriVox</a> instead.` : 'The catalog is empty so far.'}</p>`);
 }
 $('catQ').oninput = () => { catQ = $('catQ').value; renderCatalog(); };
+$('catGenre').onchange = () => {
+  const v = $('catGenre').value, row = catGenre === 'all' && !catQ.trim() && v && $('g-' + v);
+  if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('catGenre').value = ''; }
+  else location.hash = '#/catalog' + (v ? '/' + v : '');
+};
 $('catLangs').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; catLang = b.dataset.l; store.set('catLang', catLang); renderCatalog(); };
 $('catList').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return;
   addToShelf(b.dataset.add); b.outerHTML = '<span class="added">✓ On my shelf</span>'; };
@@ -907,7 +944,7 @@ function route() {
   if (h.startsWith('read/')) return { view: 'read', id: decodeURIComponent(h.slice(5)) };
   if (h === 'kids' || h.startsWith('kids/')) return { view: 'kids', id: decodeURIComponent(h.slice(5)) };
   if (h.startsWith('find')) return { view: 'find' };
-  if (h.startsWith('catalog')) return { view: 'catalog' };
+  if (h.startsWith('catalog')) return { view: 'catalog', genre: decodeURIComponent(h.slice(8)) };
   if (h.startsWith('import/')) return { view: 'import', ids: h.slice(7).split(',').map(decodeURIComponent).filter(x => /^[\w.-]{1,120}$/.test(x)) };
   return { view: 'mine' };
 }

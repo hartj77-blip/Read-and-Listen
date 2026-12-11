@@ -8,7 +8,11 @@ It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is 
 **Everyone shares one catalog; everyone has their own shelf**
 
 - **Catalog**: every book anyone has synced. A synced book is the same for every listener, so it is only ever
-  synced once. Adding it to your shelf is instant.
+  synced once. Adding it to your shelf is instant. The Catalog opens on a shelf of recently added books and one
+  shelf per genre (classics, romance, mystery, adventure, horror, science fiction, fantasy, children's, fairy
+  tales & myths, humour, short stories, poetry, plays, philosophy, self-help, history & lives, Christmas &
+  holidays), each scrolling sideways with **See all** for the full list (`#/catalog/<genre>`); the dropdown beside
+  the filter jumps to a genre.
 - **My books**: your own shelf, kept in your browser along with your progress, speed, text size and theme.
   Playing a book puts it on your shelf; **Edit** removes books; **Copy library link** carries the shelf to
   another device.
@@ -162,10 +166,30 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
    Drive's `drive.file` permission, so it sees only the files and folder it made itself; the token stays in
    `video/.drive-token.json`.
 
+## Genres
+
+[`site/books/genres.json`](site/books/genres.json) holds the genre list (`order`, the order the shelves appear in)
+and each book's genres (`books`). Edit it to add, rename or regroup genres; a book can be in several. A newly synced
+book that isn't in it yet gets its genres from the LibriVox catalog's own genres for that recording, mapped onto
+the site's list (`LV_GENRES` in [`pipeline/sync.py`](pipeline/sync.py)) and stored as `genres` in its `book.json`;
+an entry in `genres.json` overrides them.
+
+## Search engines
+
+The app lives behind `#/` links, which search engines don't index. So every deploy runs
+[`pipeline/seo.py`](pipeline/seo.py) on the site before publishing it, which writes plain pages they can read:
+`book/<id>/` for each book (title, author, reader, length, genres, chapters and its opening lines, with
+schema.org `Audiobook` data), `genre/<genre>/` for each genre, `library/` with every book, and `sitemap.xml`. Each
+links into the app. It also puts a "Browse free audiobooks by genre" list of links on the home page, whose
+title, description, keywords and social-sharing tags are in [`site/index.html`](site/index.html). To be listed
+sooner, add the site to [Google Search Console](https://search.google.com/search-console) and submit
+`https://hartj77-blip.github.io/Read-and-Listen/sitemap.xml` (a project site can't use its own `robots.txt`).
+Run it locally on a copy: `cp -r site /tmp/s && python3 pipeline/seo.py /tmp/s --base http://localhost:8000/`.
+
 ## Book format (`book.json`)
 
 ```
-{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match",
+{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match", "genres",
   "parts":    [{ "url": archive.org mp3, "d": seconds, "t": part title }],
   "chapters": [{ "c": first cue index, "t": title }],
   "cues":     [[start (1/100 s), paragraph, heading 0/1, "sentence text", [word start offsets (1/100 s)]]] }
@@ -178,11 +202,12 @@ Gutenberg text each one was read from (all checked at 93–98% word match). The 
 `pipeline/seed.sh` once to queue a sync for each book that isn't in the catalog yet. The books then
 publish themselves one by one, like any other request.
 
-[`pipeline/popular-books.txt`](pipeline/popular-books.txt) adds 72 of the most popular public-domain books, a
-few from each genre: classics, romance, mystery, adventure, horror, science fiction, fantasy, children's, fairy
-tales, humour, poetry and epics, philosophy, and science, history and lives. For each genre they are the
-most-downloaded LibriVox recordings on archive.org that aren't in the catalog yet, each paired with the
-Gutenberg text (and translation) it was read from. Queue them with `pipeline/seed.sh pipeline/popular-books.txt`.
+[`pipeline/popular-books.txt`](pipeline/popular-books.txt) lists 174 of the most popular public-domain books, by
+genre, in two batches. The first 72 are the most-downloaded LibriVox recordings on archive.org in each genre. The
+second 102 are the next most popular, with plays (Shakespeare), self-help and history, and books that have
+recently entered the US public domain (*The Great Gatsby*, *Winnie-the-Pooh*, *Mrs. Dalloway*, *The Sun Also
+Rises*). Each is paired with the Gutenberg text (and translation) it was read from; a line with no number lets the
+sync search for it. Queue them with `pipeline/seed.sh pipeline/popular-books.txt`.
 A book that matches less than 80% is not published, as with any request.
 
 ## Credits and thanks

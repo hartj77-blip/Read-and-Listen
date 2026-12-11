@@ -7,8 +7,18 @@
 <meta name="theme-color" content="#15130f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Free LibriVox audiobooks with the Project Gutenberg text highlighted as it is read.">
-<title>Read &amp; Listen</title>
+<title>Read &amp; Listen – free audiobooks with the text highlighted as it's read</title>
+<meta name="description" content="Listen to free public-domain audiobooks and read along: each word of the book lights up as the LibriVox volunteer reads it. Classics, mystery, adventure, science fiction, fantasy, children's books and more. No account, no ads.">
+<meta name="keywords" content="free audiobooks, read along audiobooks, audiobook with text, read and listen, immersion reading, LibriVox, Project Gutenberg, public domain audiobooks, classic books online, learn to read, dyslexia reading aid, English learners, kids read along">
+<link rel="canonical" href="https://hartj77-blip.github.io/Read-and-Listen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Read &amp; Listen">
+<meta property="og:title" content="Read &amp; Listen – free audiobooks with read-along text">
+<meta property="og:description" content="Free public-domain audiobooks with every word highlighted as it is read. Classics, mystery, adventure, sci-fi, children's books and more.">
+<meta property="og:url" content="https://hartj77-blip.github.io/Read-and-Listen/">
+<meta property="og:image" content="https://hartj77-blip.github.io/Read-and-Listen/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Read & Listen","url":"https://hartj77-blip.github.io/Read-and-Listen/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free public-domain audiobooks from LibriVox with the Project Gutenberg text highlighted word by word as it is read."}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -34,7 +44,7 @@
   <div id="mine" class="pane"></div>
   <div id="catalog" class="pane" hidden>
     <div class="chips left" id="catLangs" hidden></div>
-    <div class="search"><input id="catQ" type="search" placeholder="Filter by title, author or reader" autocomplete="off" aria-label="Filter the catalog"></div>
+    <div class="search catbar"><input id="catQ" type="search" placeholder="Filter by title, author or reader" autocomplete="off" aria-label="Filter the catalog"><select id="catGenre" aria-label="Jump to a genre"></select></div>
     <p class="note" id="catCount"></p>
     <div id="catList"></div>
   </div>
@@ -51,6 +61,7 @@
       everyone else too. Limits: recordings up to 30 hours, 3 requests a day.</p>
     <div id="results"></div>
   </div>
+  <!-- seo:genres -->
   <footer class="thanks">
     <h2>Thank you</h2>
     <p>Read &amp; Listen is only possible because of three free libraries.</p>
