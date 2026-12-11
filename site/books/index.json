@@ -561,6 +561,19 @@
   "added": 1796919324
  },
  {
+  "id": "oliver_twist_librivox",
+  "title": "Oliver Twist",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 61366.8,
+  "match": 0.932,
+  "gutenberg": 730,
+  "item": "oliver_twist_librivox",
+  "lang": "en",
+  "chapters": 54,
+  "added": 1796996162
+ },
+ {
   "id": "omnilingual_librivox",
   "title": "Omnilingual",
   "author": "H. Beam Piper",
