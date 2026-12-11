@@ -1330,6 +1330,19 @@
   "added": 1796916814
  },
  {
+  "id": "sunalsorises_2202_librivox",
+  "title": "The Sun Also Rises",
+  "author": "Ernest Hemingway",
+  "reader": "",
+  "duration": 24189.91,
+  "match": 0.944,
+  "gutenberg": 67138,
+  "item": "sunalsorises_2202_librivox",
+  "lang": "en",
+  "chapters": 20,
+  "added": 1796993781
+ },
+ {
   "id": "swiss_family_robinson_librivox",
   "title": "The Swiss Family Robinson",
   "author": "Johann David Wyss",
