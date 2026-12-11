@@ -1546,6 +1546,19 @@
   "added": 1796614537
  },
  {
+  "id": "this_side_paradise_librivox",
+  "title": "This Side of Paradise",
+  "author": "F. Scott Fitzgerald",
+  "reader": "",
+  "duration": 32195.79,
+  "match": 0.939,
+  "gutenberg": 805,
+  "item": "this_side_paradise_librivox",
+  "lang": "en",
+  "chapters": 10,
+  "added": 1796994144
+ },
+ {
   "id": "three_men_boat_librivox",
   "title": "Three Men in a Boat (To Say Nothing of the Dog)",
   "author": "Jerome K. Jerome",
