@@ -187,7 +187,7 @@ A book that matches less than 80% is not published, as with any request.
 
 ## Credits and thanks
 
-ReadListn stands on the work of three free libraries, and we're grateful to all of them:
+Read & Listen stands on the work of three free libraries, and we're grateful to all of them:
 
 - **[LibriVox](https://librivox.org)**: volunteers record every audiobook here and release it into the
   public domain. If you enjoy a reading, think about [volunteering](https://librivox.org/pages/volunteer-for-librivox/).
@@ -196,7 +196,7 @@ ReadListn stands on the work of three free libraries, and we're grateful to all 
 - **[Internet Archive](https://archive.org)**: hosts the LibriVox recordings, and the player streams them straight
   from there. [Donate to the Internet Archive](https://archive.org/donate).
 
-The recordings and texts are public domain in the USA. ReadListn is not affiliated with LibriVox, Project
+The recordings and texts are public domain in the USA. Read & Listen is not affiliated with LibriVox, Project
 Gutenberg or the Internet Archive. Each book's reading options sheet links its exact recording and text.
 Gutenberg texts are used without the Project Gutenberg trademark header and licence, which the sync drops.
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
