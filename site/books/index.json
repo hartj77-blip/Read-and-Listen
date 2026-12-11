@@ -809,6 +809,19 @@
   "added": 1796669008
  },
  {
+  "id": "brothers_karamazov_1002_librivox",
+  "title": "The Brothers Karamazov",
+  "author": "Fyodor Dostoyevsky",
+  "reader": "",
+  "duration": 136570.62,
+  "match": 0.938,
+  "gutenberg": 28054,
+  "item": "brothers_karamazov_1002_librivox",
+  "lang": "en",
+  "chapters": 97,
+  "added": 1797000504
+ },
+ {
   "id": "call_of_the_wild",
   "title": "The Call of the Wild",
   "author": "Jack London",
