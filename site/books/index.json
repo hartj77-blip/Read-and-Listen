@@ -1157,6 +1157,23 @@
   "added": 1797046821
  },
  {
+  "id": "mansfield_park_librivox",
+  "title": "Mansfield Park",
+  "author": "Jane Austen",
+  "reader": "",
+  "duration": 57812.53,
+  "match": 0.965,
+  "gutenberg": 141,
+  "item": "mansfield_park_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 48,
+  "added": 1797060243
+ },
+ {
   "id": "max_und_moritz_librivox",
   "title": "Max und Moritz",
   "author": "Wilhelm Busch",
