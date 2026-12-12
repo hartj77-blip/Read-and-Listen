@@ -2720,6 +2720,24 @@
   "added": 1796919136
  },
  {
+  "id": "looking-glass_librivox",
+  "title": "Through the Looking-Glass",
+  "author": "Lewis Carroll",
+  "reader": "Brad Bush",
+  "duration": 11980.59,
+  "match": 0.954,
+  "gutenberg": 12,
+  "item": "looking-glass_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
+  "chapters": 12,
+  "added": 1797050977
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
