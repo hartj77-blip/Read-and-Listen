@@ -261,6 +261,22 @@
   "added": 1797052714
  },
  {
+  "id": "anne_avonlea",
+  "title": "Anne of Avonlea",
+  "author": "Lucy Maud Montgomery",
+  "reader": "",
+  "duration": 31698.52,
+  "match": 0.949,
+  "gutenberg": 47,
+  "item": "anne_avonlea",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 31,
+  "added": 1797053370
+ },
+ {
   "id": "anne_greengables_librivox",
   "title": "Anne of Green Gables",
   "author": "Lucy Maud Montgomery",
