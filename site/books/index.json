@@ -956,6 +956,22 @@
   "added": 1797047315
  },
  {
+  "id": "silas_marner_librivox",
+  "title": "Silas Marner",
+  "author": "George Eliot",
+  "reader": "",
+  "duration": 24387.92,
+  "match": 0.953,
+  "gutenberg": 550,
+  "item": "silas_marner_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 23,
+  "added": 1797047331
+ },
+ {
   "id": "taras_bulba_gogol",
   "title": "Taras Bulba",
   "author": "Nikolai Vasilievich Gogol",
