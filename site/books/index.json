@@ -1257,6 +1257,22 @@
   "added": 1796918932
  },
  {
+  "id": "rebecca_sunnybrook_0708_librivox",
+  "title": "Rebecca of Sunnybrook Farm",
+  "author": "Kate Douglas Wiggin",
+  "reader": "",
+  "duration": 28421.43,
+  "match": 0.944,
+  "gutenberg": 498,
+  "item": "rebecca_sunnybrook_0708_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 32,
+  "added": 1797052363
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
