@@ -601,6 +601,24 @@
   "added": 1796665028
  },
  {
+  "id": "his_last_bow_version_3_1603_librivox",
+  "title": "His Last Bow",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 25830.01,
+  "match": 0.96,
+  "gutenberg": 2350,
+  "item": "his_last_bow_version_3_1603_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 6,
+  "added": 1797048289
+ },
+ {
   "id": "howards_end_librivox",
   "title": "Howards End",
   "author": "E.M. Forster",
