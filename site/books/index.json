@@ -2933,6 +2933,23 @@
   "added": 1796665028
  },
  {
+  "id": "macbeth_0810_librivox",
+  "title": "The Tragedy of Macbeth",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 7901.52,
+  "match": 0.833,
+  "gutenberg": 1533,
+  "item": "macbeth_0810_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 29,
+  "added": 1797052457
+ },
+ {
   "id": "turn_screw_librivox",
   "title": "The Turn of the Screw",
   "author": "Henry James",
