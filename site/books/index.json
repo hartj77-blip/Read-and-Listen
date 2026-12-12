@@ -1650,6 +1650,22 @@
   "added": 1796665028
  },
  {
+  "id": "food_of_the_gods_act",
+  "title": "The Food of the Gods and How it Came to Earth",
+  "author": "H. G. Wells",
+  "reader": "Alex C. Telander",
+  "duration": 22605.74,
+  "match": 0.906,
+  "gutenberg": 11696,
+  "item": "food_of_the_gods_act",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 71,
+  "added": 1797051468
+ },
+ {
   "id": "giftofmagi",
   "title": "The Gift of the Magi",
   "author": "O. Henry",
