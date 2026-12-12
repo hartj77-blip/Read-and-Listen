@@ -1922,6 +1922,22 @@
   "added": 1797051468
  },
  {
+  "id": "game_of_life_0911_librivox",
+  "title": "The Game of Life and How to Play It",
+  "author": "Florence Scovel Shinn",
+  "reader": "Amy Conger",
+  "duration": 9672.52,
+  "match": 0.974,
+  "gutenberg": 74878,
+  "item": "game_of_life_0911_librivox",
+  "lang": "en",
+  "genres": [
+   "Self-help"
+  ],
+  "chapters": 10,
+  "added": 1797052866
+ },
+ {
   "id": "giftofmagi",
   "title": "The Gift of the Magi",
   "author": "O. Henry",
