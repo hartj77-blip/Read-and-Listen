@@ -547,6 +547,23 @@
   "added": 1797048900
  },
  {
+  "id": "fivechildren_librivox",
+  "title": "Five Children and It, by E. Nesbit",
+  "author": "E. Nesbit",
+  "reader": "Chapter",
+  "duration": 20331.58,
+  "match": 0.954,
+  "gutenberg": 778,
+  "item": "fivechildren_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 15,
+  "added": 1797052099
+ },
+ {
   "id": "flatland_rg_librivox",
   "title": "Flatland: A Romance of Many Dimensions",
   "author": "Edwin Abbott Abbott",
