@@ -1692,6 +1692,23 @@
   "added": 1796665028
  },
  {
+  "id": "man_thursday_zach_librivox",
+  "title": "The Man Who was Thursday, A Nightmare",
+  "author": "G.K. Chesterton",
+  "reader": "Zachary Brewster",
+  "duration": 21637.25,
+  "match": 0.967,
+  "gutenberg": 1695,
+  "item": "man_thursday_zach_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Adventure"
+  ],
+  "chapters": 17,
+  "added": 1797048365
+ },
+ {
   "id": "memoirs_holmes_0709_librivox",
   "title": "The Memoirs of Sherlock Holmes",
   "author": "Sir Arthur Conan Doyle",
