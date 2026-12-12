@@ -1105,6 +1105,22 @@
   "added": 1796917998
  },
  {
+  "id": "pollyanna-1_pc_librivox",
+  "title": "Pollyanna",
+  "author": "Eleanor H. Porter",
+  "reader": "Phil Chenevert",
+  "duration": 22024.99,
+  "match": 0.942,
+  "gutenberg": 1450,
+  "item": "pollyanna-1_pc_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 32,
+  "added": 1797051707
+ },
+ {
   "id": "pride_and_prejudice_librivox",
   "title": "Pride and Prejudice",
   "author": "Jane Austen",
