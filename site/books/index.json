@@ -448,6 +448,22 @@
   "added": 1797050458
  },
  {
+  "id": "commonsense_gg_librivox",
+  "title": "Common Sense",
+  "author": "Thomas Paine",
+  "reader": "Gary Gilberd",
+  "duration": 7820.17,
+  "match": 0.958,
+  "gutenberg": 147,
+  "item": "commonsense_gg_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 7,
+  "added": 1797052975
+ },
+ {
   "id": "crime_and_punishment_0902_librivox",
   "title": "Crime and Punishment",
   "author": "Fyodor Dostoyevsky (transl. Constance Garnett)",
