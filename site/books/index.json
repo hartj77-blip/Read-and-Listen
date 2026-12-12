@@ -735,6 +735,23 @@
   "added": 1796614537
  },
  {
+  "id": "kidnapped_0807_librivox",
+  "title": "Kidnapped",
+  "author": "Robert Louis Stevenson",
+  "reader": "Mark F. Smith",
+  "duration": 29885.78,
+  "match": 0.935,
+  "gutenberg": 421,
+  "item": "kidnapped_0807_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 34,
+  "added": 1797049325
+ },
+ {
   "id": "king_solomon_librivox",
   "title": "King Solomon's Mines",
   "author": "H. Rider Haggard",
