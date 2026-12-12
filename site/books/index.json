@@ -228,6 +228,23 @@
   "added": 1796614537
  },
  {
+  "id": "andersens_fairytales_librivox",
+  "title": "Andersen's Fairy Tales",
+  "author": "Hans Christian Andersen",
+  "reader": "",
+  "duration": 21074.66,
+  "match": 0.95,
+  "gutenberg": 1597,
+  "item": "andersens_fairytales_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
+  "chapters": 18,
+  "added": 1797052714
+ },
+ {
   "id": "anne_greengables_librivox",
   "title": "Anne of Green Gables",
   "author": "Lucy Maud Montgomery",
