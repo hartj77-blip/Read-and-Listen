@@ -1053,6 +1053,23 @@
   "added": 1797050315
  },
  {
+  "id": "life_mississippi_jg_librivox",
+  "title": "Life on the Mississippi",
+  "author": "Mark Twain",
+  "reader": "John Greenman",
+  "duration": 53630.15,
+  "match": 0.962,
+  "gutenberg": 245,
+  "item": "life_mississippi_jg_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives",
+   "Humour"
+  ],
+  "chapters": 62,
+  "added": 1797054045
+ },
+ {
   "id": "lord_fauntleroy_librivox",
   "title": "Little Lord Fauntleroy",
   "author": "Frances Hodgson Burnett",
