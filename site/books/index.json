@@ -397,6 +397,22 @@
   "added": 1796919107
  },
  {
+  "id": "ethan_frome_0802_librivox",
+  "title": "Ethan Frome",
+  "author": "Edith Wharton",
+  "reader": "Elizabeth Klett",
+  "duration": 11542.39,
+  "match": 0.955,
+  "gutenberg": 4517,
+  "item": "ethan_frome_0802_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 11,
+  "added": 1797047195
+ },
+ {
   "id": "flatland_rg_librivox",
   "title": "Flatland: A Romance of Many Dimensions",
   "author": "Edwin Abbott Abbott",
