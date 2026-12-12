@@ -2577,6 +2577,24 @@
   "added": 1796919985
  },
  {
+  "id": "prince_and_pauper_librivox",
+  "title": "The Prince and the Pauper",
+  "author": "Mark Twain",
+  "reader": "John Greenman",
+  "duration": 24953.09,
+  "match": 0.955,
+  "gutenberg": 1837,
+  "item": "prince_and_pauper_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Children's",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797052887
+ },
+ {
   "id": "princess_goblin_0907_librivox",
   "title": "The Princess and the Goblin",
   "author": "George MacDonald",
