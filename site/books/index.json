@@ -939,6 +939,23 @@
   "added": 1796917005
  },
  {
+  "id": "siddhartha_ap_librivox",
+  "title": "Siddhartha",
+  "author": "Hermann Hesse",
+  "reader": "Adrian Praetzellis",
+  "duration": 18372.65,
+  "match": 0.968,
+  "gutenberg": 2500,
+  "item": "siddhartha_ap_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Philosophy"
+  ],
+  "chapters": 13,
+  "added": 1797047315
+ },
+ {
   "id": "taras_bulba_gogol",
   "title": "Taras Bulba",
   "author": "Nikolai Vasilievich Gogol",
