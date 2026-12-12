@@ -986,6 +986,23 @@
   "added": 1796927777
  },
  {
+  "id": "middlemarch_version2_1310_librivox",
+  "title": "Middlemarch",
+  "author": "George Eliot",
+  "reader": "",
+  "duration": 126093.77,
+  "match": 0.955,
+  "gutenberg": 145,
+  "item": "middlemarch_version2_1310_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 88,
+  "added": 1797052251
+ },
+ {
   "id": "moby_dick_librivox",
   "title": "Moby Dick, or the Whale",
   "author": "Herman Melville",
