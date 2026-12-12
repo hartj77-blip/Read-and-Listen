@@ -1636,6 +1636,22 @@
   "added": 1796915855
  },
  {
+  "id": "antichrist_librivox_",
+  "title": "The Antichrist",
+  "author": "Friedrich Nietzsche",
+  "reader": "",
+  "duration": 14281.09,
+  "match": 0.965,
+  "gutenberg": 19322,
+  "item": "antichrist_librivox_",
+  "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
+  "chapters": 66,
+  "added": 1797053024
+ },
+ {
   "id": "art_of_war_librivox",
   "title": "The Art of War",
   "author": "Sun Tzu",
