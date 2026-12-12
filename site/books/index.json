@@ -2804,6 +2804,23 @@
   "added": 1796915531
  },
  {
+  "id": "winniethepooh_2201_librivox",
+  "title": "Winnie the Pooh",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 10469.9,
+  "match": 0.932,
+  "gutenberg": 67098,
+  "item": "winniethepooh_2201_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
+  "chapters": 12,
+  "added": 1797050777
+ },
+ {
   "id": "wuthering_heights_rg_librivox",
   "title": "Wuthering Heights (Solo Version)",
   "author": "Emily Bronte",
