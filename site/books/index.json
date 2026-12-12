@@ -1222,6 +1222,22 @@
   "added": 1796919324
  },
  {
+  "id": "frederick-douglass_jf_librivox",
+  "title": "Narrative of the Life of Frederick Douglass",
+  "author": "Frederick Douglass",
+  "reader": "Jeanette Ferguson",
+  "duration": 14601.72,
+  "match": 0.963,
+  "gutenberg": 23,
+  "item": "frederick-douglass_jf_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 15,
+  "added": 1797053791
+ },
+ {
   "id": "north_and_south_0709_librivox",
   "title": "North and South",
   "author": "Elizabeth Gaskell",
