@@ -1962,6 +1962,23 @@
   "added": 1797049834
  },
  {
+  "id": "moonstone_0802_librivox",
+  "title": "The Moonstone",
+  "author": "Wilkie Collins",
+  "reader": "Librivox",
+  "duration": 72558.58,
+  "match": 0.957,
+  "gutenberg": 155,
+  "item": "moonstone_0802_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics"
+  ],
+  "chapters": 68,
+  "added": 1797050745
+ },
+ {
   "id": "mysterious_island_ms_librivox",
   "title": "The Mysterious Island",
   "author": "Jules Verne",
