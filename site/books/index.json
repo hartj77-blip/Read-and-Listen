@@ -157,6 +157,23 @@
   "added": 1796919826
  },
  {
+  "id": "agnes_grey_0906_librivox",
+  "title": "Agnes Grey",
+  "author": "Anne Bronte",
+  "reader": "",
+  "duration": 24081.35,
+  "match": 0.95,
+  "gutenberg": 767,
+  "item": "agnes_grey_0906_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 25,
+  "added": 1797047658
+ },
+ {
   "id": "alices_adventures_1003",
   "title": "Alice's Adventures in Wonderland",
   "author": "Lewis Carroll",
