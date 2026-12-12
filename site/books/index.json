@@ -1936,6 +1936,24 @@
   "added": 1796919053
  },
  {
+  "id": "return_holmes_0708_librivox",
+  "title": "The Return of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 40032.05,
+  "match": 0.964,
+  "gutenberg": 108,
+  "item": "return_holmes_0708_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 13,
+  "added": 1797048985
+ },
+ {
   "id": "scarlet_letter_0710",
   "title": "The Scarlet Letter",
   "author": "Nathaniel Hawthorne",
