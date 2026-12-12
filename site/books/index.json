@@ -772,6 +772,22 @@
   "added": 1797048289
  },
  {
+  "id": "howtoliveon24hoursaday_1504_librivox",
+  "title": "How to Live on 24 Hours a Day",
+  "author": "Arnold Bennett",
+  "reader": "",
+  "duration": 5785.03,
+  "match": 0.956,
+  "gutenberg": 2274,
+  "item": "howtoliveon24hoursaday_1504_librivox",
+  "lang": "en",
+  "genres": [
+   "Self-help"
+  ],
+  "chapters": 14,
+  "added": 1797052695
+ },
+ {
   "id": "howards_end_librivox",
   "title": "Howards End",
   "author": "E.M. Forster",
