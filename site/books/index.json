@@ -517,6 +517,23 @@
   "added": 1796919145
  },
  {
+  "id": "heart_of_darkness",
+  "title": "Heart of Darkness",
+  "author": "Joseph Conrad",
+  "reader": "Kristin Luoma",
+  "duration": 15014.27,
+  "match": 0.969,
+  "gutenberg": 219,
+  "item": "heart_of_darkness",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Adventure"
+  ],
+  "chapters": 3,
+  "added": 1797047375
+ },
+ {
   "id": "heidi_solo_librivox",
   "title": "Heidi",
   "author": "Johanna Spyri",
