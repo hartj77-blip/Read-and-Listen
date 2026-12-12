@@ -2701,6 +2701,24 @@
   "added": 1796918342
  },
  {
+  "id": "woman_white_0811_librivox",
+  "title": "The Woman in White",
+  "author": "Wilkie Collins",
+  "reader": "",
+  "duration": 92094.33,
+  "match": 0.952,
+  "gutenberg": 583,
+  "item": "woman_white_0811_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics",
+   "Horror"
+  ],
+  "chapters": 67,
+  "added": 1797051264
+ },
+ {
   "id": "wizardofoz_pc_librivox",
   "title": "The Wonderful Wizard of Oz",
   "author": "L. Frank Baum",
