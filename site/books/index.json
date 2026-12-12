@@ -1120,6 +1120,23 @@
   "added": 1796922560
  },
  {
+  "id": "ozma_of_oz_librivox",
+  "title": "Ozma of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 14828.9,
+  "match": 0.942,
+  "gutenberg": 486,
+  "item": "ozma_of_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 24,
+  "added": 1797052168
+ },
+ {
   "id": "persuasion_0905_librivox",
   "title": "Persuasion",
   "author": "Jane Austen",
