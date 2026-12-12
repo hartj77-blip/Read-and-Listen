@@ -785,6 +785,24 @@
   "added": 1796919324
  },
  {
+  "id": "northanger_abbey_librivox",
+  "title": "Northanger Abbey",
+  "author": "Jane Austen",
+  "reader": "Kara Shallenberg",
+  "duration": 29538.45,
+  "match": 0.964,
+  "gutenberg": 121,
+  "item": "northanger_abbey_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics",
+   "Humour"
+  ],
+  "chapters": 33,
+  "added": 1797047506
+ },
+ {
   "id": "oliver_twist_librivox",
   "title": "Oliver Twist",
   "author": "Charles Dickens",
