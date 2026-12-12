@@ -2039,6 +2039,23 @@
   "added": 1797048985
  },
  {
+  "id": "return_native_librivox",
+  "title": "The Return of the Native",
+  "author": "Thomas Hardy",
+  "reader": "",
+  "duration": 63348.04,
+  "match": 0.936,
+  "gutenberg": 122,
+  "item": "return_native_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 49,
+  "added": 1797049823
+ },
+ {
   "id": "scarlet_letter_0710",
   "title": "The Scarlet Letter",
   "author": "Nathaniel Hawthorne",
