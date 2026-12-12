@@ -174,6 +174,22 @@
   "added": 1796916430
  },
  {
+  "id": "acres_of_diamonds_1008_librivox",
+  "title": "Acres of Diamonds",
+  "author": "Russell Conwell",
+  "reader": "",
+  "duration": 16195.08,
+  "match": 0.935,
+  "gutenberg": 368,
+  "item": "acres_of_diamonds_1008_librivox",
+  "lang": "en",
+  "genres": [
+   "Self-help"
+  ],
+  "chapters": 11,
+  "added": 1797053300
+ },
+ {
   "id": "huck_finn_librivox",
   "title": "Adventures of Huckleberry Finn",
   "author": "Mark Twain",
