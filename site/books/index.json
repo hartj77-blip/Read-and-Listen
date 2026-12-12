@@ -1146,6 +1146,23 @@
   "added": 1796918468
  },
  {
+  "id": "age_of_innocence_librivox",
+  "title": "The Age of Innocence",
+  "author": "Edith Wharton",
+  "reader": "Brenda Dayne",
+  "duration": 45169.27,
+  "match": 0.955,
+  "gutenberg": 541,
+  "item": "age_of_innocence_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 34,
+  "added": 1797048770
+ },
+ {
   "id": "amateur_cracksman_librivox",
   "title": "The Amateur Cracksman",
   "author": "E.W. Hornung",
