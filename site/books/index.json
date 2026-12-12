@@ -818,6 +818,24 @@
   "added": 1796614537
  },
  {
+  "id": "justwilliam_dw_librivox",
+  "title": "Just William",
+  "author": "Richmal Crompton",
+  "reader": "David Wales",
+  "duration": 21526.49,
+  "match": 0.943,
+  "gutenberg": 34414,
+  "item": "justwilliam_dw_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Humour",
+   "Short stories"
+  ],
+  "chapters": 13,
+  "added": 1797052327
+ },
+ {
   "id": "kidnapped_0807_librivox",
   "title": "Kidnapped",
   "author": "Robert Louis Stevenson",
