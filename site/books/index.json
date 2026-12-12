@@ -2933,6 +2933,23 @@
   "added": 1796665028
  },
  {
+  "id": "hamlet_0911_librivox",
+  "title": "The Tragedy of Hamlet, Prince of Denmark",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 14001.29,
+  "match": 0.846,
+  "gutenberg": 1524,
+  "item": "hamlet_0911_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 21,
+  "added": 1797052473
+ },
+ {
   "id": "macbeth_0810_librivox",
   "title": "The Tragedy of Macbeth",
   "author": "William Shakespeare",
