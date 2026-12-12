@@ -1752,6 +1752,23 @@
   "added": 1796658178
  },
  {
+  "id": "enchanted_castle_pe_librivox",
+  "title": "The Enchanted Castle",
+  "author": "E. Nesbit",
+  "reader": "Peter Eastman",
+  "duration": 30818.4,
+  "match": 0.965,
+  "gutenberg": 3536,
+  "item": "enchanted_castle_pe_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 13,
+  "added": 1797052345
+ },
+ {
   "id": "feast_of_lights_lkp",
   "title": "The Feast of Lights",
   "author": "Emma Lazarus",
