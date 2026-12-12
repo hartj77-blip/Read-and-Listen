@@ -395,6 +395,22 @@
   "added": 1796995446
  },
  {
+  "id": "david_copperfield_th_librivox",
+  "title": "David Copperfield",
+  "author": "Charles Dickens",
+  "reader": "Tadhg",
+  "duration": 116962.53,
+  "match": 0.937,
+  "gutenberg": 766,
+  "item": "david_copperfield_th_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 66,
+  "added": 1797051456
+ },
+ {
   "id": "dead_souls_0910_librivox1",
   "title": "Dead Souls",
   "author": "Nikolai Vasilievich Gogol, translated by D. J. Hogarth",
