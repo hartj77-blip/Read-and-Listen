@@ -2127,6 +2127,23 @@
   "added": 1797048365
  },
  {
+  "id": "marvelous_land_of_oz_librivox",
+  "title": "The Marvelous Land of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Paul Harvey",
+  "duration": 16378.18,
+  "match": 0.951,
+  "gutenberg": 54,
+  "item": "marvelous_land_of_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 25,
+  "added": 1797052198
+ },
+ {
   "id": "memoirs_holmes_0709_librivox",
   "title": "The Memoirs of Sherlock Holmes",
   "author": "Sir Arthur Conan Doyle",
