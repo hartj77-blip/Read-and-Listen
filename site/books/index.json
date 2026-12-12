@@ -3543,6 +3543,22 @@
   "added": 1796917711
  },
  {
+  "id": "upfromslavery_0908_librivox",
+  "title": "Up from Slavery",
+  "author": "Booker T. Washington",
+  "reader": "",
+  "duration": 28698.67,
+  "match": 0.967,
+  "gutenberg": 2376,
+  "item": "upfromslavery_0908_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 20,
+  "added": 1797053862
+ },
+ {
   "id": "vanity_fair_librivox",
   "title": "Vanity Fair",
   "author": "William Makepeace Thackeray",
