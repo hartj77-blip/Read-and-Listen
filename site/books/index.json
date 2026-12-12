@@ -2288,6 +2288,23 @@
   "added": 1796919985
  },
  {
+  "id": "princess_goblin_0907_librivox",
+  "title": "The Princess and the Goblin",
+  "author": "George MacDonald",
+  "reader": "",
+  "duration": 18686.25,
+  "match": 0.956,
+  "gutenberg": 708,
+  "item": "princess_goblin_0907_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 33,
+  "added": 1797051810
+ },
+ {
   "id": "prisoner_of_zenda_librivox",
   "title": "The Prisoner of Zenda",
   "author": "Anthony Hope",
