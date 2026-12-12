@@ -1754,6 +1754,23 @@
   "added": 1796916981
  },
  {
+  "id": "communistmanifesto_librivox",
+  "title": "The Communist Manifesto, by Karl Marx and Friedrich Engels",
+  "author": "Karl Marx; Friedrich Engels",
+  "reader": "Jon Ingram",
+  "duration": 5814.05,
+  "match": 0.967,
+  "gutenberg": 61,
+  "item": "communistmanifesto_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives",
+   "Philosophy"
+  ],
+  "chapters": 7,
+  "added": 1797052960
+ },
+ {
   "id": "the_consolation_of_philosophy_librivox",
   "title": "The Consolation of Philosophy",
   "author": "Boethius",
