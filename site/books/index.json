@@ -1702,6 +1702,23 @@
   "added": 1796915378
  },
  {
+  "id": "houseatpoohcorner_2402_librivox",
+  "title": "The House at Pooh Corner",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 10976.5,
+  "match": 0.936,
+  "gutenberg": 73011,
+  "item": "houseatpoohcorner_2402_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
+  "chapters": 12,
+  "added": 1797050797
+ },
+ {
   "id": "hunchback_notre_dame_mn_libriox",
   "title": "The Hunchback of Notre Dame",
   "author": "Victor Hugo",
