@@ -1193,6 +1193,22 @@
   "added": 1796669246
  },
  {
+  "id": "tarzan_apes_mfs",
+  "title": "Tarzan of the Apes",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Mark F. Smith",
+  "duration": 33776.14,
+  "match": 0.958,
+  "gutenberg": 78,
+  "item": "tarzan_apes_mfs",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 28,
+  "added": 1797050395
+ },
+ {
   "id": "tess_durbervilles_ap_0810_librivox",
   "title": "Tess of the d'Urbervilles",
   "author": "Thomas Hardy",
