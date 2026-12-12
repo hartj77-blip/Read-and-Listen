@@ -227,6 +227,23 @@
   "added": 1796918898
  },
  {
+  "id": "anne_island",
+  "title": "Anne of the Island",
+  "author": "Lucy Maud Montgomery",
+  "reader": "",
+  "duration": 28308.24,
+  "match": 0.942,
+  "gutenberg": 51,
+  "item": "anne_island",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Romance"
+  ],
+  "chapters": 42,
+  "added": 1797051787
+ },
+ {
   "id": "anthem_librivox",
   "title": "Anthem",
   "author": "Ayn Rand",
