@@ -2226,6 +2226,23 @@
   "added": 1796658170
  },
  {
+  "id": "valleyoffear_1511_librivox",
+  "title": "The Valley of Fear",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 21978.88,
+  "match": 0.957,
+  "gutenberg": 3289,
+  "item": "valleyoffear_1511_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics"
+  ],
+  "chapters": 16,
+  "added": 1797048502
+ },
+ {
   "id": "variable_man_1005_librivox",
   "title": "The Variable Man",
   "author": "Philip K. Dick",
