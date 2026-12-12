@@ -1571,6 +1571,23 @@
   "added": 1796918768
  },
  {
+  "id": "innocence_father_brown_librivox",
+  "title": "The Innocence of Father Brown",
+  "author": "G. K. Chesterton",
+  "reader": "Brian Roberg",
+  "duration": 37409.36,
+  "match": 0.969,
+  "gutenberg": 204,
+  "item": "innocence_father_brown_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories"
+  ],
+  "chapters": 12,
+  "added": 1797048518
+ },
+ {
   "id": "invisible_man_librivox",
   "title": "The Invisible Man",
   "author": "H.G. Wells",
