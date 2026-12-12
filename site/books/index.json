@@ -2509,6 +2509,23 @@
   "added": 1796658114
  },
  {
+  "id": "treasure_seekers_solo_librivox",
+  "title": "The Story of the Treasure Seekers",
+  "author": "E. Nesbit",
+  "reader": "Karen Savage",
+  "duration": 14956.04,
+  "match": 0.96,
+  "gutenberg": 770,
+  "item": "treasure_seekers_solo_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Humour"
+  ],
+  "chapters": 17,
+  "added": 1797051847
+ },
+ {
   "id": "jekyll_and_hyde_klh_0904_librivox",
   "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
   "author": "Robert Louis Stevenson",
