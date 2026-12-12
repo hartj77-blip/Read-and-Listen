@@ -1996,6 +1996,24 @@
   "added": 1796915775
  },
  {
+  "id": "merry_adventures_robin_hood_librivox",
+  "title": "The Merry Adventures of Robin Hood",
+  "author": "Howard Pyle",
+  "reader": "",
+  "duration": 39659.96,
+  "match": 0.927,
+  "gutenberg": 964,
+  "item": "merry_adventures_robin_hood_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Children's",
+   "Fairy tales & myths"
+  ],
+  "chapters": 24,
+  "added": 1797051137
+ },
+ {
   "id": "monkeys_paw_librivox",
   "title": "The Monkey's Paw",
   "author": "W. W. Jacobs",
