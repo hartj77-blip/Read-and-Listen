@@ -2344,6 +2344,23 @@
   "added": 1796658060
  },
  {
+  "id": "wildfell_hall_0712_librivox",
+  "title": "The Tenant of Wildfell Hall",
+  "author": "Anne Bronte",
+  "reader": "Andrea",
+  "duration": 65728.29,
+  "match": 0.93,
+  "gutenberg": 969,
+  "item": "wildfell_hall_0712_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 54,
+  "added": 1797050067
+ },
+ {
   "id": "39_steps_0807_librivox",
   "title": "The Thirty-nine Steps",
   "author": "John Buchan",
