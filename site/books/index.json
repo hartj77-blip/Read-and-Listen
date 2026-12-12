@@ -2928,6 +2928,22 @@
   "added": 1796915601
  },
  {
+  "id": "souls_of_black_folk_librivox",
+  "title": "The Souls of Black Folk",
+  "author": "W.E.B. Du Bois",
+  "reader": "",
+  "duration": 28757.89,
+  "match": 0.959,
+  "gutenberg": 408,
+  "item": "souls_of_black_folk_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 17,
+  "added": 1797053731
+ },
+ {
   "id": "the_star_wells",
   "title": "The Star",
   "author": "H. G. Wells",
