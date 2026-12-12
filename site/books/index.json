@@ -345,6 +345,23 @@
   "added": 1796918241
  },
  {
+  "id": "captains_courageous_mfs_librivox",
+  "title": "Captains Courageous",
+  "author": "Rudyard Kipling",
+  "reader": "Mark F. Smith",
+  "duration": 21472.21,
+  "match": 0.877,
+  "gutenberg": 2186,
+  "item": "captains_courageous_mfs_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Children's"
+  ],
+  "chapters": 10,
+  "added": 1797050254
+ },
+ {
   "id": "crime_and_punishment_0902_librivox",
   "title": "Crime and Punishment",
   "author": "Fyodor Dostoyevsky (transl. Constance Garnett)",
