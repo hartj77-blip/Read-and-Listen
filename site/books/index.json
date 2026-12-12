@@ -2508,6 +2508,23 @@
   "added": 1797049681
  },
  {
+  "id": "prophet1_1901_librivox",
+  "title": "The Prophet",
+  "author": "Kahlil Gibran",
+  "reader": "",
+  "duration": 5349.51,
+  "match": 0.972,
+  "gutenberg": 58585,
+  "item": "prophet1_1901_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Philosophy"
+  ],
+  "chapters": 7,
+  "added": 1797052440
+ },
+ {
   "id": "raven",
   "title": "The Raven",
   "author": "Edgar Allan Poe",
