@@ -1192,6 +1192,24 @@
   "added": 1797047331
  },
  {
+  "id": "terror_mystery_0707_librivox",
+  "title": "Tales of Terror and Mystery",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 27575.09,
+  "match": 0.952,
+  "gutenberg": 537,
+  "item": "terror_mystery_0707_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Mystery",
+   "Short stories"
+  ],
+  "chapters": 13,
+  "added": 1797050830
+ },
+ {
   "id": "taras_bulba_gogol",
   "title": "Taras Bulba",
   "author": "Nikolai Vasilievich Gogol",
