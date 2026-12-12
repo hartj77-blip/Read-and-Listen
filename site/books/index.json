@@ -10,6 +10,11 @@
   "item": "nightbeforechristmas_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Children's",
+   "Christmas & holidays"
+  ],
   "chapters": 3,
   "added": 1796655769
  },
@@ -24,6 +29,11 @@
   "item": "visitfrom_saint_nicholas_0912_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Children's",
+   "Christmas & holidays"
+  ],
   "chapters": 0,
   "added": 1796658133
  },
@@ -37,6 +47,10 @@
   "gutenberg": 21279,
   "item": "2br02b_0801_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 1,
   "added": 1796917046
  },
@@ -50,6 +64,10 @@
   "gutenberg": 46,
   "item": "christmascarol_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Christmas & holidays"
+  ],
   "chapters": 12,
   "added": 1796765799
  },
@@ -63,6 +81,10 @@
   "gutenberg": 146,
   "item": "little_princess_krs",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 20,
   "added": 1796918748
  },
@@ -76,6 +98,10 @@
   "gutenberg": 62,
   "item": "princess_of_mars_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 29,
   "added": 1796665028
  },
@@ -89,6 +115,10 @@
   "gutenberg": 244,
   "item": "studyinscarlet_0811_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics"
+  ],
   "chapters": 15,
   "added": 1796915347
  },
@@ -102,6 +132,9 @@
   "gutenberg": 98,
   "item": "tale_two_cities_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 45,
   "added": 1796916430
  },
@@ -115,6 +148,11 @@
   "gutenberg": 76,
   "item": "huck_finn_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Adventure",
+   "Humour"
+  ],
   "chapters": 44,
   "added": 1796919826
  },
@@ -129,6 +167,11 @@
   "item": "alices_adventures_1003",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
   "chapters": 12,
   "added": 1796614537
  },
@@ -142,6 +185,10 @@
   "gutenberg": 45,
   "item": "anne_greengables_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 38,
   "added": 1796918898
  },
@@ -155,6 +202,9 @@
   "gutenberg": 1250,
   "item": "anthem_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
   "chapters": 13,
   "added": 1796917270
  },
@@ -168,6 +218,10 @@
   "gutenberg": 4507,
   "item": "as_a_man_thinketh_mc_librivox",
   "lang": "en",
+  "genres": [
+   "Self-help",
+   "Philosophy"
+  ],
   "chapters": 8,
   "added": 1796919479
  },
@@ -181,6 +235,11 @@
   "gutenberg": 981,
   "item": "beowulf_te_librivox",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Fairy tales & myths",
+   "Classics"
+  ],
   "chapters": 14,
   "added": 1796919266
  },
@@ -194,6 +253,9 @@
   "gutenberg": 4363,
   "item": "beyond_good_and_evil_librivox",
   "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
   "chapters": 12,
   "added": 1796920598
  },
@@ -207,6 +269,10 @@
   "gutenberg": 28554,
   "item": "beyondliesthewub_pc_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 2,
   "added": 1796665028
  },
@@ -220,6 +286,10 @@
   "gutenberg": 271,
   "item": "blackbeauty_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 50,
   "added": 1796918241
  },
@@ -233,6 +303,10 @@
   "gutenberg": 2554,
   "item": "crime_and_punishment_0902_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Mystery"
+  ],
   "chapters": 41,
   "added": 1796995446
  },
@@ -245,6 +319,10 @@
   "match": 0.927,
   "gutenberg": 1081,
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Humour"
+  ],
   "chapters": 20,
   "added": 1796606285
  },
@@ -259,6 +337,10 @@
   "item": "three_bears_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 1,
   "added": 1796658123
  },
@@ -272,6 +354,10 @@
   "gutenberg": 345,
   "item": "dracula_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Classics"
+  ],
   "chapters": 28,
   "added": 1796919099
  },
@@ -285,6 +371,11 @@
   "gutenberg": 158,
   "item": "emma_solo_librivox",
   "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics",
+   "Humour"
+  ],
   "chapters": 55,
   "added": 1796917278
  },
@@ -298,6 +389,10 @@
   "gutenberg": 7439,
   "item": "english_fairy_tales_joy_librivox",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
   "chapters": 51,
   "added": 1796919107
  },
@@ -311,6 +406,10 @@
   "gutenberg": 201,
   "item": "flatland_rg_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Humour"
+  ],
   "chapters": 23,
   "added": 1796665028
  },
@@ -324,6 +423,11 @@
   "gutenberg": 84,
   "item": "frankenstein_cs_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Science fiction",
+   "Classics"
+  ],
   "chapters": 28,
   "added": 1796665028
  },
@@ -337,6 +441,10 @@
   "gutenberg": 83,
   "item": "earth_to_moon_version_2_mfs_2012_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 28,
   "added": 1796665028
  },
@@ -350,6 +458,9 @@
   "gutenberg": 1400,
   "item": "great_expectations_mfs_0812_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 59,
   "added": 1796916947
  },
@@ -363,6 +474,10 @@
   "gutenberg": 2591,
   "item": "grimms_english_librivox",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
   "chapters": 62,
   "added": 1796919428
  },
@@ -376,6 +491,12 @@
   "gutenberg": 829,
   "item": "gulliver_ld_librivox",
   "lang": "en",
+  "genres": [
+   "Fantasy",
+   "Adventure",
+   "Humour",
+   "Classics"
+  ],
   "chapters": 41,
   "added": 1796919145
  },
@@ -389,6 +510,10 @@
   "gutenberg": 1448,
   "item": "heidi_solo_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 25,
   "added": 1796919229
  },
@@ -402,6 +527,9 @@
   "gutenberg": 32,
   "item": "herland_0806_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
   "chapters": 12,
   "added": 1796665028
  },
@@ -414,6 +542,9 @@
   "match": 0.917,
   "gutenberg": 76045,
   "lang": "fr",
+  "genres": [
+   "History & lives"
+  ],
   "chapters": 3,
   "added": 1796607143
  },
@@ -427,6 +558,10 @@
   "gutenberg": 1260,
   "item": "jane_eyre_ver03_0809_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
   "chapters": 38,
   "added": 1796916916
  },
@@ -440,6 +575,10 @@
   "gutenberg": 18857,
   "item": "journey_centre_earth_1108_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 44,
   "added": 1796665028
  },
@@ -453,6 +592,10 @@
   "gutenberg": 2781,
   "item": "just_so_kara_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Short stories"
+  ],
   "chapters": 12,
   "added": 1796614537
  },
@@ -466,6 +609,9 @@
   "gutenberg": 2166,
   "item": "king_solomon_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
   "chapters": 24,
   "added": 1796916941
  },
@@ -480,6 +626,10 @@
   "item": "childrens_hour_2308_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 2,
   "added": 1796658158
  },
@@ -493,8 +643,30 @@
   "gutenberg": 514,
   "item": "little_women_0711_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Children's"
+  ],
   "chapters": 48,
   "added": 1796916881
+ },
+ {
+  "id": "love_freindship_cs_librivox",
+  "title": "Love and Freindship",
+  "author": "Jane Austen",
+  "reader": "Cori Samuel",
+  "duration": 4185.23,
+  "match": 0.945,
+  "gutenberg": 1212,
+  "item": "love_freindship_cs_librivox",
+  "lang": "en",
+  "genres": [
+   "Humour",
+   "Romance",
+   "Short stories"
+  ],
+  "chapters": 16,
+  "added": 1797046821
  },
  {
   "id": "max_und_moritz_librivox",
@@ -505,6 +677,11 @@
   "match": 0.863,
   "gutenberg": 17161,
   "lang": "de",
+  "genres": [
+   "Children's",
+   "Poetry",
+   "Humour"
+  ],
   "chapters": 10,
   "added": 1796606322
  },
@@ -518,6 +695,9 @@
   "gutenberg": 15877,
   "item": "meditations_0708_librivox",
   "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
   "chapters": 14,
   "added": 1796927777
  },
@@ -531,6 +711,10 @@
   "gutenberg": 2701,
   "item": "moby_dick_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Adventure"
+  ],
   "chapters": 140,
   "added": 1796919315
  },
@@ -544,6 +728,9 @@
   "gutenberg": 71865,
   "item": "mrsdalloway_2111_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 30,
   "added": 1796993763
  },
@@ -557,6 +744,10 @@
   "gutenberg": 8164,
   "item": "my_man_jeeves_librivox",
   "lang": "en",
+  "genres": [
+   "Humour",
+   "Short stories"
+  ],
   "chapters": 9,
   "added": 1796919324
  },
@@ -570,6 +761,9 @@
   "gutenberg": 730,
   "item": "oliver_twist_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 54,
   "added": 1796996162
  },
@@ -583,6 +777,10 @@
   "gutenberg": 19445,
   "item": "omnilingual_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 5,
   "added": 1796665028
  },
@@ -596,6 +794,9 @@
   "gutenberg": 2009,
   "item": "origin_species_librivox",
   "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
   "chapters": 17,
   "added": 1796922560
  },
@@ -609,6 +810,10 @@
   "gutenberg": 105,
   "item": "persuasion_0905_librivox",
   "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
   "chapters": 24,
   "added": 1796915630
  },
@@ -622,6 +827,11 @@
   "gutenberg": 16,
   "item": "peter_pan_0707_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
   "chapters": 17,
   "added": 1796917998
  },
@@ -635,6 +845,10 @@
   "gutenberg": 1342,
   "item": "pride_and_prejudice_librivox",
   "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
   "chapters": 61,
   "added": 1796917356
  },
@@ -648,6 +862,10 @@
   "gutenberg": 1874,
   "item": "railway_children_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 15,
   "added": 1796918932
  },
@@ -662,6 +880,11 @@
   "item": "selected_classics_washington_irving_gg_1503_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Short stories",
+   "Fantasy",
+   "Classics"
+  ],
   "chapters": 5,
   "added": 1796658241
  },
@@ -675,6 +898,10 @@
   "gutenberg": 32032,
   "item": "second_variety_1004_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 2,
   "added": 1796665028
  },
@@ -688,6 +915,10 @@
   "gutenberg": 161,
   "item": "0_sense_and_sensibility_librivox",
   "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
   "chapters": 50,
   "added": 1796917005
  },
@@ -701,6 +932,10 @@
   "gutenberg": 1197,
   "item": "taras_bulba_1703_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Adventure"
+  ],
   "chapters": 12,
   "added": 1796669246
  },
@@ -714,6 +949,10 @@
   "gutenberg": 500,
   "item": "adventures_pinocchio_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
   "chapters": 36,
   "added": 1796918205
  },
@@ -727,6 +966,11 @@
   "gutenberg": 1661,
   "item": "adventures_holmes",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories",
+   "Classics"
+  ],
   "chapters": 15,
   "added": 1796916335
  },
@@ -740,6 +984,12 @@
   "gutenberg": 74,
   "item": "tom_sawyer_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Adventure",
+   "Classics",
+   "Humour"
+  ],
   "chapters": 37,
   "added": 1796918468
  },
@@ -753,6 +1003,10 @@
   "gutenberg": 706,
   "item": "amateur_cracksman_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories"
+  ],
   "chapters": 12,
   "added": 1796915855
  },
@@ -766,6 +1020,9 @@
   "gutenberg": 132,
   "item": "art_of_war_librivox",
   "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
   "chapters": 13,
   "added": 1796919280
  },
@@ -779,6 +1036,9 @@
   "gutenberg": 20203,
   "item": "franklin_autobio_gg_librivox",
   "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
   "chapters": 26,
   "added": 1796920097
  },
@@ -792,6 +1052,10 @@
   "gutenberg": 503,
   "item": "blue_fairy_book_0707_librivox",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
   "chapters": 41,
   "added": 1796920366
  },
@@ -805,6 +1069,10 @@
   "gutenberg": 42796,
   "item": "boxcarchildren_1310_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Mystery"
+  ],
   "chapters": 20,
   "added": 1796669008
  },
@@ -818,6 +1086,10 @@
   "gutenberg": 28054,
   "item": "brothers_karamazov_1002_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Philosophy"
+  ],
   "chapters": 97,
   "added": 1797000504
  },
@@ -830,6 +1102,10 @@
   "match": 0.95,
   "gutenberg": 215,
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 7,
   "added": 1796590561
  },
@@ -843,6 +1119,11 @@
   "gutenberg": 14522,
   "item": "canterville_ghost_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Humour",
+   "Short stories"
+  ],
   "chapters": 8,
   "added": 1796916981
  },
@@ -856,6 +1137,10 @@
   "gutenberg": 1184,
   "item": "count_monte_cristo_0711_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 117,
   "added": 1796921944
  },
@@ -869,6 +1154,10 @@
   "gutenberg": 11870,
   "item": "country_of_the_blind_and_other_stories_2301_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 1,
   "added": 1796665028
  },
@@ -882,6 +1171,10 @@
   "gutenberg": 28767,
   "item": "defenders_pc_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 4,
   "added": 1796665028
  },
@@ -895,6 +1188,9 @@
   "gutenberg": 1026,
   "item": "diary_of_nobody_librivox",
   "lang": "en",
+  "genres": [
+   "Humour"
+  ],
   "chapters": 26,
   "added": 1796919333
  },
@@ -908,6 +1204,10 @@
   "gutenberg": 1004,
   "item": "divine_comedy_librivox",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Classics"
+  ],
   "chapters": 102,
   "added": 1796921172
  },
@@ -921,6 +1221,10 @@
   "gutenberg": 1597,
   "item": "andersensfairy_1307_librivox",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796658178
  },
@@ -934,6 +1238,10 @@
   "gutenberg": 3473,
   "item": "feastoflights_1112_librivox",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Christmas & holidays"
+  ],
   "chapters": 1,
   "added": 1796656035
  },
@@ -947,6 +1255,10 @@
   "gutenberg": 1013,
   "item": "men_moon_mfs_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 26,
   "added": 1796665028
  },
@@ -959,6 +1271,11 @@
   "match": 0.955,
   "gutenberg": 7256,
   "lang": "en",
+  "genres": [
+   "Short stories",
+   "Christmas & holidays",
+   "Classics"
+  ],
   "chapters": 1,
   "added": 1796589272
  },
@@ -973,6 +1290,10 @@
   "item": "gingerbread_boy_2106_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 1,
   "added": 1796658150
  },
@@ -986,6 +1307,10 @@
   "gutenberg": 64,
   "item": "gods_of_mars_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 23,
   "added": 1796917767
  },
@@ -999,6 +1324,10 @@
   "gutenberg": 64317,
   "item": "greatgatsby_2101_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
   "chapters": 9,
   "added": 1796993714
  },
@@ -1011,6 +1340,11 @@
   "match": 0.972,
   "gutenberg": 902,
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's",
+   "Short stories"
+  ],
   "chapters": 6,
   "added": 1796612348
  },
@@ -1024,6 +1358,10 @@
   "gutenberg": 2852,
   "item": "hound_baskervilles_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics"
+  ],
   "chapters": 16,
   "added": 1796915378
  },
@@ -1037,6 +1375,11 @@
   "gutenberg": 2199,
   "item": "illiad_0801_librivox3",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Fairy tales & myths",
+   "Classics"
+  ],
   "chapters": 24,
   "added": 1796921039
  },
@@ -1050,6 +1393,11 @@
   "gutenberg": 844,
   "item": "being_earnest_librivox",
   "lang": "en",
+  "genres": [
+   "Plays",
+   "Humour",
+   "Classics"
+  ],
   "chapters": 4,
   "added": 1796918768
  },
@@ -1063,6 +1411,10 @@
   "gutenberg": 5230,
   "item": "invisible_man_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Classics"
+  ],
   "chapters": 29,
   "added": 1796665028
  },
@@ -1076,6 +1428,10 @@
   "gutenberg": 159,
   "item": "island_moreau_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Horror"
+  ],
   "chapters": 24,
   "added": 1796665028
  },
@@ -1089,6 +1445,11 @@
   "gutenberg": 236,
   "item": "jungle_book_mh_0808_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Adventure",
+   "Short stories"
+  ],
   "chapters": 14,
   "added": 1796918408
  },
@@ -1102,6 +1463,10 @@
   "gutenberg": 551,
   "item": "land_time_forgot_rs_0808_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 10,
   "added": 1796917703
  },
@@ -1115,6 +1480,11 @@
   "gutenberg": 41,
   "item": "sleepyhollow_1206_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
   "chapters": 3,
   "added": 1796658197
  },
@@ -1128,6 +1498,10 @@
   "gutenberg": 521,
   "item": "robinson_crusoe_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 21,
   "added": 1796918060
  },
@@ -1141,6 +1515,10 @@
   "gutenberg": 139,
   "item": "lost_world_mfs_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 20,
   "added": 1796665028
  },
@@ -1154,6 +1532,11 @@
   "gutenberg": 834,
   "item": "memoirs_holmes_0709_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories",
+   "Classics"
+  ],
   "chapters": 11,
   "added": 1796915775
  },
@@ -1167,6 +1550,10 @@
   "gutenberg": 1268,
   "item": "mysterious_island_ms_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
   "chapters": 62,
   "added": 1796920900
  },
@@ -1180,6 +1567,9 @@
   "gutenberg": 1685,
   "item": "mystery_yellow_room_0901_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery"
+  ],
   "chapters": 29,
   "added": 1796916387
  },
@@ -1193,6 +1583,11 @@
   "gutenberg": 1727,
   "item": "odyssey_butler_librivox",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 24,
   "added": 1796919814
  },
@@ -1207,6 +1602,11 @@
   "item": "nonsenseversesbylear_pc_librivox",
   "cover": "img/01.png",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Children's",
+   "Humour"
+  ],
   "chapters": 1,
   "added": 1796658139
  },
@@ -1220,6 +1620,11 @@
   "gutenberg": 175,
   "item": "phantom6_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Romance",
+   "Classics"
+  ],
   "chapters": 30,
   "added": 1796917897
  },
@@ -1233,6 +1638,10 @@
   "gutenberg": 174,
   "item": "dorian_gray_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Horror"
+  ],
   "chapters": 14,
   "added": 1796915596
  },
@@ -1247,6 +1656,11 @@
   "item": "juniorclassics10a_2003_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 17,
   "added": 1796658214
  },
@@ -1260,6 +1674,10 @@
   "gutenberg": 1232,
   "item": "prince_librivox",
   "lang": "en",
+  "genres": [
+   "Philosophy",
+   "History & lives"
+  ],
   "chapters": 36,
   "added": 1796919985
  },
@@ -1273,6 +1691,10 @@
   "gutenberg": 1065,
   "item": "raven",
   "lang": "en",
+  "genres": [
+   "Poetry",
+   "Horror"
+  ],
   "chapters": 1,
   "added": 1796919053
  },
@@ -1286,6 +1708,10 @@
   "gutenberg": 60,
   "item": "scarlet_pimpernel_ks_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Romance"
+  ],
   "chapters": 31,
   "added": 1796916740
  },
@@ -1299,6 +1725,10 @@
   "gutenberg": 113,
   "item": "secret_garden_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Classics"
+  ],
   "chapters": 27,
   "added": 1796919073
  },
@@ -1312,6 +1742,10 @@
   "gutenberg": 2097,
   "item": "sign_of_four_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Classics"
+  ],
   "chapters": 12,
   "added": 1796915601
  },
@@ -1325,6 +1759,10 @@
   "gutenberg": 11870,
   "item": "country_of_the_blind_and_other_stories_2301_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 1,
   "added": 1796665028
  },
@@ -1338,6 +1776,9 @@
   "gutenberg": 2397,
   "item": "story_keller_librivox",
   "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
   "chapters": 23,
   "added": 1796920109
  },
@@ -1352,6 +1793,10 @@
   "item": "three_little_pigs_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 1,
   "added": 1796658114
  },
@@ -1365,6 +1810,11 @@
   "gutenberg": 43,
   "item": "jekyll_and_hyde_klh_0904_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Mystery",
+   "Classics"
+  ],
   "chapters": 10,
   "added": 1796916814
  },
@@ -1378,6 +1828,9 @@
   "gutenberg": 67138,
   "item": "sunalsorises_2202_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 20,
   "added": 1796993781
  },
@@ -1391,6 +1844,10 @@
   "gutenberg": 11703,
   "item": "swiss_family_robinson_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Children's"
+  ],
   "chapters": 60,
   "added": 1796921824
  },
@@ -1405,6 +1862,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796658074
  },
@@ -1419,6 +1879,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 2,
   "added": 1796658087
  },
@@ -1433,6 +1896,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796658101
  },
@@ -1447,6 +1913,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796614537
  },
@@ -1461,6 +1930,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796658060
  },
@@ -1474,6 +1946,10 @@
   "gutenberg": 558,
   "item": "39_steps_0807_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery",
+   "Adventure"
+  ],
   "chapters": 10,
   "added": 1796916756
  },
@@ -1487,6 +1963,10 @@
   "gutenberg": 1257,
   "item": "three_musketeers_0712_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 69,
   "added": 1796920307
  },
@@ -1500,6 +1980,10 @@
   "gutenberg": 35,
   "item": "time_machine_ms_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Classics"
+  ],
   "chapters": 18,
   "added": 1796665028
  },
@@ -1513,6 +1997,10 @@
   "gutenberg": 209,
   "item": "turn_screw_librivox",
   "lang": "en",
+  "genres": [
+   "Horror",
+   "Classics"
+  ],
   "chapters": 25,
   "added": 1796917228
  },
@@ -1527,6 +2015,10 @@
   "item": "andersenfairytales_vol2_1208_librivox",
   "cover": "img/01.png",
   "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1796658170
  },
@@ -1540,6 +2032,10 @@
   "gutenberg": 32154,
   "item": "variable_man_1005_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Short stories"
+  ],
   "chapters": 4,
   "added": 1796665028
  },
@@ -1554,6 +2050,9 @@
   "item": "velveteen_rabbit_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's"
+  ],
   "chapters": 2,
   "added": 1796614537
  },
@@ -1567,6 +2066,11 @@
   "gutenberg": 289,
   "item": "wind_in_the_willows_collab_librivox",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
   "chapters": 12,
   "added": 1796918342
  },
@@ -1581,6 +2085,11 @@
   "item": "wizardofoz_pc_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
   "chapters": 24,
   "added": 1796614537
  },
@@ -1594,6 +2103,10 @@
   "gutenberg": 805,
   "item": "this_side_paradise_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
   "chapters": 10,
   "added": 1796994144
  },
@@ -1607,6 +2120,10 @@
   "gutenberg": 308,
   "item": "three_men_boat_librivox",
   "lang": "en",
+  "genres": [
+   "Humour",
+   "Classics"
+  ],
   "chapters": 20,
   "added": 1796919136
  },
@@ -1620,6 +2137,11 @@
   "gutenberg": 120,
   "item": "treasure_island_ap_librivox",
   "lang": "en",
+  "genres": [
+   "Adventure",
+   "Children's",
+   "Classics"
+  ],
   "chapters": 35,
   "added": 1796916241
  },
@@ -1633,6 +2155,11 @@
   "gutenberg": 2488,
   "item": "20000_leagues_under_the_seas_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure",
+   "Classics"
+  ],
   "chapters": 47,
   "added": 1796665028
  },
@@ -1646,6 +2173,9 @@
   "gutenberg": 203,
   "item": "uncle_toms_cabin_librivox",
   "lang": "en",
+  "genres": [
+   "Classics"
+  ],
   "chapters": 45,
   "added": 1796917711
  },
@@ -1659,6 +2189,10 @@
   "gutenberg": 205,
   "item": "walden_librivox",
   "lang": "en",
+  "genres": [
+   "Philosophy",
+   "History & lives"
+  ],
   "chapters": 18,
   "added": 1796921230
  },
@@ -1672,6 +2206,10 @@
   "gutenberg": 36,
   "item": "war_worlds_solo_librivox",
   "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Classics"
+  ],
   "chapters": 27,
   "added": 1796665028
  },
@@ -1685,6 +2223,9 @@
   "gutenberg": 58820,
   "item": "whose_body_librivox",
   "lang": "en",
+  "genres": [
+   "Mystery"
+  ],
   "chapters": 13,
   "added": 1796915531
  },
@@ -1698,6 +2239,10 @@
   "gutenberg": 768,
   "item": "wuthering_heights_rg_librivox",
   "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
   "chapters": 34,
   "added": 1796917405
  }
