@@ -2826,6 +2826,22 @@
   "added": 1796919053
  },
  {
+  "id": "republic_version_2_1310_librivox",
+  "title": "The Republic",
+  "author": "Plato",
+  "reader": "",
+  "duration": 44822.83,
+  "match": 0.969,
+  "gutenberg": 1497,
+  "item": "republic_version_2_1310_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
+  "chapters": 11,
+  "added": 1797054217
+ },
+ {
   "id": "return_holmes_0708_librivox",
   "title": "The Return of Sherlock Holmes",
   "author": "Sir Arthur Conan Doyle",
