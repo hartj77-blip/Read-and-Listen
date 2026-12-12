@@ -1160,6 +1160,23 @@
   "added": 1796669246
  },
  {
+  "id": "tess_durbervilles_ap_0810_librivox",
+  "title": "Tess of the d'Urbervilles",
+  "author": "Thomas Hardy",
+  "reader": "Adrian Praetzellis",
+  "duration": 64326.32,
+  "match": 0.94,
+  "gutenberg": 110,
+  "item": "tess_durbervilles_ap_0810_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 59,
+  "added": 1797050140
+ },
+ {
   "id": "adventures_pinocchio_librivox",
   "title": "The Adventures of Pinocchio",
   "author": "C. Collodi",
