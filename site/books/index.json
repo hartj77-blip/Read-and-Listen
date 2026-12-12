@@ -1824,6 +1824,22 @@
   "added": 1796665028
  },
  {
+  "id": "iron_heel_1007_librivox",
+  "title": "The Iron Heel",
+  "author": "Jack London",
+  "reader": "Matt Soar",
+  "duration": 29869.98,
+  "match": 0.946,
+  "gutenberg": 1164,
+  "item": "iron_heel_1007_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 27,
+  "added": 1797051103
+ },
+ {
   "id": "island_moreau_librivox",
   "title": "The Island of Dr. Moreau",
   "author": "H. G. Wells",
