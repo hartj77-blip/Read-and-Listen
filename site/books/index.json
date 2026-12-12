@@ -785,6 +785,22 @@
   "added": 1796916941
  },
  {
+  "id": "lady_audleys_secret_ek_librivox",
+  "title": "Lady Audley's Secret",
+  "author": "Mary Elizabeth Braddon",
+  "reader": "Elizabeth Klett",
+  "duration": 51419.43,
+  "match": 0.958,
+  "gutenberg": 8954,
+  "item": "lady_audleys_secret_ek_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery"
+  ],
+  "chapters": 41,
+  "added": 1797050315
+ },
+ {
   "id": "red_riding_hood_piper",
   "title": "Little Red Riding Hood",
   "author": "Watty Piper",
