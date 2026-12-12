@@ -821,6 +821,24 @@
   "added": 1797048211
  },
  {
+  "id": "ivanhoe_0906_librivox",
+  "title": "Ivanhoe",
+  "author": "Sir Walter Scott",
+  "reader": "",
+  "duration": 69912.95,
+  "match": 0.93,
+  "gutenberg": 82,
+  "item": "ivanhoe_0906_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 44,
+  "added": 1797052830
+ },
+ {
   "id": "jaccuse_librivox",
   "title": "J'accuse...!",
   "author": "Emile Zola",
