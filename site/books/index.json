@@ -2638,6 +2638,23 @@
   "added": 1796665028
  },
  {
+  "id": "white_fang_librivox",
+  "title": "White Fang",
+  "author": "Jack London",
+  "reader": "",
+  "duration": 30518.1,
+  "match": 0.954,
+  "gutenberg": 910,
+  "item": "white_fang_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 25,
+  "added": 1797049986
+ },
+ {
   "id": "whose_body_librivox",
   "title": "Whose Body?",
   "author": "Dorothy L. Sayers",
