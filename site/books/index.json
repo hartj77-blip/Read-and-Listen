@@ -2732,6 +2732,22 @@
   "added": 1796916740
  },
  {
+  "id": "science_gettingrich_1005_librivox",
+  "title": "The Science of Getting Rich",
+  "author": "Wallace D. Wattles",
+  "reader": "Diana Majlinger",
+  "duration": 7696.54,
+  "match": 0.962,
+  "gutenberg": 59844,
+  "item": "science_gettingrich_1005_librivox",
+  "lang": "en",
+  "genres": [
+   "Self-help"
+  ],
+  "chapters": 18,
+  "added": 1797052907
+ },
+ {
   "id": "sea_wolf_0907_librivox",
   "title": "The Sea Wolf",
   "author": "Jack London",
