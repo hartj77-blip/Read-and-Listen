@@ -2197,6 +2197,23 @@
   "added": 1797049834
  },
  {
+  "id": "moon_pool_1004_librivox",
+  "title": "The Moon Pool",
+  "author": "Abraham Merritt",
+  "reader": "Mark Nelson",
+  "duration": 43402.45,
+  "match": 0.947,
+  "gutenberg": 765,
+  "item": "moon_pool_1004_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
+  "chapters": 36,
+  "added": 1797052212
+ },
+ {
   "id": "moonstone_0802_librivox",
   "title": "The Moonstone",
   "author": "Wilkie Collins",
