@@ -72,6 +72,24 @@
   "added": 1796765799
  },
  {
+  "id": "connecticutyankee_librivox",
+  "title": "A Connecticut Yankee in King Arthur's Court, by Mark Twain",
+  "author": "Mark Twain",
+  "reader": "Steve Andersen",
+  "duration": 49358.45,
+  "match": 0.949,
+  "gutenberg": 86,
+  "item": "connecticutyankee_librivox",
+  "lang": "en",
+  "genres": [
+   "Humour",
+   "Fantasy",
+   "Classics"
+  ],
+  "chapters": 48,
+  "added": 1797054266
+ },
+ {
   "id": "little_princess_krs",
   "title": "A Little Princess",
   "author": "Frances Hodgson Burnett",
