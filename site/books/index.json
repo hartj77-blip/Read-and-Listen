@@ -1974,6 +1974,23 @@
   "added": 1796917703
  },
  {
+  "id": "lastofthemohicans_0809_librivox",
+  "title": "The Last of the Mohicans - A Narrative of 1757",
+  "author": "James Fenimore Cooper",
+  "reader": "Ann Boyer",
+  "duration": 55543.04,
+  "match": 0.924,
+  "gutenberg": 940,
+  "item": "lastofthemohicans_0809_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 34,
+  "added": 1797051724
+ },
+ {
   "id": "sleepyhollow_1206_librivox",
   "title": "The Legend of Sleepy Hollow",
   "author": "Washington Irving",
