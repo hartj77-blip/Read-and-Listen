@@ -1754,6 +1754,22 @@
   "added": 1796916981
  },
  {
+  "id": "the_consolation_of_philosophy_librivox",
+  "title": "The Consolation of Philosophy",
+  "author": "Boethius",
+  "reader": "",
+  "duration": 18804.98,
+  "match": 0.935,
+  "gutenberg": 14328,
+  "item": "the_consolation_of_philosophy_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
+  "chapters": 83,
+  "added": 1797052939
+ },
+ {
   "id": "count_monte_cristo_0711_librivox",
   "title": "The Count of Monte Cristo",
   "author": "Alexandre Dumas",
