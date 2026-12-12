@@ -1569,6 +1569,23 @@
   "added": 1796915378
  },
  {
+  "id": "hunchback_notre_dame_mn_libriox",
+  "title": "The Hunchback of Notre Dame",
+  "author": "Victor Hugo",
+  "reader": "Mark Nelson",
+  "duration": 78660.1,
+  "match": 0.937,
+  "gutenberg": 2610,
+  "item": "hunchback_notre_dame_mn_libriox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 61,
+  "added": 1797048990
+ },
+ {
   "id": "illiad_0801_librivox3",
   "title": "The Iliad",
   "author": "Homer",
