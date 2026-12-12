@@ -447,6 +447,23 @@
   "added": 1797047195
  },
  {
+  "id": "madding_crowd_0807_librivox",
+  "title": "Far From The Madding Crowd",
+  "author": "Thomas Hardy",
+  "reader": "",
+  "duration": 52839.44,
+  "match": 0.924,
+  "gutenberg": 27,
+  "item": "madding_crowd_0807_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 63,
+  "added": 1797048900
+ },
+ {
   "id": "flatland_rg_librivox",
   "title": "Flatland: A Romance of Many Dimensions",
   "author": "Edwin Abbott Abbott",
