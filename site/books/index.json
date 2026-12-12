@@ -3427,6 +3427,22 @@
   "added": 1797050977
  },
  {
+  "id": "zarathustra_0809_librivox",
+  "title": "Thus Spake Zarathustra: A Book for All and None",
+  "author": "Friedrich Nietzsche",
+  "reader": "",
+  "duration": 45608.75,
+  "match": 0.915,
+  "gutenberg": 1998,
+  "item": "zarathustra_0809_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
+  "chapters": 83,
+  "added": 1797053700
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
