@@ -243,6 +243,23 @@
   "added": 1796917270
  },
  {
+  "id": "around_the_world_in_eighty_days_0908_librivox",
+  "title": "Around the World in Eighty Days",
+  "author": "Jules Verne",
+  "reader": "",
+  "duration": 23610.25,
+  "match": 0.929,
+  "gutenberg": 103,
+  "item": "around_the_world_in_eighty_days_0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 37,
+  "added": 1797049219
+ },
+ {
   "id": "as_a_man_thinketh_mc_librivox",
   "title": "As a Man Thinketh",
   "author": "James Allen",
