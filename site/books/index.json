@@ -2196,6 +2196,22 @@
   "added": 1796665028
  },
  {
+  "id": "man_iron_mask_ms_librivox",
+  "title": "The Man in the Iron Mask",
+  "author": "Alexandre Dumas (pere)",
+  "reader": "Mark Smith",
+  "duration": 75881.59,
+  "match": 0.926,
+  "gutenberg": 2759,
+  "item": "man_iron_mask_ms_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 62,
+  "added": 1797052424
+ },
+ {
   "id": "man_thursday_zach_librivox",
   "title": "The Man Who was Thursday, A Nightmare",
   "author": "G.K. Chesterton",
