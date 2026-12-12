@@ -785,6 +785,23 @@
   "added": 1797049325
  },
  {
+  "id": "kim_ap_librivox",
+  "title": "Kim",
+  "author": "Rudyard Kipling",
+  "reader": "Adrian Praetzellis",
+  "duration": 47311.6,
+  "match": 0.924,
+  "gutenberg": 2226,
+  "item": "kim_ap_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 15,
+  "added": 1797051319
+ },
+ {
   "id": "king_solomon_librivox",
   "title": "King Solomon's Mines",
   "author": "H. Rider Haggard",
