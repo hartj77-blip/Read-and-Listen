@@ -1323,6 +1323,23 @@
   "added": 1797052168
  },
  {
+  "id": "paradise_lost_08083_librivox",
+  "title": "Paradise Lost",
+  "author": "John Milton",
+  "reader": "",
+  "duration": 34885.9,
+  "match": 0.924,
+  "gutenberg": 26,
+  "item": "paradise_lost_08083_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Classics"
+  ],
+  "chapters": 12,
+  "added": 1797053593
+ },
+ {
   "id": "persuasion_0905_librivox",
   "title": "Persuasion",
   "author": "Jane Austen",
