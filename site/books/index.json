@@ -601,6 +601,22 @@
   "added": 1796665028
  },
  {
+  "id": "howards_end_librivox",
+  "title": "Howards End",
+  "author": "E.M. Forster",
+  "reader": "Elizabeth Klett",
+  "duration": 43922.21,
+  "match": 0.963,
+  "gutenberg": 2891,
+  "item": "howards_end_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 44,
+  "added": 1797048211
+ },
+ {
   "id": "jaccuse_librivox",
   "title": "J'accuse...!",
   "author": "Emile Zola",
