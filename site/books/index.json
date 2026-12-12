@@ -2891,6 +2891,23 @@
   "added": 1796917711
  },
  {
+  "id": "vanity_fair_librivox",
+  "title": "Vanity Fair",
+  "author": "William Makepeace Thackeray",
+  "reader": "",
+  "duration": 119096.61,
+  "match": 0.936,
+  "gutenberg": 599,
+  "item": "vanity_fair_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Humour"
+  ],
+  "chapters": 67,
+  "added": 1797051603
+ },
+ {
   "id": "walden_librivox",
   "title": "Walden",
   "author": "Henry David Thoreau",
