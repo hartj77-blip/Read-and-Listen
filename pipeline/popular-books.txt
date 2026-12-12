@@ -118,7 +118,6 @@ age_of_innocence_librivox 541
 ethan_frome_0802_librivox 4517
 heart_of_darkness 219
 siddhartha_ap_librivox 2500
-metamorphosis_librivox
 hunchback_notre_dame_mn_libriox 2610
 middlemarch_version2_1310_librivox 145
 silas_marner_librivox 550
@@ -191,7 +190,7 @@ marvelous_land_of_oz_librivox 54
 ozma_of_oz_librivox 486
 justwilliam_dw_librivox 34414
 andersens_fairytales_librivox 1597
-reluctant_dragon_librivox
+reluctant_dragon_librivox 270
 
 # Humour
 connecticutyankee_librivox 86
