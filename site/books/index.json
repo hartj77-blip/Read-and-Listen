@@ -1776,6 +1776,23 @@
   "added": 1796918408
  },
  {
+  "id": "king_in_yellow_librivox",
+  "title": "The King in Yellow",
+  "author": "Robert W. Chambers",
+  "reader": "Peter Yearsley",
+  "duration": 16688.3,
+  "match": 0.959,
+  "gutenberg": 8492,
+  "item": "king_in_yellow_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories"
+  ],
+  "chapters": 25,
+  "added": 1797050275
+ },
+ {
   "id": "land_time_forgot_rs_0808_librivox",
   "title": "The Land that Time Forgot",
   "author": "Edgar Rice Burroughs",
