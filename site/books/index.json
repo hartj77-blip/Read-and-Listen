@@ -1868,6 +1868,23 @@
   "added": 1796919053
  },
  {
+  "id": "scarlet_letter_0710",
+  "title": "The Scarlet Letter",
+  "author": "Nathaniel Hawthorne",
+  "reader": "",
+  "duration": 33053.7,
+  "match": 0.942,
+  "gutenberg": 33,
+  "item": "scarlet_letter_0710",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Romance"
+  ],
+  "chapters": 25,
+  "added": 1797048338
+ },
+ {
   "id": "scarlet_pimpernel_ks_librivox",
   "title": "The Scarlet Pimpernel",
   "author": "Baroness Emmuska Orczy",
