@@ -380,6 +380,24 @@
   "added": 1796918241
  },
  {
+  "id": "candide_librivox",
+  "title": "Candide",
+  "author": "Voltaire",
+  "reader": "Ted Delorme",
+  "duration": 14705.21,
+  "match": 0.944,
+  "gutenberg": 19942,
+  "item": "candide_librivox",
+  "lang": "en",
+  "genres": [
+   "Humour",
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 32,
+  "added": 1797052678
+ },
+ {
   "id": "captains_courageous_mfs_librivox",
   "title": "Captains Courageous",
   "author": "Rudyard Kipling",
