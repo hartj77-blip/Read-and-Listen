@@ -89,6 +89,24 @@
   "added": 1796918748
  },
  {
+  "id": "midsummer_nights_dream_0806_librivox",
+  "title": "A Midsummer Night's Dream",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 7468.07,
+  "match": 0.859,
+  "gutenberg": 1514,
+  "item": "midsummer_nights_dream_0806_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Humour",
+   "Classics"
+  ],
+  "chapters": 9,
+  "added": 1797052603
+ },
+ {
   "id": "princess_of_mars_librivox",
   "title": "A Princess of Mars",
   "author": "Edgar Rice Burroughs",
