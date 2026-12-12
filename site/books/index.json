@@ -1241,6 +1241,24 @@
   "added": 1796658241
  },
  {
+  "id": "romeo_and_juliet_librivox",
+  "title": "Romeo and Juliet",
+  "author": "William Shakespeare",
+  "reader": "Becky Crackel",
+  "duration": 10923.94,
+  "match": 0.895,
+  "gutenberg": 1513,
+  "item": "romeo_and_juliet_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797052226
+ },
+ {
   "id": "second_variety_1004_librivox",
   "title": "Second Variety",
   "author": "Philip K. Dick",
