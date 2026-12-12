@@ -1768,6 +1768,22 @@
   "added": 1797053024
  },
  {
+  "id": "art_public_speaking_1101_librivox",
+  "title": "The Art of Public Speaking",
+  "author": "Dale Carnegie, Joseph Berg Esenwein",
+  "reader": "",
+  "duration": 71490.77,
+  "match": 0.957,
+  "gutenberg": 16317,
+  "item": "art_public_speaking_1101_librivox",
+  "lang": "en",
+  "genres": [
+   "Self-help"
+  ],
+  "chapters": 100,
+  "added": 1797056327
+ },
+ {
   "id": "art_of_war_librivox",
   "title": "The Art of War",
   "author": "Sun Tzu",
