@@ -904,6 +904,23 @@
   "added": 1796919324
  },
  {
+  "id": "north_and_south_0709_librivox",
+  "title": "North and South",
+  "author": "Elizabeth Gaskell",
+  "reader": "",
+  "duration": 67204.49,
+  "match": 0.924,
+  "gutenberg": 4276,
+  "item": "north_and_south_0709_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 52,
+  "added": 1797049408
+ },
+ {
   "id": "northanger_abbey_librivox",
   "title": "Northanger Abbey",
   "author": "Jane Austen",
