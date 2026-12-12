@@ -1846,6 +1846,23 @@
   "added": 1796915775
  },
  {
+  "id": "monkeys_paw_librivox",
+  "title": "The Monkey's Paw",
+  "author": "W. W. Jacobs",
+  "reader": "Peter Yearsley",
+  "duration": 1529.86,
+  "match": 0.97,
+  "gutenberg": 12122,
+  "item": "monkeys_paw_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories"
+  ],
+  "chapters": 3,
+  "added": 1797049834
+ },
+ {
   "id": "mysterious_island_ms_librivox",
   "title": "The Mysterious Island",
   "author": "Jules Verne",
