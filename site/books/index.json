@@ -867,6 +867,22 @@
   "added": 1797050315
  },
  {
+  "id": "lord_fauntleroy_librivox",
+  "title": "Little Lord Fauntleroy",
+  "author": "Frances Hodgson Burnett",
+  "reader": "",
+  "duration": 23160.27,
+  "match": 0.943,
+  "gutenberg": 479,
+  "item": "lord_fauntleroy_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 15,
+  "added": 1797051987
+ },
+ {
   "id": "red_riding_hood_piper",
   "title": "Little Red Riding Hood",
   "author": "Watty Piper",
