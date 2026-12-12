@@ -1109,6 +1109,23 @@
   "added": 1796920097
  },
  {
+  "id": "awakening_librivox",
+  "title": "The Awakening",
+  "author": "Kate Chopin",
+  "reader": "",
+  "duration": 18883.32,
+  "match": 0.946,
+  "gutenberg": 160,
+  "item": "awakening_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Short stories"
+  ],
+  "chapters": 39,
+  "added": 1797047391
+ },
+ {
   "id": "blue_fairy_book_0707_librivox",
   "title": "The Blue Fairy Book",
   "author": "Andrew Lang",
