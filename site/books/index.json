@@ -2073,6 +2073,22 @@
   "added": 1796916740
  },
  {
+  "id": "sea_wolf_0907_librivox",
+  "title": "The Sea Wolf",
+  "author": "Jack London",
+  "reader": "Tom Crawford",
+  "duration": 41383.73,
+  "match": 0.929,
+  "gutenberg": 1074,
+  "item": "sea_wolf_0907_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 39,
+  "added": 1797049730
+ },
+ {
   "id": "secret_garden_librivox",
   "title": "The Secret Garden",
   "author": "Frances Hodgson Burnett",
