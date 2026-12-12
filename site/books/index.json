@@ -2741,6 +2741,23 @@
   "added": 1796658214
  },
  {
+  "id": "pilgrims_progress_librivox",
+  "title": "The Pilgrim's Progress",
+  "author": "John Bunyan",
+  "reader": "Joy Chan",
+  "duration": 43985.28,
+  "match": 0.913,
+  "gutenberg": 131,
+  "item": "pilgrims_progress_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Philosophy"
+  ],
+  "chapters": 4,
+  "added": 1797054700
+ },
+ {
   "id": "prince_librivox",
   "title": "The Prince",
   "author": "Nicolo Machiavelli; translated by W. K. Marriott",
