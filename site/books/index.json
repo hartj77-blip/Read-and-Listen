@@ -564,6 +564,22 @@
   "added": 1796919099
  },
  {
+  "id": "dream_psychology_librivox",
+  "title": "Dream Psychology",
+  "author": "Sigmund Freud",
+  "reader": "Librivox",
+  "duration": 21846.88,
+  "match": 0.96,
+  "gutenberg": 15489,
+  "item": "dream_psychology_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy"
+  ],
+  "chapters": 12,
+  "added": 1797053334
+ },
+ {
   "id": "emma_solo_librivox",
   "title": "Emma",
   "author": "Jane Austen",
