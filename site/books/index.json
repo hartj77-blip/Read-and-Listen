@@ -2410,6 +2410,20 @@
   "added": 1796658178
  },
  {
+  "id": "enchanted_april_dk_librivox",
+  "title": "The Enchanted April",
+  "author": "Elizabeth von Arnim",
+  "reader": "Diana Kiesners",
+  "duration": 36185.36,
+  "match": 0.962,
+  "gutenberg": 16389,
+  "item": "enchanted_april_dk_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 22,
+  "added": 1797138757
+ },
+ {
   "id": "enchanted_castle_pe_librivox",
   "title": "The Enchanted Castle",
   "author": "E. Nesbit",
