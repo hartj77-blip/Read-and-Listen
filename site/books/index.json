@@ -1475,6 +1475,22 @@
   "added": 1797142913
  },
  {
+  "id": "leviathan_1_2_0802_librivox",
+  "title": "Leviathan (Books I and II)",
+  "author": "Thomas Hobbes",
+  "reader": "",
+  "duration": 41611.34,
+  "match": 0.868,
+  "gutenberg": 3207,
+  "item": "leviathan_1_2_0802_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 431,
+  "added": 1797143217
+ },
+ {
   "id": "leviathan_3_4_0812_librivox",
   "title": "Leviathan, or The Matter, Forme and Power of a Common Wealth Ecclesiasticall and Civil, Books III and IV",
   "author": "Thomas Hobbes",
