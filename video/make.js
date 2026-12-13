@@ -18,6 +18,8 @@
      --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
                              youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
+     --word-gap S            seconds of quiet added before every spoken word, so the voice reads word by word
+                             (default 0); each pause is cut at the quietest point near the word's start
      --look L                kids (the kids reader, as on the site) or book (an open picture book: faint words ink in
                              as they are read under a yellow marker, and the page turns on its spine; video/book.js)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
@@ -41,7 +43,7 @@ const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins i
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
-  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, look: 'kids', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
+  const o = { id: null, mode: null, episodes: [], rate: 1, wordGap: 0, band: null, look: 'kids', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === '--single') o.mode = 'single';
@@ -50,6 +52,7 @@ function parseArgs(argv) {
     else if (a === '--rate') o.rate = +next();
     else if (a === '--band') o.band = next();
     else if (a === '--look') o.look = next();
+    else if (a === '--word-gap') o.wordGap = +next();
     else if (a === '--scene') o.scene = next() === 'none' ? null : argv[i];
     else if (a === '--preview') { const [x, y] = next().split('-').map(Number); o.preview = [x, y]; }
     else if (a === '--fps') o.fps = +next();
@@ -60,6 +63,7 @@ function parseArgs(argv) {
   }
   if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
   if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
+  if (!(o.wordGap >= 0 && o.wordGap <= 1)) throw new Error('--word-gap must be between 0 and 1 second');
   if (!['kids', 'book'].includes(o.look)) throw new Error('--look must be kids or book');
   if (o.scene && !SCENES.includes(o.scene)) throw new Error('--scene must be ' + SCENES.join(', ') + ' or none');
   return o;
@@ -341,16 +345,21 @@ function plan(B, o) {
     if (!segs.length) segs.push([a0, a1]);
     const kept = a => segs.reduce((t, [s, e]) => t + Math.min(Math.max(a - s, 0), e - s), 0);
     const first = Math.max(segs[0][0], startT(g.c0)), last = Math.min(cueEnd(g.c1 - 1), segs[segs.length - 1][1]);
-    // the video clock: v = lead + (audio kept before a) / rate
-    const lead = SOUND_AT;
-    const toV = a => lead + kept(a) / o.rate;
+    // the video clock: v = lead + (audio kept before a) / rate + a pause of wordGap before every word already reached
+    const lead = SOUND_AT, P = o.wordGap || 0;
+    const inSeg = a => segs.some(([s, e]) => a > s + 0.05 && a < e - 0.05);
+    const gaps = P ? [...new Set(cues.slice(g.c0, g.c1).flatMap(c => c[4].map(w => (c[0] + w) / 100)))]
+      .filter(a => a > first + 0.05 && a < last && inSeg(a)).sort((x, y) => x - y) : [];
+    const before = a => { let lo = 0, hi = gaps.length; while (lo < hi) { const m = (lo + hi) >> 1; if (gaps[m] < a) lo = m + 1; else hi = m; } return lo; };
+    const toV = a => lead + kept(a) / o.rate + P * before(a);
+    const gv = gaps.map((a, k) => lead + kept(a) / o.rate + P * k);   // video time each pause starts
     const titleEnd = toV(first) - 0.25;
     const endStart = Math.min(toV(last) + 1.8, toV(a1));
     const length = Math.max(endStart + END_LEN, toV(a1) + 1.5);
     const chs = g.chs.map(c => ({ t: chapterName(c.t), v: Math.max(titleEnd, toV(startT(c.c)) - 0.6) }));
     const readers = [...new Set(book.parts.map((_, i) => i).filter(i => offs[i] < a1 && offs[i] + book.parts[i].d > a0)
       .map(i => B.readers[i]).filter(Boolean))];
-    return { n: g.n || 0, a0: segs[0][0], a1: segs[segs.length - 1][1], segs, lead, titleEnd, endStart, length, chs, readers, picAt: g.c0,
+    return { n: g.n || 0, a0: segs[0][0], a1: segs[segs.length - 1][1], segs, lead, gaps, gv, gap: P, titleEnd, endStart, length, chs, readers, picAt: g.c0,
              chapter: g.n ? chapterName(g.main.t) || `Chapter ${g.n}` : null, last: k === groups.length - 1, count: groups.length };
   });
   return { total, offs, vids };
@@ -358,7 +367,14 @@ function plan(B, o) {
 
 // the audio time heard at video time `now` (the inverse of plan's toV)
 function audioAt(v, now, rate) {
-  let x = Math.max(0, now - v.lead) * rate;
+  // during a pause before a word, the audio holds at that word's start
+  let k = 0;
+  if (v.gaps && v.gaps.length) {
+    let lo = 0, hi = v.gv.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v.gv[m] <= now) lo = m + 1; else hi = m; }
+    k = lo;
+    if (k && now < v.gv[k - 1] + v.gap) return v.gaps[k - 1];
+  }
+  let x = Math.max(0, now - v.lead - k * (v.gap || 0)) * rate;
   for (const [s, e] of v.segs) { if (x <= e - s) return s + x; x -= e - s; }
   return v.a1;
 }
@@ -655,7 +671,43 @@ async function audio(B, plan, v, o, [from, to], file) {
     `loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,${fmt}[r];` +
     (v.lead > 0 ? `[${parts.length}:a]${fmt}[z];[z][r]concat=n=2:v=0:a=1,` : '[r]') +
     `apad,atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=N/SR/TB[a]`;
-  await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
+  if (!v.gaps || !v.gaps.length) {
+    await run('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', f, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', file]);
+    return;
+  }
+  // with pauses between words: the whole reading as samples, a stretch of quiet put in before each word, then the clip
+  const whole = f.replace(/apad,atrim=[^,]+,asetpts=N\/SR\/TB\[a\]$/, 'anull[a]');
+  const res = spawnSync('ffmpeg', ['-loglevel', 'error', ...ins, '-filter_complex', whole, '-map', '[a]', '-f', 's16le', '-ac', '2', '-ar', '48000', '-'],
+    { maxBuffer: 2 ** 31 - 1 });
+  if (res.status) throw new Error('ffmpeg (audio) failed');
+  const pcm = res.stdout, SR = 48000, frame = 4, n = pcm.length / frame;
+  const level = (i, len) => { let e = 0; for (let j = Math.max(0, i); j < Math.min(n, i + len); j++) { const l = pcm.readInt16LE(j * 4), r = pcm.readInt16LE(j * 4 + 2); e += l * l + r * r; } return e; };
+  // each pause goes where the voice is quietest, from 80 ms before the word's start to 40 ms after, in 5 ms steps
+  const cuts = v.gaps.map((a, k) => {
+    const at = Math.round((v.gv[k] - k * v.gap) * SR), win = Math.round(0.01 * SR);
+    let best = at, low = Infinity;
+    for (let c = at - Math.round(0.08 * SR); c <= at + Math.round(0.04 * SR); c += Math.round(0.005 * SR)) {
+      const e = level(c - win / 2, win); if (e < low) { low = e; best = c; }
+    }
+    return Math.max(0, Math.min(n, best));
+  });
+  // a 5 ms fade out and back in at each cut, so a pause never clicks
+  const F = Math.round(0.005 * SR);
+  for (const c of cuts) for (let j = 1; j <= F; j++) {
+    const g = j / (F + 1);
+    for (const i of [c - j, c + j - 1]) if (i >= 0 && i < n) for (const ch of [0, 2]) pcm.writeInt16LE(Math.round(pcm.readInt16LE(i * 4 + ch) * g), i * 4 + ch);
+  }
+  const quiet = Buffer.alloc(Math.round(v.gap * SR) * frame), bits = [];
+  let prev = 0;
+  for (const c of cuts) { if (c < prev) continue; bits.push(pcm.subarray(prev * frame, c * frame), quiet); prev = c; }
+  bits.push(pcm.subarray(prev * frame));
+  let out = Buffer.concat(bits);
+  const a = Math.round(from * SR) * frame, b = Math.round(to * SR) * frame;
+  if (out.length < b) out = Buffer.concat([out, Buffer.alloc(b - out.length)]);
+  out = out.subarray(a, b);
+  const enc = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', '-', '-c:a', 'aac', '-b:a', '192k', file],
+    { input: out, maxBuffer: 2 ** 31 - 1, stdio: ['pipe', 'inherit', 'inherit'] });
+  if (enc.status) throw new Error('ffmpeg (audio encode) failed');
 }
 
 /* ---------- thumbnail: the cover picture and the title, 1280x720 ---------- */

@@ -97,25 +97,27 @@ function bookShim(data) {
     return els;
   }
   const flat = k => pages[k].paras.flatMap(x => x.words);
-  let shown = -1, words = [], leafFor = -1, leafWords = [];
+  let shown = -1, words = [], leafFor = -1, leafWords = [], seen = [];
+  // how long word i has been showing, on the video clock (the audio clock stands still in a pause between words)
+  const age = (i, w, a, now) => { if (seen[i] == null) seen[i] = now - (a - w.t); return now - seen[i]; };
   // ink and marker for page k's words at audio time a
-  function paint(els, ws, a, done) {
+  function paint(els, ws, a, done, now) {
     let cur = -1;
     for (let i = 0; i < ws.length; i++) if (ws[i].t <= a) cur = i;
     if (cur === ws.length - 1 && a > ws[cur].e + 0.5) cur = -1;       // the marker leaves the last word once it is said
     ws.forEach((w, i) => {
-      const ink = done ? 1 : w.t <= a ? Math.min(1, (a - w.t) / 0.25) : 0;
+      const ink = done ? 1 : w.t <= a ? Math.min(1, age(i, w, a, now) / 0.25) : 0;
       const e = els[i];
       e.style.color = `rgba(43,33,24,${(0.2 + 0.8 * ink).toFixed(3)})`;
       let size = 0, alpha = 1;
-      if (!done && i === cur) size = Math.min(1, (a - w.t) / 0.3);
-      else if (!done && i === cur - 1 && a - ws[cur].t < 0.15) { size = 1; alpha = 1 - (a - ws[cur].t) / 0.15; }
+      if (!done && i === cur) size = Math.min(1, age(i, w, a, now) / 0.3);
+      else if (!done && i === cur - 1 && age(cur, ws[cur], a, now) < 0.15) { size = 1; alpha = 1 - age(cur, ws[cur], a, now) / 0.15; }
       e.style.backgroundSize = `${(size * 100).toFixed(1)}% 100%`;
       e.style.setProperty('--hl', alpha.toFixed(3));
     });
   }
   const ease = p => p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
-  window.__step = async (a) => {
+  window.__step = async (a, now) => {
     // the page showing, and the turn under way if any
     let k = 0, turn = -1, p = 0;
     for (let j = 0; j < turns.length; j++) {
@@ -125,19 +127,19 @@ function bookShim(data) {
     }
     const under = turn >= 0 ? k + 1 : k;            // the right-hand page under the leaf is already the next one
     if (shown !== under) {
-      shown = under; words = fill(text, under); num.textContent = `${under + 1}`;
+      shown = under; seen = []; words = fill(text, under); num.textContent = `${under + 1}`;
     }
     const want = src(pages[k].pic);
     if (leftImg.getAttribute('src') !== want) { if (want) leftImg.setAttribute('src', want); else leftImg.removeAttribute('src'); }
     leftImg.style.visibility = want ? 'visible' : 'hidden';
-    paint(words, flat(under), a, false);
+    paint(words, flat(under), a, false, now);
     if (turn >= 0) {
       if (leafFor !== turn) {
         leafFor = turn; leafWords = fill(ftext, turn); fnum.textContent = `${turn + 1}`;
         const b = src(pages[turn + 1].pic);
         if (b) backImg.setAttribute('src', b); else backImg.removeAttribute('src');
         backImg.style.visibility = b ? 'visible' : 'hidden';
-        paint(leafWords, flat(turn), a, true);
+        paint(leafWords, flat(turn), a, true, now);
       }
       const q = ease(Math.min(1, p));
       leaf.style.display = 'block';
