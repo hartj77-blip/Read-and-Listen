@@ -4696,6 +4696,20 @@
   "added": 1796614537
  },
  {
+  "id": "yellow_wallpaper_gilman",
+  "title": "The Yellow Wallpaper",
+  "author": "Various",
+  "reader": "",
+  "duration": 2184.2,
+  "match": 0.953,
+  "gutenberg": 1952,
+  "item": "short_story_050_1112_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797141630
+ },
+ {
   "id": "this_side_paradise_librivox",
   "title": "This Side of Paradise",
   "author": "F. Scott Fitzgerald",
