@@ -1788,6 +1788,21 @@
   "added": 1796918468
  },
  {
+  "id": "aesopforchildren_1308_librivox",
+  "title": "The Aesop for Children",
+  "author": "Aesop",
+  "reader": "",
+  "duration": 11512.61,
+  "match": 0.968,
+  "gutenberg": 19994,
+  "item": "aesopforchildren_1308_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 144,
+  "added": 1797137098
+ },
+ {
   "id": "age_of_innocence_librivox",
   "title": "The Age of Innocence",
   "author": "Edith Wharton",
