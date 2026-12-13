@@ -3799,6 +3799,20 @@
   "added": 1796665028
  },
  {
+  "id": "tinwoodmanofoz_1505_librivox",
+  "title": "The Tin Woodman of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18929.48,
+  "match": 0.947,
+  "gutenberg": 960,
+  "item": "tinwoodmanofoz_1505_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 25,
+  "added": 1797137869
+ },
+ {
   "id": "hamlet_0911_librivox",
   "title": "The Tragedy of Hamlet, Prince of Denmark",
   "author": "William Shakespeare",
