@@ -1971,6 +1971,20 @@
   "added": 1797000504
  },
  {
+  "id": "call_cthulhu_2401_librivox",
+  "title": "The Call of Cthulhu",
+  "author": "H. P. Lovecraft",
+  "reader": "",
+  "duration": 5570.3,
+  "match": 0.93,
+  "gutenberg": 68283,
+  "item": "call_cthulhu_2401_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797136033
+ },
+ {
   "id": "call_of_the_wild",
   "title": "The Call of the Wild",
   "author": "Jack London",
