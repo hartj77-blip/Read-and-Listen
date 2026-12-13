@@ -110,7 +110,7 @@ function loadBook(o) {
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;
   return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
-           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {},
+           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {}, skip: extra.skip || [],
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
@@ -324,6 +324,17 @@ async function spoken(B) {
       lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
     off += p.d;
     const w = spokenWindow(x, x ? x.d : p.d, info);
+    // a story recorded as part of a collection: the reader names the collection first ("Peter Rabbit and Other Tales, by
+    // Beatrix Potter. The Tale of Squirrel Nutkin."), so the reading starts at the story's own title, said in full
+    const tw = String(book.title).toLowerCase().split(/\s+/).map(t => t.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+    if (x && tw.length >= 2) {
+      const H = x.head, at = H.findIndex((h, k) => h[0] > w.s + 1 && h[0] < w.s + 20 &&
+        tw.every((t, j) => H[k + j] && norm(H[k + j][2]).replace(/[^\p{L}\p{N}]/gu, '') === t));
+      const main = w.segs && w.segs.find(sg => Math.abs(sg[0] - w.s) < 0.01);
+      // never past the book's own first line: a title said again later (a title page read out) is not the collection's
+      if (at >= 0 && H[at][0] - 0.15 <= (info.first ?? -Infinity) + 0.5) { log(`starting the reading at the title, after the collection's name (${(H[at][0] - w.s).toFixed(1)} s)`);
+        if (main) main[0] = H[at][0] - 0.15; w.s = H[at][0] - 0.15; }
+    }
     // each kept stretch starts with the voice itself, not the pause before it, so the voice comes in on time
     if (w.segs) for (const sg of w.segs) sg[0] = voiceAt(files[i], sg[0], sg[1]);
     else w.s = voiceAt(files[i], w.s, w.e);

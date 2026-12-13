@@ -16,7 +16,9 @@ const CLOSE = 1.4;          // seconds the book takes to close at the end
 /* ---------- pages: a new one at every picture and every chapter, and when a page is full ---------- */
 function bookPages(B) {
   const { book } = B, cues = book.cues;
-  const imgAt = new Map((book.images || []).map(m => [m.c, m.src]));
+  // pictures left out (video/credits.json "skip"): a photo of a printed book's cover is no page of the story
+  const images = (book.images || []).filter(m => !(B.skip || []).includes(m.src));
+  const imgAt = new Map(images.map(m => [m.c, m.src]));
   const chStart = new Set((book.chapters || []).map(c => c.c));
   const tOf = (i, j) => (cues[i][0] + cues[i][4][j]) / 100;
   // the end of word j of cue i: the next word's start, or for a cue's last word a little after it starts
@@ -51,7 +53,7 @@ function bookPages(B) {
   if (Object.keys(moves).length) {
     const at = new Map(); pages.forEach((p, k) => { const i = p.units[0].i; if (p.units[0].a === 0 && !at.has(i)) at.set(i, k); });
     const set = new Map();
-    for (const m of book.images || []) {
+    for (const m of images) {
       const k = at.get(m.c); if (k == null) continue;
       const t = Math.max(0, Math.min(pages.length - 1, k + (moves[m.src] || 0)));
       if (!set.has(t) || moves[m.src]) set.set(t, m.src);

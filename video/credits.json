@@ -19,7 +19,8 @@
     "illustrator": "Jessie Willcox Smith",
     "kind": "poem",
     "holiday": "Christmas",
-    "move": { "img/02.jpg": -1, "img/03.jpg": -1, "img/04.jpg": -1, "img/05.jpg": -1, "img/06.jpg": -1, "img/07.jpg": -1, "img/10.jpg": -1 }
+    "skip": ["img/01.jpg"],
+    "move": { "img/02.jpg": -2, "img/03.jpg": -1, "img/04.jpg": -1, "img/05.jpg": -1, "img/06.jpg": -1, "img/07.jpg": -1, "img/10.jpg": -1 }
   },
   "feast_of_lights_lkp": {
     "illustrator": "",
