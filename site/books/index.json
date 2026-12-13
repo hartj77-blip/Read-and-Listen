@@ -108,6 +108,20 @@
   "added": 1797054266
  },
  {
+  "id": "dolls_house_0812_librivox",
+  "title": "A Doll's House",
+  "author": "Henrik Ibsen",
+  "reader": "Aleithia",
+  "duration": 9073.48,
+  "match": 0.907,
+  "gutenberg": 2542,
+  "item": "dolls_house_0812_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797140286
+ },
+ {
   "id": "kidnapped_santa_claus_baum",
   "title": "A Kidnapped Santa Claus",
   "author": "Various",
