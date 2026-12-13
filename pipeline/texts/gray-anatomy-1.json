@@ -5846,5 +5846,15 @@
    "1247": "Back of left lower extremity, showing surface markings for bones, vessels, and nerves."
   }
  },
- "source": "Anatomy of the Human Body (Henry Gray, 1918 US edition), OCR text from archive.org; figures from Wikimedia Commons"
+ "source": "Anatomy of the Human Body (Henry Gray, 1918 US edition), OCR text from archive.org; figures from Wikimedia Commons",
+ "text_fixes": [
+  [
+   "in front of the notochord (Fig. 60).",
+   "in front of the notochord (Fig. 69)."
+  ],
+  [
+   "The parachordal cartilages (Fig. ()9)",
+   "The parachordal cartilages (Fig. 69)"
+  ]
+ ]
 }

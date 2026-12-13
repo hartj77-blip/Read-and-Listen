@@ -135,6 +135,8 @@ button:active{background:var(--hl)}
 .ctlrow .small.on{color:var(--accent)}
 body.idle .topbar{transform:translateY(-100%);opacity:0}
 body.idle .player{transform:translateY(100%);opacity:0}
+/* full screen: the book takes the whole screen and the bars float over it while you touch it */
+#fullBtn .fi,body.full #fullBtn .fo{display:none} body.full #fullBtn .fi{display:inline}
 
 body.reading::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--vignette)}
 #page{position:relative;z-index:1;max-width:var(--col);margin:0 auto;padding:40vh max(22px,env(safe-area-inset-right)) 60vh max(22px,env(safe-area-inset-left));
