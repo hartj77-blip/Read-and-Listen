@@ -2887,6 +2887,20 @@
   "added": 1796665028
  },
  {
+  "id": "themagicofozversion2_1511_librivox",
+  "title": "The Magic of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16479.01,
+  "match": 0.943,
+  "gutenberg": 419,
+  "item": "themagicofozversion2_1511_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 24,
+  "added": 1797137815
+ },
+ {
   "id": "man_iron_mask_ms_librivox",
   "title": "The Man in the Iron Mask",
   "author": "Alexandre Dumas (pere)",
