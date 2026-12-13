@@ -1339,6 +1339,20 @@
   "added": 1797047506
  },
  {
+  "id": "oldchristmas",
+  "title": "Old Christmas, by Washington Irving",
+  "author": "Washington Irving",
+  "reader": "",
+  "duration": 6728.7,
+  "match": 0.953,
+  "gutenberg": 1850,
+  "item": "oldchristmas",
+  "lang": "en",
+  "genres": [],
+  "chapters": 5,
+  "added": 1797133162
+ },
+ {
   "id": "oliver_twist_librivox",
   "title": "Oliver Twist",
   "author": "Charles Dickens",
