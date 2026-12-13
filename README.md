@@ -210,6 +210,14 @@ Rises*). Each is paired with the Gutenberg text (and translation) it was read fr
 sync search for it. Queue them with `pipeline/seed.sh pipeline/popular-books.txt`.
 A book that matches less than 80% is not published, as with any request.
 
+**Christmas books:** the ten most-downloaded Christmas books on Project Gutenberg (December 2026) are in the
+catalog, on the *Christmas & holidays* shelf, wherever LibriVox has a recording: *A Christmas Carol*, *The Gift of
+the Magi* and *'Twas the Night Before Christmas* (already there), Washington Irving's *Old Christmas*, Beatrix
+Potter's *The Tailor of Gloucester* (with its pictures, also in Kids mode, ages 4–8), L. Frank Baum's *The Life and
+Adventures of Santa Claus* and *A Kidnapped Santa Claus* (one story out of the *Christmas Short Works Collection
+2020*), and Charles Dickens's *Some Short Christmas Stories* and *The Cricket on the Hearth*. The tenth, Clement A.
+Miles's *Christmas in Ritual and Tradition*, has no LibriVox recording yet.
+
 ## Credits and thanks
 
 Read & Listen stands on the work of three free libraries, and we're grateful to all of them:

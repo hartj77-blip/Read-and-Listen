@@ -224,6 +224,12 @@
   "commonsense_gg_librivox": ["History & lives"],
   "souls_of_black_folk_librivox": ["History & lives"],
   "frederick-douglass_jf_librivox": ["History & lives"],
-  "upfromslavery_0908_librivox": ["History & lives"]
+  "upfromslavery_0908_librivox": ["History & lives"],
+  "oldchristmas": ["Christmas & holidays", "Classics"],
+  "tailor_of_gloucester_potter": ["Children's", "Christmas & holidays"],
+  "life_of_claus_librivox": ["Children's", "Fantasy", "Christmas & holidays"],
+  "short_christmas_stories_jv_2012_librivox": ["Short stories", "Christmas & holidays", "Classics"],
+  "cricket_hearth_rg_librivox": ["Classics", "Christmas & holidays"],
+  "kidnapped_santa_claus_baum": ["Children's", "Short stories", "Christmas & holidays"]
  }
 }

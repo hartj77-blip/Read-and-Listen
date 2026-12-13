@@ -21,5 +21,6 @@
  {"id": "rip_van_winkle_irving", "age": "8-12"},
  {"id": "sleepyhollow_1206_librivox", "age": "8-12"},
  {"id": "happyprinceothertales_1705_librivox", "age": "8-12"},
-  {"id": "feast_of_lights_lkp", "age": "8-12"}
+ {"id": "feast_of_lights_lkp", "age": "8-12"},
+ {"id": "tailor_of_gloucester_potter", "age": "4-8", "cover": "img/03.jpg"}
 ]
