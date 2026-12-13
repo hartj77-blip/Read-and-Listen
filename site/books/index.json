@@ -599,6 +599,22 @@
   "added": 1796658123
  },
  {
+  "id": "dorothy_wizard_oz_librivox",
+  "title": "Dorothy and the Wizard in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 15352.48,
+  "match": 0.974,
+  "gutenberg": 22566,
+  "item": "dorothy_wizard_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 22,
+  "added": 1797136208
+ },
+ {
   "id": "dracula_librivox",
   "title": "Dracula",
   "author": "Bram Stoker",
