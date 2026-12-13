@@ -1899,6 +1899,24 @@
   "added": 1797139016
  },
  {
+  "id": "oedipus_rex_1008_librivox",
+  "title": "Oedipus Rex",
+  "author": "Sophocles",
+  "reader": "",
+  "duration": 5087.09,
+  "match": 0.829,
+  "gutenberg": 31,
+  "item": "oedipus_rex_1008_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics",
+   "Plays",
+   "Poetry"
+  ],
+  "chapters": 2,
+  "added": 1797143336
+ },
+ {
   "id": "oldchristmas",
   "title": "Old Christmas",
   "author": "Washington Irving",
