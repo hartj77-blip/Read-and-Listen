@@ -53,5 +53,8 @@
   },
   "red_riding_hood_piper": {
     "illustrator": "an unknown artist"
+  },
+  "tom_kitten_potter": {
+    "move": { "img/26.jpg": -1, "img/28.jpg": -1 }
   }
 }
