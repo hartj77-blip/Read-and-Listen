@@ -2839,6 +2839,20 @@
   "added": 1797136922
  },
  {
+  "id": "lost_princess_oz_librivox",
+  "title": "The Lost Princess  of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Mark F. Smith",
+  "duration": 19357.15,
+  "match": 0.961,
+  "gutenberg": 959,
+  "item": "lost_princess_oz_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 29,
+  "added": 1797137743
+ },
+ {
   "id": "lost_world_mfs_librivox",
   "title": "The Lost World",
   "author": "Arthur Conan Doyle",
