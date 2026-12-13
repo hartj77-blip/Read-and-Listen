@@ -2797,6 +2797,20 @@
   "added": 1797136263
  },
  {
+  "id": "house_of_usher_poe",
+  "title": "The Fall of the House of Usher",
+  "author": "Edgar Allan Poe",
+  "reader": "",
+  "duration": 2661.25,
+  "match": 0.937,
+  "gutenberg": 932,
+  "item": "12_creepytales_1206_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797141485
+ },
+ {
   "id": "feast_of_lights_lkp",
   "title": "The Feast of Lights",
   "author": "Emma Lazarus",
