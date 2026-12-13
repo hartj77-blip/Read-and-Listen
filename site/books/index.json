@@ -2583,6 +2583,20 @@
   "added": 1797137185
  },
  {
+  "id": "deathivanilyitch_1104_librivox",
+  "title": "The Death of Ivan Ilyitch",
+  "author": "Leo Tolstoy",
+  "reader": "Laurie Anne",
+  "duration": 9139.57,
+  "match": 0.951,
+  "gutenberg": 79990,
+  "item": "deathivanilyitch_1104_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 12,
+  "added": 1797140174
+ },
+ {
   "id": "defenders_pc_librivox",
   "title": "The Defenders",
   "author": "Philip_K._Dick",
