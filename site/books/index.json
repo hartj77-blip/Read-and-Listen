@@ -1966,6 +1966,20 @@
   "added": 1797047391
  },
  {
+  "id": "beasts_tarzan_jc_librivox",
+  "title": "The Beasts of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19206.09,
+  "match": 0.943,
+  "gutenberg": 85,
+  "item": "beasts_tarzan_jc_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 21,
+  "added": 1797136747
+ },
+ {
   "id": "blue_fairy_book_0707_librivox",
   "title": "The Blue Fairy Book",
   "author": "Andrew Lang",
