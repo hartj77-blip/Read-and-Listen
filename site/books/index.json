@@ -2047,6 +2047,20 @@
   "added": 1796665028
  },
  {
+  "id": "cricket_hearth_rg_librivox",
+  "title": "The Cricket on the Hearth",
+  "author": "Charles Dickens",
+  "reader": "Ruth Golding",
+  "duration": 14055.11,
+  "match": 0.954,
+  "gutenberg": 678,
+  "item": "cricket_hearth_rg_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797133531
+ },
+ {
   "id": "defenders_pc_librivox",
   "title": "The Defenders",
   "author": "Philip_K._Dick",
