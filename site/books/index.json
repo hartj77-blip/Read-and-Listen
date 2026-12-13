@@ -434,6 +434,22 @@
   "added": 1797138608
  },
  {
+  "id": "bartleby_scrivener_1107_librivox",
+  "title": "Bartleby the Scrivener",
+  "author": "Herman Melville",
+  "reader": "Bob Tassinari",
+  "duration": 5407.27,
+  "match": 0.971,
+  "gutenberg": 11231,
+  "item": "bartleby_scrivener_1107_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 4,
+  "added": 1797139029
+ },
+ {
   "id": "beowulf_te_librivox",
   "title": "Beowulf",
   "author": "Unknown",
