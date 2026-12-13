@@ -579,6 +579,20 @@
   "added": 1796995446
  },
  {
+  "id": "daddy-long-legs_librivox",
+  "title": "Daddy-Long-Legs",
+  "author": "Jean Webster",
+  "reader": "",
+  "duration": 13059.74,
+  "match": 0.953,
+  "gutenberg": 157,
+  "item": "daddy-long-legs_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 9,
+  "added": 1797137693
+ },
+ {
   "id": "david_copperfield_th_librivox",
   "title": "David Copperfield",
   "author": "Charles Dickens",
@@ -832,6 +846,23 @@
   "added": 1796665028
  },
  {
+  "id": "glinda_oz_0908_librivox",
+  "title": "Glinda of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16725.79,
+  "match": 0.928,
+  "gutenberg": 961,
+  "item": "glinda_oz_0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Adventure"
+  ],
+  "chapters": 25,
+  "added": 1797137803
+ },
+ {
   "id": "great_expectations_mfs_0812_librivox",
   "title": "Great Expectations",
   "author": "Charles Dickens",
@@ -982,6 +1013,24 @@
   ],
   "chapters": 44,
   "added": 1797048211
+ },
+ {
+  "id": "idyllsoftheking_etk_librivox",
+  "title": "Idylls of the King",
+  "author": "Alfred, Lord Tennyson",
+  "reader": "Elizabeth Klett",
+  "duration": 33634.3,
+  "match": 0.932,
+  "gutenberg": 610,
+  "item": "idyllsoftheking_etk_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Poetry",
+   "Romance"
+  ],
+  "chapters": 14,
+  "added": 1797137192
  },
  {
   "id": "ivanhoe_0906_librivox",
@@ -1470,6 +1519,22 @@
   "added": 1796665028
  },
  {
+  "id": "civil_disobedience_librivox",
+  "title": "On the Duty of Civil Disobedience",
+  "author": "Henry David Thoreau",
+  "reader": "Gord Mackenzie",
+  "duration": 4879.31,
+  "match": 0.963,
+  "gutenberg": 71,
+  "item": "civil_disobedience_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories"
+  ],
+  "chapters": 2,
+  "added": 1797138052
+ },
+ {
   "id": "origin_species_librivox",
   "title": "On the Origin of Species by Means of Natural Selection",
   "author": "Charles Darwin",
@@ -1637,6 +1702,22 @@
   "added": 1797052363
  },
  {
+  "id": "rinkitink_oz_jb_librivox",
+  "title": "Rinkitink in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 18126.47,
+  "match": 0.953,
+  "gutenberg": 958,
+  "item": "rinkitink_oz_jb_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 25,
+  "added": 1797137599
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
@@ -1672,6 +1753,20 @@
   ],
   "chapters": 27,
   "added": 1797052226
+ },
+ {
+  "id": "scarecrow_of_oz_0802_librivox",
+  "title": "Scarecrow of Oz, The",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18265.57,
+  "match": 0.932,
+  "gutenberg": 957,
+  "item": "scarecrow_of_oz_0802_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797137460
  },
  {
   "id": "second_variety_1004_librivox",
@@ -1825,6 +1920,20 @@
   ],
   "chapters": 59,
   "added": 1797050140
+ },
+ {
+  "id": "bluecastle_2203_librivox",
+  "title": "The  Blue Castle",
+  "author": "Lucy Maud Montgomery",
+  "reader": "",
+  "duration": 28681.98,
+  "match": 0.932,
+  "gutenberg": 67979,
+  "item": "bluecastle_2203_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 46,
+  "added": 1797138749
  },
  {
   "id": "adventures_pinocchio_librivox",
@@ -2236,6 +2345,20 @@
   "added": 1797133531
  },
  {
+  "id": "curse_of_capistrano_1008",
+  "title": "The Curse of Capistrano",
+  "author": "Johnston McCulley",
+  "reader": "Barry Eads",
+  "duration": 23676.16,
+  "match": 0.959,
+  "gutenberg": 61620,
+  "item": "curse_of_capistrano_1008",
+  "lang": "en",
+  "genres": [],
+  "chapters": 39,
+  "added": 1797137185
+ },
+ {
   "id": "defenders_pc_librivox",
   "title": "The Defenders",
   "author": "Philip_K._Dick",
@@ -2286,6 +2409,20 @@
   "added": 1796921172
  },
  {
+  "id": "emerald_city_librivox",
+  "title": "The Emerald City of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 19606.05,
+  "match": 0.955,
+  "gutenberg": 517,
+  "item": "emerald_city_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 33,
+  "added": 1797137970
+ },
+ {
   "id": "emperors_new_clothes_andersen",
   "title": "The Emperor's New Clothes",
   "author": "Hans Christian Andersen",
@@ -2301,6 +2438,20 @@
   ],
   "chapters": 1,
   "added": 1796658178
+ },
+ {
+  "id": "enchanted_april_dk_librivox",
+  "title": "The Enchanted April",
+  "author": "Elizabeth von Arnim",
+  "reader": "Diana Kiesners",
+  "duration": 36185.36,
+  "match": 0.962,
+  "gutenberg": 16389,
+  "item": "enchanted_april_dk_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 22,
+  "added": 1797138757
  },
  {
   "id": "enchanted_castle_pe_librivox",
@@ -2808,6 +2959,20 @@
   "added": 1797136922
  },
  {
+  "id": "lost_princess_oz_librivox",
+  "title": "The Lost Princess  of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Mark F. Smith",
+  "duration": 19357.15,
+  "match": 0.961,
+  "gutenberg": 959,
+  "item": "lost_princess_oz_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 29,
+  "added": 1797137743
+ },
+ {
   "id": "lost_world_mfs_librivox",
   "title": "The Lost World",
   "author": "Arthur Conan Doyle",
@@ -2823,6 +2988,20 @@
   ],
   "chapters": 20,
   "added": 1796665028
+ },
+ {
+  "id": "themagicofozversion2_1511_librivox",
+  "title": "The Magic of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16479.01,
+  "match": 0.943,
+  "gutenberg": 419,
+  "item": "themagicofozversion2_1511_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 24,
+  "added": 1797137815
  },
  {
   "id": "man_iron_mask_ms_librivox",
@@ -3032,6 +3211,20 @@
   "added": 1796658139
  },
  {
+  "id": "patchwork_girl_oz_1006_librivox",
+  "title": "The Patchwork Girl of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 20609.67,
+  "match": 0.94,
+  "gutenberg": 955,
+  "item": "patchwork_girl_oz_1006_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 35,
+  "added": 1797137610
+ },
+ {
   "id": "phantom6_librivox",
   "title": "The Phantom of the Opera",
   "author": "Gaston Leroux",
@@ -3206,6 +3399,20 @@
   "added": 1796919053
  },
  {
+  "id": "badge_courage_librivox",
+  "title": "The Red Badge of Courage",
+  "author": "Stephen Crane",
+  "reader": "",
+  "duration": 17739.34,
+  "match": 0.933,
+  "gutenberg": 73,
+  "item": "badge_courage_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 24,
+  "added": 1797138400
+ },
+ {
   "id": "reluctant_dragon_librivox",
   "title": "The Reluctant Dragon",
   "author": "Kenneth Grahame",
@@ -3256,6 +3463,20 @@
   ],
   "chapters": 13,
   "added": 1797048985
+ },
+ {
+  "id": "return_of_tarzan_rs_librivox",
+  "title": "The Return of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Ralph Snelson",
+  "duration": 33069.84,
+  "match": 0.957,
+  "gutenberg": 81,
+  "item": "return_of_tarzan_rs_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 26,
+  "added": 1797137320
  },
  {
   "id": "return_native_librivox",
@@ -3815,6 +4036,20 @@
   "added": 1796665028
  },
  {
+  "id": "tinwoodmanofoz_1505_librivox",
+  "title": "The Tin Woodman of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18929.48,
+  "match": 0.947,
+  "gutenberg": 960,
+  "item": "tinwoodmanofoz_1505_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 25,
+  "added": 1797137869
+ },
+ {
   "id": "hamlet_0911_librivox",
   "title": "The Tragedy of Hamlet, Prince of Denmark",
   "author": "William Shakespeare",
@@ -4072,6 +4307,22 @@
   ],
   "chapters": 15,
   "added": 1797136422
+ },
+ {
+  "id": "tik-tok_oz_librivox",
+  "title": "Tik-Tok of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Librivox",
+  "duration": 19079.5,
+  "match": 0.93,
+  "gutenberg": 956,
+  "item": "tik-tok_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 28,
+  "added": 1797137929
  },
  {
   "id": "treasure_island_ap_librivox",
