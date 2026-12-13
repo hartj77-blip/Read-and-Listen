@@ -1196,6 +1196,20 @@
   "added": 1796607143
  },
  {
+  "id": "jacobsroom_1104_librivox",
+  "title": "Jacob's Room",
+  "author": "Virginia Woolf",
+  "reader": "",
+  "duration": 21891.42,
+  "match": 0.945,
+  "gutenberg": 5670,
+  "item": "jacobsroom_1104_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 14,
+  "added": 1797140742
+ },
+ {
   "id": "jane_eyre_ver03_0809_librivox",
   "title": "Jane Eyre",
   "author": "Charlotte Brontë",
