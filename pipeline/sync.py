@@ -778,7 +778,7 @@ def save_images(epub, images, dest):
 
 
 def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_audio=False, max_hours=None,
-          min_match=MIN_MATCH, parts_wanted=None, book_id=None, title=None, with_images=False):
+          min_match=MIN_MATCH, parts_wanted=None, book_id=None, title=None, with_images=False, text_recipe=None):
     t0 = time.time()
     item = check(ident, max_hours)
     if parts_wanted:   # only some files of the recording, e.g. one story of a collection
@@ -793,11 +793,17 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     if lang != 'en' and model_name.endswith('.en'):
         model_name = model_name[:-3]
     log(f'Language {LANGS[lang][0]}, Whisper model {model_name}')
-    cands = [gutenberg] if gutenberg else gutenberg_shortlist(item['title'], item['author'], lang=lang)
+    recipe = None
+    if text_recipe:    # a text that isn't on Project Gutenberg (see pipeline/ocr_text.py)
+        import ocr_text
+        recipe = ocr_text.load_recipe(text_recipe)
+        cands = ['text']
+    else:
+        cands = [gutenberg] if gutenberg else gutenberg_shortlist(item['title'], item['author'], lang=lang)
     if not cands:
         sys.exit('No Project Gutenberg book with this title and author was found. '
                  'Request it again with a Gutenberg number on the gutenberg: line.')
-    log('Texts to try: ' + ', '.join(f'#{g}' for g in cands))
+    log('Texts to try: ' + ', '.join(f'#{g}' if isinstance(g, int) else g for g in cands))
 
     work = Path(work or tempfile.mkdtemp(prefix='rasync-'))
     (work / 'audio').mkdir(parents=True, exist_ok=True)
@@ -828,9 +834,12 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     for gid in cands:
         epub = work / f'pg{gid}.epub'
         try:
-            if not epub.exists():
-                epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
-            blocks = repair_dropcaps(epub_blocks(epub), gid, work)
+            if recipe:
+                blocks = ocr_text.ocr_blocks(recipe, work, get)
+            else:
+                if not epub.exists():
+                    epub.write_bytes(get(f'https://www.gutenberg.org/ebooks/{gid}.epub3.images'))
+                blocks = repair_dropcaps(epub_blocks(epub), gid, work)
         except Exception as e:
             log(f'  Gutenberg #{gid}: could not read it ({e})'); tried.append((gid, None)); continue
         r = align_book(blocks, spoken, parts)
@@ -856,7 +865,7 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     out = {
         'v': 1, 'id': book_id or ident, 'item': ident, 'title': item['title'], 'author': item['author'],
         'reader': item['reader'], 'lang': lang, 'genres': librivox_genres(ident, item['title']),
-        'gutenberg': gid, 'duration': round(offset, 2), 'match': r['match'],
+        'gutenberg': None if recipe else gid, 'duration': round(offset, 2), 'match': r['match'],
         'parts': parts, 'chapters': chapters,
         # cue = [start cs, paragraph, kind (0 text, 1 heading, 2 first sentence after a scene break), text,
         #        word starts as cs offsets from the cue start]
@@ -864,7 +873,13 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
     }
     dest = BOOKS / (book_id or ident)
     dest.mkdir(parents=True, exist_ok=True)
-    if with_images and r['images']:
+    if recipe:
+        out['text'] = recipe.get('source')
+        # figures are linked, not copied: {c: first cue it goes with, src: image URL, fig: number, cap: caption}
+        out['figures'] = [{'c': im['c'], 'src': ocr_text.figure_url(recipe, int(im['zip'][0][4:])),
+                           'fig': int(im['zip'][0][4:]), 'cap': im['zip'][2]} for im in r['images']]
+        log(f"{len(out['figures'])} figures linked")
+    elif with_images and r['images']:
         out['images'] = save_images(r['epub'], r['images'], dest)
         out['cover'] = out['images'][0]['src'] if out['images'] else None
         log(f"{len(out['images'])} illustrations saved")
@@ -911,6 +926,7 @@ def main():
     ap.add_argument('--parts', help='use only these files of the recording, 1-based: "1" or "1,2,5"')
     ap.add_argument('--id', help='book id (default: the archive.org identifier); for one story out of a collection')
     ap.add_argument('--title', help='title to show (default: the recording\'s)')
+    ap.add_argument('--text', help='JSON recipe for a text that is not on Project Gutenberg (pipeline/texts/)')
     ap.add_argument('--images', action='store_true', help='keep the EPUB\'s illustrations (kids\' books)')
     a = ap.parse_args()
     if a.reindex:
@@ -928,7 +944,7 @@ def main():
         sys.exit('--id: letters, digits, . _ - only')
     parts = [int(x) for x in re.findall(r'\d+', a.parts)] if a.parts else None
     build(ident, a.gutenberg, a.model, a.threads, a.work, a.keep_audio, a.max_hours, a.min_match,
-          parts, a.id, a.title, a.images)
+          parts, a.id, a.title, a.images, a.text)
 
 
 if __name__ == '__main__':

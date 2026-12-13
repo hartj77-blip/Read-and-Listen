@@ -515,12 +515,14 @@ async function openBook(id) {
   page.innerHTML = '<p class="opening">Loading…</p>';
   try { book = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
   catch (e) { page.innerHTML = '<p class="opening">This book couldn’t be loaded. <a href="#/">Back to the library</a></p>'; book = null; return; }
-  cues = book.cues; buildSections(); loadMarks();
+  cues = book.cues; buildSections(); loadMarks(); initFigs();
   page.lang = book.lang || 'en';
   document.title = book.title;
   $('credits').innerHTML = `<b>${esc(book.title)}</b> by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}.
     Audio: <a href="https://archive.org/details/${encodeURIComponent(book.item || book.id)}" target="_blank" rel="noopener">LibriVox</a> (public domain).
-    Text: <a href="https://www.gutenberg.org/ebooks/${book.gutenberg}" target="_blank" rel="noopener">Project Gutenberg #${book.gutenberg}</a>.
+    ${book.gutenberg ? `Text: <a href="https://www.gutenberg.org/ebooks/${book.gutenberg}" target="_blank" rel="noopener">Project Gutenberg #${book.gutenberg}</a>.`
+      : `Text: ${esc(book.text || '')}.`}
+    ${book.figures?.length ? 'Figures: <a href="https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates" target="_blank" rel="noopener">Wikimedia Commons</a> (public domain).' : ''}
     ${Math.round((book.match || 0) * 100)}% of the words were matched to the recording.`;
   curSec = -1; curCue = -1; follow = true; $('followBtn').hidden = true;
   chain.setRate(+store.get('rate') || 1); $('rateBtn').textContent = chain.rate + '×';
@@ -532,7 +534,7 @@ async function openBook(id) {
 function closeBook() {
   if (!book) return;
   savePos(true); au.pause(); au.removeAttribute('src'); au.load();
-  book = null; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
+  book = null; figs = []; $('figBtn').hidden = $('figCard').hidden = true; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
   $('readView').hidden = true; document.title = 'Read & Listen';
 }
 
@@ -615,6 +617,7 @@ function tick(force) {
   if (n !== nowEl) { nowEl?.classList.remove('now'); n?.classList.add('now'); nowEl = n; }
   if (raw !== curCue) {
     cueEls.get(curCue)?.classList.remove('cur'); curCue = raw; cueEls.get(raw)?.classList.add('cur');
+    showFig(raw);
     const blk = cueEls.get(raw)?.parentElement || null;   // paragraphs above the one being read dim (Live view)
     if (blk !== curBlock) { let past = !!blk; for (const el of page.children) { if (el === blk) past = false; el.classList.toggle('old', past); } curBlock = blk; }
   }
@@ -702,6 +705,8 @@ page.addEventListener('click', e => {
   seekCue(+s.dataset.i);
 });
 $('findBtn').onclick = () => openSheet('searchSheet');
+$('figBtn').onclick = () => openFig(figAt(curCue) >= 0 ? figAt(curCue) : 0);
+$('figCard').onclick = () => openFig(figNow);
 $('chTitle').onclick = () => openSheet('chSheet');
 $('aaBtn').onclick = () => openSheet('aaSheet');
 $('rateBtn').onclick = () => openSheet('rateSheet');
@@ -770,6 +775,48 @@ function seekCue(i) {
   chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play();
   setTimeout(() => { const s = cueEls.get(i); if (s) { s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); } }, 300);
 }
+
+/* ---------- figures: book.figures = [{c: first cue it goes with, src, fig, cap}] ---------- */
+let figs = [], figNow = -1;
+const figThumb = f => f.src.replace(/width=\d+/, 'width=200');
+function initFigs() {
+  figs = (book.figures || []).slice().sort((a, b) => a.c - b.c);
+  figNow = -2; $('figBtn').hidden = !figs.length; $('figCard').hidden = true;
+}
+function figAt(cue) {   // index of the last figure that starts at or before this cue
+  let lo = 0, hi = figs.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (figs[m].c <= cue) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+function showFig(cue) {
+  if (!figs.length) return;
+  const k = figAt(cue);
+  if (k === figNow) return;
+  figNow = k;
+  const card = $('figCard');
+  if (k < 0) { card.hidden = true; return; }
+  card.querySelector('img').src = figThumb(figs[k]);
+  card.querySelector('span').textContent = `Fig. ${figs[k].fig}${figs[k].cap ? ' · ' + figs[k].cap : ''}`;
+  card.hidden = false;
+}
+function openFig(k) {
+  if (k < 0 || k >= figs.length) return;
+  const f = figs[k];
+  $('figTitle').textContent = `Figure ${f.fig}`;
+  $('figView').innerHTML = `<img src="${esc(f.src)}" alt="Figure ${f.fig}${f.cap ? ': ' + esc(f.cap) : ''}">
+    <p class="cap">${esc(f.cap || '')}</p>
+    <div class="row"><button data-k="${k - 1}" ${k ? '' : 'disabled'}>‹ Previous</button><button data-go="${f.c}">Go to this passage</button>
+    <button data-k="${k + 1}" ${k < figs.length - 1 ? '' : 'disabled'}>Next ›</button></div>`;
+  $('figGrid').innerHTML = figs.map((g, j) => `<button data-k="${j}" class="${j === k ? 'here' : ''}" aria-label="Figure ${g.fig}">
+    <img src="${esc(figThumb(g))}" alt="" loading="lazy">Fig. ${g.fig}</button>`).join('');
+  if (!$('figSheet').classList.contains('show')) openSheet('figSheet');
+  $('figSheet').scrollTop = 0;
+}
+$('figSheet').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.go != null) { closeSheets(); seekCue(+b.dataset.go); }
+  else if (b.dataset.k != null) openFig(+b.dataset.k);
+});
 
 /* ---------- search this book ---------- */
 let qT = 0;
