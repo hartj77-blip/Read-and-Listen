@@ -61,7 +61,9 @@ const FS = [16, 18, 20, 23, 26, 29, 32, 36, 40, 45, 50, 56, 63, 72];   // A−/A
 let fs = +store.get('fs') || (Math.min(screen.width, screen.height) >= 700 ? 26 : 20);
 function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px');
   $('fsOut').textContent = `${FS.filter(x => x <= fs).length || 1} / ${FS.length}`; }
-const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on', lay: 'scroll', turn: 'slide' };
+let stopAt = 0, sayT = 0;   // "I'll read": the end of the word or sentence being said
+const trace = { el: null, down: false, moved: false, x: 0 };   // and the one under the finger
+const LOOK = { voice: 'on', trace: 'word', tmark: 'hl', tap: 'word', view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on', lay: 'scroll', turn: 'slide' };
 { const t = store.get('theme'); if (t === 'dark') store.set('theme', 'candle'); if (t === 'light') store.set('theme', 'day'); }
 const look = k => store.get(k) || LOOK[k];
 function applyLook() {
@@ -71,6 +73,11 @@ function applyLook() {
   root.style.setProperty('--lh', look('lh'));
   root.style.setProperty('--col', look('width') + 'em');
   body.classList.remove('v-live', 'v-glow', 'v-page', 'v-marker', 'v-spot'); body.classList.add('v-' + look('view'));
+  const sil = look('voice') === 'off';
+  body.classList.toggle('silent', sil); body.classList.toggle('m-ul', look('tmark') === 'ul');
+  if (!sil) clearTrace();
+  document.querySelectorAll('#aaSheet .silentOpt').forEach(o => { o.hidden = !sil; });
+  document.querySelectorAll('#aaSheet .voiceOpt').forEach(o => { o.hidden = sil; });
   $('turnOpt').hidden = !['pages', 'book'].includes(look('lay'));
   document.querySelectorAll('#aaSheet .seg[data-k]').forEach(g =>
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === look(g.dataset.k))));
@@ -84,6 +91,7 @@ $('fsUp').onclick = () => { fs = FS.find(x => x > fs) ?? fs; store.set('fs', fs)
 $('aaSheet').addEventListener('click', e => {
   const b = e.target.closest('.seg[data-k] button'); if (!b) return;
   store.set(b.parentElement.dataset.k, b.dataset.v); applyLook(); relayout();
+  if (b.dataset.v === 'off' && b.parentElement.dataset.k === 'voice' && !au.paused) chain.pause();   // reading yourself
 });
 
 /* ================= sheets ================= */
@@ -629,8 +637,9 @@ function tick(force) {
   }
   const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
-  let snap = null, dir = 1;
+  let snap = null, dir = 1, newSec = false;
   if (k !== curSec) {
+    newSec = true;
     if (store.get('done:' + book.id) && au.paused) return;
     if (L.on && curSec >= 0) { snap = lay.snap(); dir = k > curSec ? 1 : -1; }   // the old page, to turn away
     curSec = k; renderSection(k); showTitle(); setMeta(); force = true;
@@ -656,10 +665,10 @@ function tick(force) {
   const w = Math.max(0, Math.min(100, (t - S.chStart) / Math.max(1, S.chEnd - S.chStart) * 100)).toFixed(1) + '%';
   if ($('chprog').style.width !== w) $('chprog').style.width = w;
   if (L.on) lay.follow(force, snap, dir);
-  else if (follow) glide(force);
+  else if (follow && (newSec || !silent())) glide(force);
   checkSleep(t);
 }
-function loop() { tick(); raf = au.paused ? 0 : requestAnimationFrame(loop); }
+function loop() { tick(); if (stopAt && chain.time >= stopAt) stopSay(); raf = au.paused ? 0 : requestAnimationFrame(loop); }
 // keep the word being read at ~38% of the screen height
 function glide(instant) {
   const el = nowEl || cueEls.get(curCue) || page.firstElementChild; if (!el) return;
@@ -742,6 +751,7 @@ page.addEventListener('click', e => {
   if (f) { const k = figs.findIndex(x => String(x.fig) === f.dataset.f); if (k >= 0) { figPane.hidden ? openFig(k) : paneFig(k, true); } return; }
   const s = e.target.closest('.s'); if (!s) { poke(); return; }
   if (held || Date.now() - heldAt < 700) return;
+  if (silent()) { tapSilent(e, s); return; }
   const w = e.target.closest('.w');
   if (w && body.classList.contains('v-live') && !w.classList.contains('r')) return;   // not written yet
   seekCue(+s.dataset.i);
@@ -825,7 +835,8 @@ $('mkList').onclick = e => {
 };
 function seekCue(i) {
   follow = true; $('followBtn').hidden = true;
-  chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play();
+  if (silent()) { stopSay(); chain.seek(cueStart(i) + 0.01, false); if (!L.on) recenter(); }
+  else { chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play(); }
   setTimeout(() => { const s = cueEls.get(i); if (s) { s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); } }, 300);
 }
 
@@ -941,6 +952,64 @@ async function openDefine(w) {
     : `<p class="note">${esc(err || 'No dictionary entry. Names, dialect spellings and old forms often have none.')}</p>`);
 }
 
+/* ---------- "I'll read": no voice; a finger marks the word or sentence under it, a tap says it ---------- */
+const silent = () => look('voice') === 'off';
+// play just t0..t1 of the recording, then stop
+function sayRange(t0, t1) {
+  clearTimeout(sayT); stopAt = t1;
+  chain.seek(t0 + 0.01, true); chain.play();
+  sayT = setTimeout(stopSay, Math.min(60000, (t1 - t0) * 1000 / chain.rate + 5000));   // in case the audio never starts
+}
+function stopSay() { if (!stopAt) return; stopAt = 0; clearTimeout(sayT); chain.pause(); }
+function sayWord(w) {
+  const x = W.indexOf(w); if (x < 0) return;
+  const t0 = WT[x]; let t1 = x + 1 < WT.length ? WT[x + 1] : t0 + 0.8;
+  sayRange(t0, Math.max(t0 + 0.35, Math.min(t1, t0 + 2)));
+}
+function saySentence(i) {
+  const t0 = cueStart(i), n = cues[i][3].split(' ').length;
+  const t1 = i + 1 < cues.length ? cueStart(i + 1) : t0 + 10;
+  sayRange(t0, Math.min(t1, t0 + 2 + n * 0.8));
+}
+function clearTrace() { trace.el?.classList.remove('fing'); trace.el = null; }
+function traceAt(x, y) {
+  const w = document.elementFromPoint(x, y)?.closest?.('#page .w'); if (!w) return null;
+  const t = look('trace') === 'sentence' ? w.closest('.s') : w;
+  if (t !== trace.el) { clearTrace(); t.classList.add('fing'); trace.el = t; }
+  return w;
+}
+function tapSilent(e, s) {
+  if (trace.moved) return;
+  const w = e.target.closest('.w'); if (w) traceAt(e.clientX, e.clientY);
+  const how = look('tap');
+  if (how === 'sentence') saySentence(+s.dataset.i);
+  else if (how === 'word' && w) sayWord(w);
+}
+page.addEventListener('pointerdown', e => {
+  if (!silent()) return;
+  trace.down = true; trace.moved = false; trace.x = e.clientX;
+});
+page.addEventListener('pointermove', e => {
+  if (!silent() || (!trace.down && e.pointerType !== 'mouse')) return;
+  const w = traceAt(e.clientX, e.clientY);
+  if (trace.down && w && Math.abs(e.clientX - trace.x) > 12) trace.moved = true;   // a trace, not a tap or a swipe
+});
+addEventListener('pointerup', () => { trace.down = false; setTimeout(() => { trace.moved = false; }, 0); }, true);
+addEventListener('pointercancel', () => { trace.down = false; trace.moved = false; }, true);
+// scrolling yourself: remember the place, so the book opens there next time
+let silentScrollT = 0;
+addEventListener('scroll', () => {
+  if (!book || !silent() || L.on) return;
+  clearTimeout(silentScrollT);
+  silentScrollT = setTimeout(() => {
+    if (!au.paused || stopAt) return;
+    const y = innerHeight * 0.38;
+    let best = -1;
+    for (const [i, el] of cueEls) { if (el.getBoundingClientRect().top <= y) best = i; else break; }
+    if (best >= 0 && best !== curCue) { chain.seek(cueStart(best) + 0.01, false); savePos(true); }
+  }, 700);
+}, { passive: true });
+
 /* ---------- press and hold a sentence: Bookmark / Define / Copy / Play ---------- */
 let holdT = 0, holdXY = null, held = null, heldAt = 0;
 const pop = $('pop');
@@ -978,10 +1047,10 @@ pop.onclick = e => {
   if (b.dataset.a === 'mark') toggleMark(i);
   else if (b.dataset.a === 'def') openDefine(w);
   else if (b.dataset.a === 'copy') copyText(`${cues[i][3]}\n— ${book.title}, ${book.author}`).then(() => toast('Copied'), () => toast('Copying isn’t allowed here'));
-  else if (b.dataset.a === 'play') seekCue(i);
+  else if (b.dataset.a === 'play') silent() ? saySentence(i) : seekCue(i);
 };
 $('chList').onclick = e => { const b = e.target.closest('.item'); if (!b) return;
-  closeSheets(); follow = true; chain.seek(sections[+b.dataset.k].start + 0.01); if (au.paused) chain.play(); };
+  closeSheets(); follow = true; chain.seek(sections[+b.dataset.k].start + 0.01); if (au.paused && !silent()) chain.play(); };
 
 const RATES = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 1.75, 2, 2.5];
 function buildRates() {
@@ -1058,7 +1127,7 @@ addEventListener('pagehide', () => savePos(true));
 document.addEventListener('keydown', e => {
   if (!book || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') closeSheets(); return; }
-  if (e.key === ' ') { e.preventDefault(); $('playBtn').click(); }
+  if (e.key === ' ') { e.preventDefault(); if (!silent()) $('playBtn').click(); }
   else if (L.turns && ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.key) && !sheetOpen()) { e.preventDefault(); lay.turn(/Right|Down/.test(e.key) ? 1 : -1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); $('backBtn').click(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); $('fwdBtn').click(); }
@@ -1094,6 +1163,8 @@ const lay = {
   mode() {
     const m = look('lay');
     if (m === 'book' && (innerWidth < 700 || innerWidth < innerHeight * 0.95)) return 'pages';   // a phone held upright
+    if (silent() && m === 'lines') return 'scroll';   // these move with the voice; reading yourself, they lay out still
+    if (silent() && m === 'word') return 'pages';
     return m;
   },
   // where everything goes; called on opening a book, on a layout or text-size change and on resize
@@ -1387,12 +1458,13 @@ stage.addEventListener('click', e => {
   if (e.target.closest('.plate[data-fk]')) { openFig(+e.target.closest('.plate').dataset.fk); return; }
   if (L.mode === 'word') { $('playBtn').click(); return; }
   if (!L.turns || e.target.closest('.fref')) return;
+  if (silent() && (e.target.closest('#page .w') || trace.moved)) return;   // reading yourself: a tap on a word says it
   const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
   if (x < 0.2 || x > 0.8) { e.stopPropagation(); lay.turn(x < 0.2 ? -1 : 1); }
 }, true);
 stage.addEventListener('pointerdown', e => { L.swipe = [e.clientX, e.clientY, Date.now()]; });
 stage.addEventListener('pointerup', e => {
-  const s = L.swipe; L.swipe = null; if (!s || !L.turns) return;
+  const s = L.swipe; L.swipe = null; if (!s || !L.turns || trace.moved) return;
   const dx = e.clientX - s[0], dy = e.clientY - s[1];
   if (Math.abs(dx) > 50 && Math.abs(dy) < 60 && Date.now() - s[2] < 700) { lay.turn(dx < 0 ? 1 : -1); heldAt = Date.now(); }
 });

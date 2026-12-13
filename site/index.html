@@ -136,14 +136,22 @@
 <div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options">
   <div class="aahd"><button id="aaPlay" class="play" aria-label="Play">▶</button><h2>Reading</h2><button id="aaDone">Done</button></div>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
+  <div class="opt"><span>Voice</span><div class="seg" data-k="voice"><button data-v="on">Read to me</button><button data-v="off">I’ll read</button></div></div>
+  <div class="opt silentOpt"><span>Finger</span><div class="seg" data-k="trace"><button data-v="word">Word</button><button data-v="sentence">Sentence</button></div></div>
+  <div class="opt silentOpt"><span>Mark</span><div class="seg" data-k="tmark"><button data-v="hl">Highlight</button><button data-v="ul">Underline</button></div></div>
+  <div class="opt silentOpt"><span>Tap to hear</span><div class="seg" data-k="tap"><button data-v="word">Word</button><button data-v="sentence">Sentence</button><button data-v="off">Off</button></div></div>
   <div class="opt"><span>Layout</span><div class="seg" data-k="lay"><button data-v="scroll">Scroll</button><button data-v="pages">Pages</button><button data-v="book">Book</button><button data-v="lines">Lines</button><button data-v="word">Word</button></div></div>
   <div class="opt" id="turnOpt"><span>Page turn</span><div class="seg" data-k="turn"><button data-v="flip">Flip</button><button data-v="slide">Slide</button><button data-v="fade">Fade</button><button data-v="eink">E-ink</button><button data-v="none">None</button></div></div>
-  <div class="opt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="marker">Marker</button><button data-v="spot">Spotlight</button><button data-v="page">Page</button></div></div>
+  <div class="opt voiceOpt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="marker">Marker</button><button data-v="spot">Spotlight</button><button data-v="page">Page</button></div></div>
   <div class="opt"><span>Light</span><div class="seg" data-k="theme"><button data-v="auto">Auto</button><button data-v="candle">Candle</button><button data-v="day">Daylight</button><button data-v="night">Night</button><button data-v="eink">E-ink</button></div></div>
   <div class="opt"><span>Typeface</span><div class="seg" data-k="font"><button data-v="literata" class="ff-l">Literata</button><button data-v="garamond" class="ff-g">Garamond</button><button data-v="atkinson" class="ff-a">Atkinson</button></div></div>
   <div class="opt"><span>Spacing</span><div class="seg" data-k="lh"><button data-v="1.45">Snug</button><button data-v="1.65">Normal</button><button data-v="1.9">Airy</button></div></div>
   <div class="opt"><span>Width</span><div class="seg" data-k="width"><button data-v="26">Narrow</button><button data-v="32">Medium</button><button data-v="40">Wide</button></div></div>
-  <div class="opt"><span>LibriVox intros</span><div class="seg" data-k="skip"><button data-v="on">Skip</button><button data-v="off">Play</button></div></div>
+  <div class="opt voiceOpt"><span>LibriVox intros</span><div class="seg" data-k="skip"><button data-v="on">Skip</button><button data-v="off">Play</button></div></div>
+  <p class="note">Voice: “I’ll read” turns the voice off so you read at your own pace. Run a finger (or the mouse)
+    along a line and the word or sentence under it is highlighted or underlined, and stays marked when you lift it so
+    you keep your place. Tap a word or sentence to hear the reader say just that. Lines and Word need the voice, so
+    they show as Scroll and Pages while it's off.</p>
   <p class="note">Layout: Scroll is one long column that follows the voice. Pages turn by themselves as the voice
     reaches the next one; tap or swipe at the edges to go back or ahead and the voice follows. Book shows two pages on
     a wide screen (one on a phone), with the cover opening as the reading starts. Lines rolls the line being read to the

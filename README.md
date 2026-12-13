@@ -37,6 +37,14 @@ page turns: Flip, Slide (the default), Fade, E-ink (a flash, as on an e-ink read
 highlight: Live, Highlight, Marker (a marker stroke under each word as it's read), Spotlight (only the sentence being
 read is lit) or Page. **Light** has Auto, Candle, Daylight, Night and E-ink (grey paper, black type, nothing moves).
 
+**Voice** in **Aa** switches between *Read to me* (the default) and *I'll read*, which turns the voice off so you
+read at your own pace. Run a finger (or the mouse) along a line and the word or sentence under it is highlighted or
+underlined (**Finger**: Word or Sentence; **Mark**: Highlight or Underline). The mark stays when you lift your finger,
+so you keep your place. **Tap to hear** plays the reader saying just the word or sentence you tap, from the
+recording (Word, Sentence or Off). While the voice is off, the player shows only the chapter buttons, a vertical drag
+still scrolls, a swipe that starts off the words still turns the page, and the place you've reached is remembered.
+Lines and Word move with the voice, so they show as Scroll and Pages until it's back on.
+
 **Aa** opens beside the book on a wide screen and under it on a phone (with its own play button), so the page
 shows every change as you make it, even while the voice reads on; **Done** or **Aa** again closes it. The small
 ⌄ tab on the top edge of the player lowers the controls out of the way, leaving a play button on the tab, and
