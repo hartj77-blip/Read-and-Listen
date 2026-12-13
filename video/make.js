@@ -164,6 +164,47 @@ function librivox(book) {
   return res;
 }
 
+/* ---------- a poem's lines ---------- */
+// book.json keeps sentences, not lines, so a poem's line breaks come from its Project Gutenberg text: each word of the book
+// is matched to the source in order, and a word that ends a line there ends one on the page. Returns a Set of "cue:word".
+function poemLines(book) {
+  const out = new Set();
+  if (!book.gutenberg) return out;
+  let text;
+  try { text = fs.readFileSync(getText(book), 'utf8'); } catch (e) { log('no Gutenberg text for the poem\'s lines:', e.message); return out; }
+  const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  // the text between Project Gutenberg's start and end lines, as words that know whether they end a line
+  const body = text.split(/\*\*\* ?START OF[^\n]*\n/)[1]?.split(/\*\*\* ?END OF/)[0] ?? text;
+  const src = [];
+  for (const line of body.split(/\r?\n/)) {
+    const ws = line.split(/\s+/).map(norm).filter(Boolean);
+    ws.forEach((w, k) => src.push({ w, end: k === ws.length - 1 }));
+  }
+  const mine = [];
+  book.cues.forEach((c, i) => c[3].split(' ').forEach((w, k) => { const n = norm(w); if (n) mine.push({ n, key: i + ':' + k }); }));
+  // the longest common run of words between the two, so title pages and notes on either side don't throw it off
+  const A = mine.length, S = src.length, L = Array.from({ length: A + 1 }, () => new Uint16Array(S + 1));
+  for (let a = A - 1; a >= 0; a--) for (let b = S - 1; b >= 0; b--)
+    L[a][b] = mine[a].n === src[b].w ? L[a + 1][b + 1] + 1 : Math.max(L[a + 1][b], L[a][b + 1]);
+  for (let a = 0, b = 0; a < A && b < S; ) {
+    if (mine[a].n === src[b].w) { if (src[b].end) out.add(mine[a].key); a++; b++; }
+    else if (L[a + 1][b] >= L[a][b + 1]) a++; else b++;
+  }
+  // a "line" of three words or fewer that doesn't end in punctuation is a title page's break matched by mistake
+  for (const [i, c] of book.cues.entries()) {
+    let run = 0;
+    c[3].split(' ').forEach((w, k) => { run++; const key = i + ':' + k;
+      if (out.has(key)) { if (run <= 3 && !/[.,;:!?'"’”—-]$/.test(w) && k < c[3].split(' ').length - 1) out.delete(key); else run = 0; } });
+  }
+  log(`set the poem in ${out.size} lines from Project Gutenberg's text`);
+  return out;
+}
+function getText(book) {
+  const f = path.join(CACHE, book.id, 'gutenberg.txt');
+  if (!fs.existsSync(f)) curl(`https://www.gutenberg.org/cache/epub/${book.gutenberg}/pg${book.gutenberg}.txt`, f, true);
+  return f;
+}
+
 /* ---------- LibriVox's spoken announcements ---------- */
 function audioFile(book, i) {
   const p = book.parts[i], name = decodeURIComponent(p.url.split('/').pop()), local = path.join(CACHE, book.id, 'audio', name);
@@ -718,6 +759,7 @@ async function main() {
   const o = parseArgs(process.argv.slice(2));
   const B = loadBook(o);
   B.look = o.look;
+  if (B.kind === 'poem' && o.look === 'book') B.breaks = poemLines(B.book);
   B.spoken = await spoken(B);
   const P = plan(B, o);
   const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
@@ -752,4 +794,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });
-module.exports = { serve, openReader, loadBook, parseArgs, plan, description, chapterMarks, videoTitle, titleCase, stamp, spoken };
+module.exports = { serve, openReader, loadBook, parseArgs, plan, poemLines, description, chapterMarks, videoTitle, titleCase, stamp, spoken };

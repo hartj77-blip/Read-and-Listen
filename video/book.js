@@ -52,7 +52,7 @@ function bookPages(B) {
       const c = cues[u.i], ws = c[3].split(' '), head = c[2] === 1;
       const key = head ? 'h' + u.i : 'p' + c[1];
       if (!last || last.key !== key) { last = { key, head, words: [] }; paras.push(last); }
-      for (let j = u.a; j < u.b; j++) last.words.push({ w: ws[j], t: tOf(u.i, j), e: endOf(u.i, j) });
+      for (let j = u.a; j < u.b; j++) last.words.push({ w: ws[j], t: tOf(u.i, j), e: endOf(u.i, j), br: !!(B.breaks && B.breaks.has(u.i + ':' + j)) });
     }
     const all = paras.flatMap(x => x.words);
     return { pic: p.pic, paras, title: paras.every(x => x.head), start: all[0].t, end: all[all.length - 1].e };
@@ -97,7 +97,7 @@ function bookShim(data) {
     const els = [];
     for (const para of pages[k].paras) {
       const p = $('p', para.head ? 'hd' : '', box);
-      for (const w of para.words) { const s = $('span', 'w', p); s.textContent = w.w; els.push(s); p.appendChild(document.createTextNode(' ')); }
+      for (const w of para.words) { const s = $('span', 'w', p); s.textContent = w.w; els.push(s); p.appendChild(w.br ? $('br') : document.createTextNode(' ')); }
     }
     let size = pages[k].title ? 82 : 58;
     box.style.fontSize = size + 'px';

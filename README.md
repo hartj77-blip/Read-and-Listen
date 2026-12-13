@@ -144,6 +144,8 @@ node make.js peter_rabbit_potter --look kids            # the kids reader instea
   chapter, and holds at most 48 words. The video fades from the title card into the closed book, whose cover swings open onto the first page as the reading starts; at the end the book closes again. The title and end cards look like a cloth-bound book: green cloth, gold lettering
   inside a gold border, the cover picture on the left with soft edges, and a red ribbon bookmark. The files are named `<id>-book.mp4` and so on, next to any kids-look video. The words between pages
   are spaced wide, and the description says the story is shown as a picture book, read slowly.
+  A poem (`"kind": "poem"` in `video/credits.json`) is set line by line: `book.json` keeps sentences, so the lines are
+  matched to the poem's Project Gutenberg text (downloaded once into `video/cache/<id>/gutenberg.txt`).
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
