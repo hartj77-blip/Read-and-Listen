@@ -910,6 +910,20 @@
   "added": 1797048900
  },
  {
+  "id": "faust1_1111_librivox",
+  "title": "Faust, Part 1",
+  "author": "Johann Wolfgang von Goethe",
+  "reader": "",
+  "duration": 15541.45,
+  "match": 0.834,
+  "gutenberg": 14591,
+  "item": "faust1_1111_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 28,
+  "added": 1797143590
+ },
+ {
   "id": "fivechildren_librivox",
   "title": "Five Children and It, by E. Nesbit",
   "author": "E. Nesbit",
