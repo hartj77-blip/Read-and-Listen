@@ -15,30 +15,35 @@
      --single / --episodes   one video, or one per chapter (default: episodes when the book is longer than 35 min
                              and has more than one chapter)
      --episode N             make only episode N (1-based); may be repeated
-     --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
-                             youngest band at 0.85)
+     --rate R                reading speed (default 0.75 in the book look, 1 = as recorded in the kids look; the site
+                             reads the youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
+     --look L                book (the default: an open picture book; faint words ink in as they are read under a
+                             yellow marker, the pages turn on their spine, and the book opens and closes; video/book.js)
+                             or kids (the kids reader, as on the site)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
                              fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
      --fps N --crf N         frame rate (30) and x264 quality (18)
      --no-video              only the thumbnail, description and upload data                                   */
 
-const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, spawnSync, execFileSync } = require('child_process');
 
 const { drawScene, SCENE_INSET, FOOTAGE, SCENES } = require('./scenes.js');
+const { openBook, coverHtml, endCoverHtml, CLOSE } = require('./book.js');
 const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 'site');
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
 const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
-const TITLE_MIN = 6;        // seconds the title card shows at least
+const BOOK_RATE = 0.75;      // the book look reads at three quarters of the recorded speed, for new readers
+const SOUND_AT = 1.5;       // the voice starts this many seconds into the video, under the title card
 const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
 const SPLIT_AFTER = 35 * 60;
 const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins its neighbour
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
-  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, scene: undefined, preview: null, fps: 30, crf: 18, video: true };
+  const o = { id: null, mode: null, episodes: [], rate: null, band: null, look: 'book', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === '--single') o.mode = 'single';
@@ -46,6 +51,7 @@ function parseArgs(argv) {
     else if (a === '--episode') o.episodes.push(+next());
     else if (a === '--rate') o.rate = +next();
     else if (a === '--band') o.band = next();
+    else if (a === '--look') o.look = next();
     else if (a === '--scene') o.scene = next() === 'none' ? null : argv[i];
     else if (a === '--preview') { const [x, y] = next().split('-').map(Number); o.preview = [x, y]; }
     else if (a === '--fps') o.fps = +next();
@@ -55,7 +61,9 @@ function parseArgs(argv) {
     else throw new Error('Unknown option ' + a);
   }
   if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
+  if (o.rate == null) o.rate = o.look === 'book' ? BOOK_RATE : 1;
   if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
+  if (!['kids', 'book'].includes(o.look)) throw new Error('--look must be kids or book');
   if (o.scene && !SCENES.includes(o.scene)) throw new Error('--scene must be ' + SCENES.join(', ') + ' or none');
   return o;
 }
@@ -101,7 +109,7 @@ function loadBook(o) {
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;
   return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
-           kind: extra.kind || 'story', holiday: extra.holiday || '',
+           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {},
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
@@ -154,6 +162,47 @@ function librivox(book) {
     res.readers = book.parts.map((p, i) => byFile.get(file(p.url)) || res.readers[i] || '');
   } catch (e) { log('LibriVox lookup failed, using book.json reader:', e.message); }
   return res;
+}
+
+/* ---------- a poem's lines ---------- */
+// book.json keeps sentences, not lines, so a poem's line breaks come from its Project Gutenberg text: each word of the book
+// is matched to the source in order, and a word that ends a line there ends one on the page. Returns a Set of "cue:word".
+function poemLines(book) {
+  const out = new Set();
+  if (!book.gutenberg) return out;
+  let text;
+  try { text = fs.readFileSync(getText(book), 'utf8'); } catch (e) { log('no Gutenberg text for the poem\'s lines:', e.message); return out; }
+  const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  // the text between Project Gutenberg's start and end lines, as words that know whether they end a line
+  const body = text.split(/\*\*\* ?START OF[^\n]*\n/)[1]?.split(/\*\*\* ?END OF/)[0] ?? text;
+  const src = [];
+  for (const line of body.split(/\r?\n/)) {
+    const ws = line.split(/\s+/).map(norm).filter(Boolean);
+    ws.forEach((w, k) => src.push({ w, end: k === ws.length - 1 }));
+  }
+  const mine = [];
+  book.cues.forEach((c, i) => c[3].split(' ').forEach((w, k) => { const n = norm(w); if (n) mine.push({ n, key: i + ':' + k }); }));
+  // the longest common run of words between the two, so title pages and notes on either side don't throw it off
+  const A = mine.length, S = src.length, L = Array.from({ length: A + 1 }, () => new Uint16Array(S + 1));
+  for (let a = A - 1; a >= 0; a--) for (let b = S - 1; b >= 0; b--)
+    L[a][b] = mine[a].n === src[b].w ? L[a + 1][b + 1] + 1 : Math.max(L[a + 1][b], L[a][b + 1]);
+  for (let a = 0, b = 0; a < A && b < S; ) {
+    if (mine[a].n === src[b].w) { if (src[b].end) out.add(mine[a].key); a++; b++; }
+    else if (L[a + 1][b] >= L[a][b + 1]) a++; else b++;
+  }
+  // a "line" of three words or fewer that doesn't end in punctuation is a title page's break matched by mistake
+  for (const [i, c] of book.cues.entries()) {
+    let run = 0;
+    c[3].split(' ').forEach((w, k) => { run++; const key = i + ':' + k;
+      if (out.has(key)) { if (run <= 3 && !/[.,;:!?'"’”—-]$/.test(w) && k < c[3].split(' ').length - 1) out.delete(key); else run = 0; } });
+  }
+  log(`set the poem in ${out.size} lines from Project Gutenberg's text`);
+  return out;
+}
+function getText(book) {
+  const f = path.join(CACHE, book.id, 'gutenberg.txt');
+  if (!fs.existsSync(f)) curl(`https://www.gutenberg.org/cache/epub/${book.gutenberg}/pg${book.gutenberg}.txt`, f, true);
+  return f;
 }
 
 /* ---------- LibriVox's spoken announcements ---------- */
@@ -242,6 +291,16 @@ function spokenWindow(sp, d, info) {
   segs.push([s, Math.max(s + 1, e)]);
   return { s, e: Math.max(s + 1, e), segs };
 }
+// where the voice really starts after time s in an mp3: the end of any quiet (under -40 dB) at s, less a breath
+function voiceAt(file, s, e) {
+  try {
+    const out = spawnSync('ffmpeg', ['-hide_banner', '-ss', s.toFixed(3), '-t', String(Math.min(4, e - s)), '-i', file,
+      '-af', 'silencedetect=n=-40dB:d=0.1', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '';
+    const st = /silence_start: (-?[\d.]+)/.exec(out), en = /silence_end: ([\d.]+)/.exec(out);
+    if (st && en && +st[1] < 0.05) return Math.min(e - 1, s + Math.max(0, +en[1] - 0.08));
+  } catch (err) { /* keep s */ }
+  return s;
+}
 async function spoken(B) {
   const { book } = B, file = path.join(CACHE, book.id, 'speech.json');
   const files = book.parts.map((_, i) => audioFile(book, i));
@@ -263,7 +322,11 @@ async function spoken(B) {
     const info = { author: book.author || '', title: book.title || '', first: inP[0] && inP[0][0] / 100 - off,
       lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
     off += p.d;
-    return spokenWindow(x, x ? x.d : p.d, info);
+    const w = spokenWindow(x, x ? x.d : p.d, info);
+    // each kept stretch starts with the voice itself, not the pause before it, so the voice comes in on time
+    if (w.segs) for (const sg of w.segs) sg[0] = voiceAt(files[i], sg[0], sg[1]);
+    else w.s = voiceAt(files[i], w.s, w.e);
+    return w;
   });
 }
 
@@ -323,7 +386,7 @@ function plan(B, o) {
     const kept = a => segs.reduce((t, [s, e]) => t + Math.min(Math.max(a - s, 0), e - s), 0);
     const first = Math.max(segs[0][0], startT(g.c0)), last = Math.min(cueEnd(g.c1 - 1), segs[segs.length - 1][1]);
     // the video clock: v = lead + (audio kept before a) / rate
-    const lead = Math.max(0, TITLE_MIN - kept(first) / o.rate);
+    const lead = SOUND_AT;
     const toV = a => lead + kept(a) / o.rate;
     const titleEnd = toV(first) - 0.25;
     const endStart = Math.min(toV(last) + 1.8, toV(a1));
@@ -371,8 +434,10 @@ function description(B, v) {
   const what = `a ${B.holiday ? B.holiday + ' ' : ''}read-along ${B.kind} for kids`;
   L.push(v.chapter ? `${N.title}, Chapter ${v.n} of ${v.count}: ${v.chapter}. ${what[0].toUpperCase() + what.slice(1)}.`
                    : `${N.title}, ${what}.`);
-  L.push('', `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
-    (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
+  L.push('', B.look === 'book'
+    ? `The ${B.kind} is shown as an open picture book, read slowly: each word lights up as it is read, so children can follow along and learn to read, and the pages turn as the story goes on.`
+    : `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
+      (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
   L.push('', `${B.kind === 'poem' ? 'Poem' : 'Story'}: ${N.author}`, ...(N.pictures ? [`Pictures: ${N.pictures}`] : []), `Read by: ${r}, for LibriVox`);
   L.push('', 'Credits',
     `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain.`,
@@ -458,6 +523,20 @@ function titleHtml(B, v) {
     <p>${N.same ? 'Words and pictures by' : 'By'} <b>${esc(N.author)}</b></p>
     ${N.illustrator && !N.same ? `<p>Pictures by <b>${esc(N.illustrator)}</b></p>` : ''}
     ${r ? `<p>Read by <b>${esc(r)}</b></p>` : ''}</div>`;
+}
+// the book look's title card: the same facts as titleHtml, on a cloth cover with gold lettering
+function bookCover(B, v) {
+  const N = names(B), pic = v.chapter ? picFor(B, v.picAt) || B.cover : B.cover;
+  return coverHtml({ title: N.title, author: N.author, illustrator: N.illustrator, same: N.same, reader: v.readers.join(', '),
+    chapter: v.chapter, n: v.n, pic: pic ? `books/${encodeURIComponent(B.book.id)}/${pic}` : null });
+}
+// the book look's end card: the cover again, with The End and the credits
+function bookEnd(B, v) {
+  const N = names(B), pic = B.cover;
+  return endCoverHtml({ heading: v.chapter && !v.last ? `End of Chapter ${v.n}` : 'The End', author: N.author, pictures: N.pictures,
+    same: N.same, reader: v.readers.join(', ') || 'a LibriVox volunteer', extra: FOOTAGE[B.scene] ? FOOTAGE[B.scene].card : '',
+    pd: `${B.kind === 'poem' ? 'Poem' : 'Story'}${N.pictures ? ', pictures' : ''} and recording are in the public domain.`,
+    pic: pic ? `books/${encodeURIComponent(B.book.id)}/${pic}` : null });
 }
 function endHtml(B, v) {
   const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
@@ -581,7 +660,7 @@ function footage(scene, fps) {
 }
 
 async function record(browser, base, B, v, o, file) {
-  const page = await openReader(browser, base, B, o);
+  const page = o.look === 'book' ? await openBook(browser, base, B, o, CARD_CSS) : await openReader(browser, base, B, o);
   const cdp = await page.context().newCDPSession(page);
   const [from, to] = o.preview ? [Math.max(0, o.preview[0]), Math.min(v.length, o.preview[1])] : [0, v.length];
   const n = Math.round((to - from) * o.fps);
@@ -591,14 +670,19 @@ async function record(browser, base, B, v, o, file) {
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...under, '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-',
     ...mix, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-r', String(o.fps), file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg (frames) failed')) : ok()));
-  const title = titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
+  const book = o.look === 'book', title = book ? bookCover(B, v) : titleHtml(B, v), end = book ? bookEnd(B, v) : endHtml(B, v), t0 = Date.now();
+  // the book look closes the book first, then its cover fills the frame as the end card
+  const endAt = book ? v.endStart + CLOSE + 0.5 : v.endStart;
+  // and opens it at the start: the title card fades into the closed book, whose cover opens just as the reading starts
+  const openAt = book ? Math.max(0.8, v.titleEnd - CLOSE) : v.titleEnd;
+  if (book) await page.evaluate(([c, o]) => { window.__closeAt = c; window.__openAt = o; }, [v.endStart, openAt]);
   for (let f = 0; f < n; f++) {
     const now = from + f / o.fps;
     const a = audioAt(v, now, o.rate);
     // title card until the reading starts (a slow push in on the picture), fading into the reader; end card fading in
     let card = null, op = 0, cls = '';
-    if (now < v.titleEnd) { card = title; op = Math.min(1, (v.titleEnd - now) / 0.7); }
-    else if (now >= v.endStart) { card = end; cls = 'end'; op = Math.min(1, (now - v.endStart) / 0.8); }
+    if (now < (book ? openAt : v.titleEnd)) { card = title; cls = book ? 'cover' : ''; op = book ? Math.min(1, (openAt - now) / 0.6) : Math.min(1, (v.titleEnd - now) / 0.7); }
+    else if (now >= endAt) { card = end; cls = book ? 'cover' : 'end'; op = Math.min(1, (now - endAt) / 0.8); }
     const lit = now < v.titleEnd ? 1 : 2 + Math.min(7, Math.floor(8 * (now - v.titleEnd) / Math.max(1, v.endStart - v.titleEnd)));
     await page.evaluate(([a, now, card, cls, op, z, lit]) => { window.__card(card, cls, op, z); return window.__step(a, now, lit); },
       [Math.min(a, v.a1 - 0.05), now, card, cls, op, 1 + 0.04 * Math.min(1, now / Math.max(1, v.titleEnd)), lit]);
@@ -674,6 +758,8 @@ async function thumbnail(browser, base, B, v, file) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const B = loadBook(o);
+  B.look = o.look;
+  if (B.kind === 'poem' && o.look === 'book') B.breaks = poemLines(B.book);
   B.spoken = await spoken(B);
   const P = plan(B, o);
   const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
@@ -684,7 +770,7 @@ async function main() {
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   try {
     for (const v of todo) {
-      const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
+      const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.look === 'book' ? '-book' : '') + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
       log(`${videoTitle(B, v)}: ${stamp(v.length)} (book ${stamp(v.a0)}–${stamp(v.a1)})`);
       fs.writeFileSync(stem + '.txt', description(B, v) + '\n');
       await thumbnail(browser, base, B, v, stem + '.jpg');
@@ -708,4 +794,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });
-module.exports = { serve, openReader, loadBook, parseArgs, plan, description, chapterMarks, videoTitle, titleCase, stamp, spoken };
+module.exports = { serve, openReader, loadBook, parseArgs, plan, poemLines, description, chapterMarks, videoTitle, titleCase, stamp, spoken };
