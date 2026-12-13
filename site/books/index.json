@@ -1206,6 +1206,20 @@
   "added": 1797051319
  },
  {
+  "id": "king_lear_librivox",
+  "title": "King Lear",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 12185.05,
+  "match": 0.846,
+  "gutenberg": 1532,
+  "item": "king_lear_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797139386
+ },
+ {
   "id": "king_solomon_librivox",
   "title": "King Solomon's Mines",
   "author": "H. Rider Haggard",
