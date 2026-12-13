@@ -86,12 +86,32 @@ def clean_blocks(raw_lines):
     return res
 
 
+def _upload_path(recipe, name):
+    import hashlib
+    h = hashlib.md5(name.encode()).hexdigest()
+    return h[0], h[:2]
+
+
 def figure_url(recipe, n):
+    """The image file itself on upload.wikimedia.org (a CDN path, so no thumbnail has to be made)."""
+    f = recipe['figures']
+    if str(n) not in f['files']:
+        return None
+    name = f['files'][str(n)][0]
+    a, b = _upload_path(recipe, name)
+    return f"{f['base']}{a}/{b}/{name}"
+
+
+def figure_thumb(recipe, n):
     f = recipe['figures']
     if str(n) not in f['files']:
         return None
     name, w = f['files'][str(n)]
-    return f['url'].format(file=name, w=min(w, f['max_width']) if not name.endswith('.svg') else f['max_width'])
+    a, b = _upload_path(recipe, name)
+    tw = f['thumb_width']
+    if not name.endswith('.svg') and w <= tw:
+        return figure_url(recipe, n)
+    return f"{f['base']}thumb/{a}/{b}/{name}/{tw}px-{name}" + ('.png' if name.endswith('.svg') else '')
 
 
 def ocr_blocks(recipe, work, get):

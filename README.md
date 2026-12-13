@@ -231,7 +231,7 @@ python pipeline/sync.py anatomy_humanbody_1_0901_librivox --text pipeline/texts/
 ```
 
 Figures are linked, not copied (the repo stays small): `book.json` gets `"figures": [{"c": first cue, "src": image URL,
-"fig": number, "cap": caption}]` and a `"text"` credit line (`gutenberg` is `null`). A figure goes with the first
+"fig": number, "cap": caption, "th": thumbnail URL}]` and a `"text"` credit line (`gutenberg` is `null`). A figure goes with the first
 paragraph that mentions it ("Fig. 225"); one nobody mentions goes with the paragraph after its caption. In the reader,
 a card above the player shows the figure for the passage being read; tapping it, or the picture button in the top bar,
 opens it large with its caption, previous/next, **Go to this passage** and a grid of every figure.

@@ -877,6 +877,7 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
         out['text'] = recipe.get('source')
         # figures are linked, not copied: {c: first cue it goes with, src: image URL, fig: number, cap: caption}
         out['figures'] = [{'c': im['c'], 'src': ocr_text.figure_url(recipe, int(im['zip'][0][4:])),
+                           'th': ocr_text.figure_thumb(recipe, int(im['zip'][0][4:])),
                            'fig': int(im['zip'][0][4:]), 'cap': im['zip'][2]} for im in r['images']]
         log(f"{len(out['figures'])} figures linked")
     elif with_images and r['images']:

@@ -9,7 +9,8 @@
   "nth": 2
  },
  "figures": {
-  "url": "https://commons.wikimedia.org/wiki/Special:FilePath/{file}?width={w}",
+  "base": "https://upload.wikimedia.org/wikipedia/commons/",
+  "thumb_width": 250,
   "files": {
    "4": [
     "Gray4.png",
@@ -4915,8 +4916,7 @@
     "Gray999.png",
     394
    ]
-  },
-  "max_width": 900
+  }
  },
  "source": "Anatomy of the Human Body (Henry Gray, 1918 US edition), OCR text from archive.org; figures from Wikimedia Commons"
 }

@@ -778,7 +778,7 @@ function seekCue(i) {
 
 /* ---------- figures: book.figures = [{c: first cue it goes with, src, fig, cap}] ---------- */
 let figs = [], figNow = -1;
-const figThumb = f => f.src.replace(/width=\d+/, 'width=200');
+const figThumb = f => f.th || f.src;
 function initFigs() {
   figs = (book.figures || []).slice().sort((a, b) => a.c - b.c);
   figNow = -2; $('figBtn').hidden = !figs.length; $('figCard').hidden = true;
