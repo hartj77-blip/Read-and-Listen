@@ -65,7 +65,10 @@
   "item": "childs_garden_verses_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Poetry"
+  ],
   "chapters": 25,
   "added": 1797138298
  },
@@ -422,7 +425,11 @@
   "item": "babys_own_aesop_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Fairy tales & myths",
+   "Poetry"
+  ],
   "chapters": 64,
   "added": 1797138608
  },
@@ -2000,7 +2007,10 @@
   "item": "aesopforchildren_1308_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 144,
   "added": 1797137098
  },
@@ -2613,7 +2623,10 @@
   "item": "golden_goose_librivox",
   "cover": "img/01.png",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
   "chapters": 8,
   "added": 1797138426
  },
@@ -3653,7 +3666,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137769
  },
@@ -3805,7 +3820,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.png",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 3,
   "added": 1797137905
  },
@@ -3854,7 +3871,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137870
  },
@@ -3869,7 +3888,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137675
  },
@@ -3918,7 +3939,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137634
  },
@@ -3933,7 +3956,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 2,
   "added": 1797138015
  },
@@ -3948,7 +3973,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137943
  },
@@ -3963,7 +3990,9 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/01.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's"
+  ],
   "chapters": 1,
   "added": 1797137599
  },
