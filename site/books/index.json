@@ -1625,6 +1625,22 @@
   "added": 1797052363
  },
  {
+  "id": "rinkitink_oz_jb_librivox",
+  "title": "Rinkitink in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 18126.47,
+  "match": 0.953,
+  "gutenberg": 958,
+  "item": "rinkitink_oz_jb_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 25,
+  "added": 1797137599
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
