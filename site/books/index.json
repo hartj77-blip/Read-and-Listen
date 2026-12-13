@@ -1630,6 +1630,22 @@
   "added": 1796922560
  },
  {
+  "id": "othello_1005_librivox",
+  "title": "Othello",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 11225.13,
+  "match": 0.849,
+  "gutenberg": 1793,
+  "item": "othello_1005_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays"
+  ],
+  "chapters": 15,
+  "added": 1797139393
+ },
+ {
   "id": "ozma_of_oz_librivox",
   "title": "Ozma of Oz",
   "author": "L. Frank Baum",
