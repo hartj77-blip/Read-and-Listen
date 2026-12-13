@@ -2217,6 +2217,20 @@
   "added": 1797052345
  },
  {
+  "id": "fairy_tales_perrault_1105_librivox",
+  "title": "The Fairy Tales of Charles Perrault",
+  "author": "Charles Perrault",
+  "reader": "",
+  "duration": 10295.64,
+  "match": 0.944,
+  "gutenberg": 29021,
+  "item": "fairy_tales_perrault_1105_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797136263
+ },
+ {
   "id": "feast_of_lights_lkp",
   "title": "The Feast of Lights",
   "author": "Emma Lazarus",
