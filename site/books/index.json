@@ -3756,6 +3756,20 @@
   "added": 1796919073
  },
  {
+  "id": "sheik_1306_librivox",
+  "title": "The Sheik",
+  "author": "E.M. Hull",
+  "reader": "",
+  "duration": 38027.91,
+  "match": 0.958,
+  "gutenberg": 7031,
+  "item": "sheik_1306_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 10,
+  "added": 1797139504
+ },
+ {
   "id": "sign_of_four_librivox",
   "title": "The Sign of the Four",
   "author": "Arthur Conan Doyle",
