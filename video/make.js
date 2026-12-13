@@ -535,7 +535,7 @@ function bookCover(B, v) {
 function bookEnd(B, v) {
   const N = names(B), pic = B.cover;
   return endCoverHtml({ heading: v.chapter && !v.last ? `End of Chapter ${v.n}` : 'The End', author: N.author, pictures: N.pictures,
-    same: N.same, reader: v.readers.join(', ') || 'a LibriVox volunteer', extra: FOOTAGE[B.scene] ? FOOTAGE[B.scene].card : '',
+    same: N.same || N.pictures === N.author, reader: v.readers.join(', ') || 'a LibriVox volunteer', extra: FOOTAGE[B.scene] ? FOOTAGE[B.scene].card : '',
     pd: `${B.kind === 'poem' ? 'Poem' : 'Story'}${N.pictures ? ', pictures' : ''} and recording are in the public domain.`,
     pic: pic ? `books/${encodeURIComponent(B.book.id)}/${pic}` : null });
 }
