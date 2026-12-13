@@ -2541,6 +2541,20 @@
   "added": 1796658197
  },
  {
+  "id": "life_of_claus_librivox",
+  "title": "The Life and Adventures of Santa Claus",
+  "author": "L. Frank Baum",
+  "reader": "Kristin",
+  "duration": 12432.77,
+  "match": 0.957,
+  "gutenberg": 520,
+  "item": "life_of_claus_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 22,
+  "added": 1797133317
+ },
+ {
   "id": "robinson_crusoe_librivox",
   "title": "The Life and Strange Surprising Adventures of Robinson Crusoe of York, Mariner",
   "author": "Daniel Defoe",
