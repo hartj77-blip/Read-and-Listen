@@ -167,7 +167,7 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
 .right,.front{left:900px;box-shadow:inset 52px 0 60px -40px rgba(60,40,20,.45)}
 .left img,.back img{max-width:700px;max-height:820px;min-width:400px;object-fit:contain;mix-blend-mode:multiply}
 .tx{position:absolute;left:104px;right:92px;top:100px;bottom:130px;font-family:'EB Garamond',Georgia,serif;line-height:1.5;color:#2b2118}
-.tx p{margin:0 0 .45em}
+.tx p{margin:0 0 .45em;word-spacing:.3em}
 .tx.title{display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
 .tx p.hd{text-align:center;font-variant:small-caps;letter-spacing:.06em;font-weight:500;margin:.8em 0 1em}
 .w{padding:0 .04em;border-radius:3px;background-repeat:no-repeat;background-position:0 0;
