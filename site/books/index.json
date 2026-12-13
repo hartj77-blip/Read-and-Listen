@@ -55,6 +55,24 @@
   "added": 1796917046
  },
  {
+  "id": "childs_garden_verses_librivox",
+  "title": "A Child's Garden of Verses",
+  "author": "Robert Louis Stevenson",
+  "reader": "Arctura",
+  "duration": 4551.76,
+  "match": 0.8,
+  "gutenberg": 19722,
+  "item": "childs_garden_verses_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Poetry"
+  ],
+  "chapters": 25,
+  "added": 1797138298
+ },
+ {
   "id": "christmascarol_librivox",
   "title": "A Christmas Carol",
   "author": "Charles Dickens",
@@ -88,6 +106,23 @@
   ],
   "chapters": 48,
   "added": 1797054266
+ },
+ {
+  "id": "dolls_house_0812_librivox",
+  "title": "A Doll's House",
+  "author": "Henrik Ibsen",
+  "reader": "Aleithia",
+  "duration": 9073.48,
+  "match": 0.907,
+  "gutenberg": 2542,
+  "item": "dolls_house_0812_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 3,
+  "added": 1797140286
  },
  {
   "id": "kidnapped_santa_claus_baum",
@@ -363,6 +398,23 @@
   "added": 1796917270
  },
  {
+  "id": "antigone_1009_librivox",
+  "title": "Antigone",
+  "author": "Sophocles",
+  "reader": "",
+  "duration": 4467.8,
+  "match": 0.86,
+  "gutenberg": 31,
+  "item": "antigone_1009_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797143296
+ },
+ {
   "id": "around_the_world_in_eighty_days_0908_librivox",
   "title": "Around the World in Eighty Days",
   "author": "Jules Verne",
@@ -395,6 +447,39 @@
   ],
   "chapters": 8,
   "added": 1796919479
+ },
+ {
+  "id": "babbitt_0903_librivox",
+  "title": "Babbitt",
+  "author": "Sinclair Lewis",
+  "reader": "Mike Vendetti",
+  "duration": 48373.16,
+  "match": 0.904,
+  "gutenberg": 1156,
+  "item": "babbitt_0903_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 134,
+  "added": 1797139959
+ },
+ {
+  "id": "bartleby_scrivener_1107_librivox",
+  "title": "Bartleby the Scrivener",
+  "author": "Herman Melville",
+  "reader": "Bob Tassinari",
+  "duration": 5407.27,
+  "match": 0.971,
+  "gutenberg": 11231,
+  "item": "bartleby_scrivener_1107_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 4,
+  "added": 1797139029
  },
  {
   "id": "beowulf_te_librivox",
@@ -448,6 +533,22 @@
   "added": 1796665028
  },
  {
+  "id": "billybudd_2001_librivox",
+  "title": "Billy Budd",
+  "author": "Herman Melville",
+  "reader": "",
+  "duration": 11220.01,
+  "match": 0.953,
+  "gutenberg": 76513,
+  "item": "billybudd_2001_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797139407
+ },
+ {
   "id": "blackbeauty_librivox",
   "title": "Black Beauty: The Autobiography of a Horse",
   "author": "Anna Sewell",
@@ -463,6 +564,22 @@
   ],
   "chapters": 50,
   "added": 1796918241
+ },
+ {
+  "id": "history_plymoutn_settlement_1007_librivox",
+  "title": "Bradford's History of the Plymouth Settlement",
+  "author": "William Bradford",
+  "reader": "David Leeson",
+  "duration": 40499.88,
+  "match": 0.972,
+  "gutenberg": 69871,
+  "item": "history_plymoutn_settlement_1007_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 37,
+  "added": 1797140669
  },
  {
   "id": "candide_librivox",
@@ -532,6 +649,23 @@
   "added": 1797052975
  },
  {
+  "id": "cranford_sd_librivox",
+  "title": "Cranford",
+  "author": "Elizabeth Gaskell",
+  "reader": "Sibella Denton",
+  "duration": 22008.06,
+  "match": 0.949,
+  "gutenberg": 394,
+  "item": "cranford_sd_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 16,
+  "added": 1797138859
+ },
+ {
   "id": "crime_and_punishment_0902_librivox",
   "title": "Crime and Punishment",
   "author": "Fyodor Dostoyevsky (transl. Constance Garnett)",
@@ -547,6 +681,22 @@
   ],
   "chapters": 41,
   "added": 1796995446
+ },
+ {
+  "id": "daddy-long-legs_librivox",
+  "title": "Daddy-Long-Legs",
+  "author": "Jean Webster",
+  "reader": "",
+  "duration": 13059.74,
+  "match": 0.953,
+  "gutenberg": 157,
+  "item": "daddy-long-legs_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 9,
+  "added": 1797137693
  },
  {
   "id": "david_copperfield_th_librivox",
@@ -599,6 +749,55 @@
   "added": 1796658123
  },
  {
+  "id": "donquixotel_1_ormsby_1702_librivox",
+  "title": "Don Quixote, Vol. 1",
+  "author": "Miguel de Cervantes Saavedra",
+  "reader": "",
+  "duration": 68286.3,
+  "match": 0.952,
+  "gutenberg": 996,
+  "item": "donquixotel_1_ormsby_1702_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 55,
+  "added": 1797143936
+ },
+ {
+  "id": "donquixotevol2_ormsby_1704_librivox",
+  "title": "Don Quixote, Vol. 2",
+  "author": "Miguel de Cervantes Saavedra",
+  "reader": "",
+  "duration": 70472.99,
+  "match": 0.944,
+  "gutenberg": 996,
+  "item": "donquixotevol2_ormsby_1704_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797144329
+ },
+ {
+  "id": "dorothy_wizard_oz_librivox",
+  "title": "Dorothy and the Wizard in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 15352.48,
+  "match": 0.974,
+  "gutenberg": 22566,
+  "item": "dorothy_wizard_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 22,
+  "added": 1797136208
+ },
+ {
   "id": "dracula_librivox",
   "title": "Dracula",
   "author": "Bram Stoker",
@@ -614,6 +813,24 @@
   ],
   "chapters": 28,
   "added": 1796919099
+ },
+ {
+  "id": "draculas_guest_stoker",
+  "title": "Dracula's Guest",
+  "author": "Bram Stoker",
+  "reader": "",
+  "duration": 1789.83,
+  "match": 0.962,
+  "gutenberg": 10150,
+  "item": "draculas_guest_1003_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 1,
+  "added": 1797135956
  },
  {
   "id": "dream_psychology_librivox",
@@ -683,6 +900,23 @@
   "added": 1797047195
  },
  {
+  "id": "everyman_1001_librivox",
+  "title": "Everyman",
+  "author": "Unknown",
+  "reader": "",
+  "duration": 3092.74,
+  "match": 0.879,
+  "gutenberg": 19481,
+  "item": "everyman_1001_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 0,
+  "added": 1797143261
+ },
+ {
   "id": "madding_crowd_0807_librivox",
   "title": "Far From The Madding Crowd",
   "author": "Thomas Hardy",
@@ -698,6 +932,23 @@
   ],
   "chapters": 63,
   "added": 1797048900
+ },
+ {
+  "id": "faust1_1111_librivox",
+  "title": "Faust, Part 1",
+  "author": "Johann Wolfgang von Goethe",
+  "reader": "",
+  "duration": 15541.45,
+  "match": 0.834,
+  "gutenberg": 14591,
+  "item": "faust1_1111_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 28,
+  "added": 1797143590
  },
  {
   "id": "fivechildren_librivox",
@@ -769,6 +1020,23 @@
   "added": 1796665028
  },
  {
+  "id": "glinda_oz_0908_librivox",
+  "title": "Glinda of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16725.79,
+  "match": 0.928,
+  "gutenberg": 961,
+  "item": "glinda_oz_0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 25,
+  "added": 1797137803
+ },
+ {
   "id": "great_expectations_mfs_0812_librivox",
   "title": "Great Expectations",
   "author": "Charles Dickens",
@@ -819,6 +1087,22 @@
   ],
   "chapters": 41,
   "added": 1796919145
+ },
+ {
+  "id": "hard_times_dickens_0709_librivox",
+  "title": "Hard Times",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 39294.33,
+  "match": 0.929,
+  "gutenberg": 786,
+  "item": "hard_times_dickens_0709_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 37,
+  "added": 1797141036
  },
  {
   "id": "heart_of_darkness",
@@ -921,6 +1205,40 @@
   "added": 1797048211
  },
  {
+  "id": "idyllsoftheking_etk_librivox",
+  "title": "Idylls of the King",
+  "author": "Alfred, Lord Tennyson",
+  "reader": "Elizabeth Klett",
+  "duration": 33634.3,
+  "match": 0.932,
+  "gutenberg": 610,
+  "item": "idyllsoftheking_etk_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 14,
+  "added": 1797137192
+ },
+ {
+  "id": "incidents_life_slave_girl_0806_librivox",
+  "title": "Incidents in the Life of a Slave Girl",
+  "author": "Harriet Jacobs",
+  "reader": "Elizabeth Klett",
+  "duration": 28017.87,
+  "match": 0.969,
+  "gutenberg": 11030,
+  "item": "incidents_life_slave_girl_0806_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 45,
+  "added": 1797139638
+ },
+ {
   "id": "ivanhoe_0906_librivox",
   "title": "Ivanhoe",
   "author": "Sir Walter Scott",
@@ -952,6 +1270,22 @@
   ],
   "chapters": 3,
   "added": 1796607143
+ },
+ {
+  "id": "jacobsroom_1104_librivox",
+  "title": "Jacob's Room",
+  "author": "Virginia Woolf",
+  "reader": "",
+  "duration": 21891.42,
+  "match": 0.945,
+  "gutenberg": 5670,
+  "item": "jacobsroom_1104_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 14,
+  "added": 1797140742
  },
  {
   "id": "jane_eyre_ver03_0809_librivox",
@@ -1057,6 +1391,23 @@
   "added": 1797051319
  },
  {
+  "id": "king_lear_librivox",
+  "title": "King Lear",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 12185.05,
+  "match": 0.846,
+  "gutenberg": 1532,
+  "item": "king_lear_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797139386
+ },
+ {
   "id": "king_solomon_librivox",
   "title": "King Solomon's Mines",
   "author": "H. Rider Haggard",
@@ -1087,6 +1438,154 @@
   ],
   "chapters": 41,
   "added": 1797050315
+ },
+ {
+  "id": "morte_darthur_v1_0808_librivox",
+  "title": "Le Morte d'Arthur, Vol. 1",
+  "author": "Sir Thomas Malory",
+  "reader": "",
+  "duration": 57034.74,
+  "match": 0.873,
+  "gutenberg": 1251,
+  "item": "morte_darthur_v1_0808_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 238,
+  "added": 1797139294
+ },
+ {
+  "id": "leaves_of_grass_librivox",
+  "title": "Leaves of Grass",
+  "author": "Walt Whitman",
+  "reader": "",
+  "duration": 69376.73,
+  "match": 0.913,
+  "gutenberg": 1322,
+  "item": "leaves_of_grass_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Classics"
+  ],
+  "chapters": 377,
+  "added": 1797139859
+ },
+ {
+  "id": "les_mis_vol01_0810_librivox",
+  "title": "Les Misérables, Vol. 1",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 49585.76,
+  "match": 0.93,
+  "gutenberg": 135,
+  "item": "les_mis_vol01_0810_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 72,
+  "added": 1797142505
+ },
+ {
+  "id": "les_mis_vol02_0906_librivox",
+  "title": "Les Misérables, Vol. 2",
+  "author": "Victor Hugo",
+  "reader": "Librivox Volunteers",
+  "duration": 46510.42,
+  "match": 0.923,
+  "gutenberg": 135,
+  "item": "les_mis_vol02_0906_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797142466
+ },
+ {
+  "id": "lesmis3_0911_0911",
+  "title": "Les Misérables, Vol. 3",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 39582.33,
+  "match": 0.928,
+  "gutenberg": 135,
+  "item": "lesmis3_0911_0911",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797141610
+ },
+ {
+  "id": "lesmis4_1004_librivox",
+  "title": "Les Misérables, Vol. 4",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 56178.78,
+  "match": 0.926,
+  "gutenberg": 135,
+  "item": "lesmis4_1004_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797142577
+ },
+ {
+  "id": "lesmis5_1010_librivox",
+  "title": "Les Misérables, Vol. 5",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 47734.88,
+  "match": 0.924,
+  "gutenberg": 135,
+  "item": "lesmis5_1010_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 67,
+  "added": 1797142913
+ },
+ {
+  "id": "leviathan_1_2_0802_librivox",
+  "title": "Leviathan (Books I and II)",
+  "author": "Thomas Hobbes",
+  "reader": "",
+  "duration": 41611.34,
+  "match": 0.868,
+  "gutenberg": 3207,
+  "item": "leviathan_1_2_0802_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 431,
+  "added": 1797143217
+ },
+ {
+  "id": "leviathan_3_4_0812_librivox",
+  "title": "Leviathan (Books III and IV)",
+  "author": "Thomas Hobbes",
+  "reader": "",
+  "duration": 39270.9,
+  "match": 0.873,
+  "gutenberg": 3207,
+  "item": "leviathan_3_4_0812_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 256,
+  "added": 1797142406
  },
  {
   "id": "life_mississippi_jg_librivox",
@@ -1157,6 +1656,39 @@
   "added": 1796916881
  },
  {
+  "id": "lord_jim_librivox",
+  "title": "Lord Jim",
+  "author": "Joseph Conrad",
+  "reader": "Stewart Wills",
+  "duration": 51928.01,
+  "match": 0.959,
+  "gutenberg": 5658,
+  "item": "lord_jim_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 46,
+  "added": 1797142419
+ },
+ {
+  "id": "lorna_doone_0905_librivox",
+  "title": "Lorna Doone",
+  "author": "Richard Doddridge Blackmore",
+  "reader": "",
+  "duration": 99615.06,
+  "match": 0.941,
+  "gutenberg": 17460,
+  "item": "lorna_doone_0905_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797142252
+ },
+ {
   "id": "love_freindship_cs_librivox",
   "title": "Love and Freindship",
   "author": "Jane Austen",
@@ -1173,6 +1705,39 @@
   ],
   "chapters": 16,
   "added": 1797046821
+ },
+ {
+  "id": "madame_bovary_0809_librivox",
+  "title": "Madame Bovary",
+  "author": "Gustave Flaubert",
+  "reader": "",
+  "duration": 46763.28,
+  "match": 0.937,
+  "gutenberg": 2413,
+  "item": "madame_bovary_0809_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 36,
+  "added": 1797139429
+ },
+ {
+  "id": "main_street_0707_librivox",
+  "title": "Main Street",
+  "author": "Sinclair Lewis",
+  "reader": "",
+  "duration": 66317.06,
+  "match": 0.94,
+  "gutenberg": 543,
+  "item": "main_street_0707_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 40,
+  "added": 1797141314
  },
  {
   "id": "mansfield_park_librivox",
@@ -1207,6 +1772,23 @@
   ],
   "chapters": 10,
   "added": 1796606322
+ },
+ {
+  "id": "medea_1204_librivox",
+  "title": "Medea",
+  "author": "Euripides",
+  "reader": "",
+  "duration": 6314.27,
+  "match": 0.914,
+  "gutenberg": 35451,
+  "item": "medea_1204_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 3,
+  "added": 1797143402
  },
  {
   "id": "meditations_0708_librivox",
@@ -1275,6 +1857,23 @@
   "added": 1796993763
  },
  {
+  "id": "muchadoaboutnothing_1003_librivox",
+  "title": "Much Ado About Nothing",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8195.19,
+  "match": 0.865,
+  "gutenberg": 1519,
+  "item": "muchadoaboutnothing_1003_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 18,
+  "added": 1797139796
+ },
+ {
   "id": "my_man_jeeves_librivox",
   "title": "My Man Jeeves",
   "author": "P. G. Wodehouse",
@@ -1290,6 +1889,22 @@
   ],
   "chapters": 9,
   "added": 1796919324
+ },
+ {
+  "id": "antonia_0801_librivox1",
+  "title": "My Ántonia",
+  "author": "Willa Cather",
+  "reader": "",
+  "duration": 29220.39,
+  "match": 0.954,
+  "gutenberg": 242,
+  "item": "antonia_0801_librivox1",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 46,
+  "added": 1797144065
  },
  {
   "id": "frederick-douglass_jf_librivox",
@@ -1343,6 +1958,56 @@
   "added": 1797047506
  },
  {
+  "id": "now_we_are_six3_2306_librivox",
+  "title": "Now We Are Six",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 3636.61,
+  "match": 0.942,
+  "gutenberg": 70516,
+  "item": "now_we_are_six3_2306_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Poetry"
+  ],
+  "chapters": 38,
+  "added": 1797136063
+ },
+ {
+  "id": "o_pioneers_librivox",
+  "title": "O Pioneers!",
+  "author": "Willa Cather",
+  "reader": "",
+  "duration": 20913.45,
+  "match": 0.964,
+  "gutenberg": 24,
+  "item": "o_pioneers_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 30,
+  "added": 1797139016
+ },
+ {
+  "id": "oedipus_rex_1008_librivox",
+  "title": "Oedipus Rex",
+  "author": "Sophocles",
+  "reader": "",
+  "duration": 5087.09,
+  "match": 0.829,
+  "gutenberg": 31,
+  "item": "oedipus_rex_1008_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797143336
+ },
+ {
   "id": "oldchristmas",
   "title": "Old Christmas",
   "author": "Washington Irving",
@@ -1393,6 +2058,23 @@
   "added": 1796665028
  },
  {
+  "id": "civil_disobedience_librivox",
+  "title": "On the Duty of Civil Disobedience",
+  "author": "Henry David Thoreau",
+  "reader": "Gord Mackenzie",
+  "duration": 4879.31,
+  "match": 0.963,
+  "gutenberg": 71,
+  "item": "civil_disobedience_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797138052
+ },
+ {
   "id": "origin_species_librivox",
   "title": "On the Origin of Species by Means of Natural Selection",
   "author": "Charles Darwin",
@@ -1407,6 +2089,23 @@
   ],
   "chapters": 17,
   "added": 1796922560
+ },
+ {
+  "id": "othello_1005_librivox",
+  "title": "Othello",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 11225.13,
+  "match": 0.849,
+  "gutenberg": 1793,
+  "item": "othello_1005_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 15,
+  "added": 1797139393
  },
  {
   "id": "ozma_of_oz_librivox",
@@ -1478,6 +2177,24 @@
   "added": 1796917998
  },
  {
+  "id": "peterpan_kensingtongardens-0908_librivox",
+  "title": "Peter Pan in Kensington Gardens",
+  "author": "J. M. Barrie",
+  "reader": "Peter Eastman",
+  "duration": 8703.63,
+  "match": 0.945,
+  "gutenberg": 26998,
+  "item": "peterpan_kensingtongardens-0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
+  "chapters": 21,
+  "added": 1797136271
+ },
+ {
   "id": "pollyanna-1_pc_librivox",
   "title": "Pollyanna",
   "author": "Eleanor H. Porter",
@@ -1544,6 +2261,23 @@
   "added": 1797052363
  },
  {
+  "id": "rinkitink_oz_jb_librivox",
+  "title": "Rinkitink in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 18126.47,
+  "match": 0.953,
+  "gutenberg": 958,
+  "item": "rinkitink_oz_jb_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 25,
+  "added": 1797137599
+ },
+ {
   "id": "rip_van_winkle_irving",
   "title": "Rip Van Winkle",
   "author": "Washington Irving",
@@ -1598,6 +2332,23 @@
   "added": 1796665028
  },
  {
+  "id": "self_reliance_emerson",
+  "title": "Self-Reliance",
+  "author": "Ralph Waldo Emerson",
+  "reader": "Robert Scott",
+  "duration": 6313.74,
+  "match": 0.961,
+  "gutenberg": 16643,
+  "item": "three_great_virtues_rs_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 3,
+  "added": 1797143446
+ },
+ {
   "id": "0_sense_and_sensibility_librivox",
   "title": "Sense and Sensibility",
   "author": "Jane Austen",
@@ -1646,6 +2397,22 @@
   ],
   "chapters": 23,
   "added": 1797047331
+ },
+ {
+  "id": "sinners_angry_god_edwards",
+  "title": "Sinners in the Hands of an Angry God",
+  "author": "Jonathan Edwards",
+  "reader": "",
+  "duration": 2743.75,
+  "match": 0.941,
+  "gutenberg": 34632,
+  "item": "select_sermons_edwards_0911_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 2,
+  "added": 1797143284
  },
  {
   "id": "short_christmas_stories_jv_2012_librivox",
@@ -1788,6 +2555,42 @@
   "added": 1796918468
  },
  {
+  "id": "aeneid_0810_librivox1",
+  "title": "The Aeneid",
+  "author": "Vergilius Maro, Publius",
+  "reader": "",
+  "duration": 49164.17,
+  "match": 0.818,
+  "gutenberg": 228,
+  "item": "aeneid_0810_librivox1",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 13,
+  "added": 1797145301
+ },
+ {
+  "id": "aesopforchildren_1308_librivox",
+  "title": "The Aesop for Children",
+  "author": "Aesop",
+  "reader": "",
+  "duration": 11512.61,
+  "match": 0.968,
+  "gutenberg": 19994,
+  "item": "aesopforchildren_1308_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
+  "chapters": 144,
+  "added": 1797137098
+ },
+ {
   "id": "age_of_innocence_librivox",
   "title": "The Age of Innocence",
   "author": "Edith Wharton",
@@ -1836,6 +2639,40 @@
   ],
   "chapters": 66,
   "added": 1797053024
+ },
+ {
+  "id": "apology_rz_librivox",
+  "title": "The Apology of Socrates",
+  "author": "Plato",
+  "reader": "Fr",
+  "duration": 4511.53,
+  "match": 0.852,
+  "gutenberg": 1656,
+  "item": "apology_rz_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 4,
+  "added": 1797139707
+ },
+ {
+  "id": "arabian_nights_0911_librivox",
+  "title": "The Arabian Nights Entertainments",
+  "author": "Andrew Lang",
+  "reader": "",
+  "duration": 38066.34,
+  "match": 0.957,
+  "gutenberg": 128,
+  "item": "arabian_nights_0911_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 35,
+  "added": 1797137055
  },
  {
   "id": "art_public_speaking_1101_librivox",
@@ -1903,6 +2740,57 @@
   "added": 1797047391
  },
  {
+  "id": "babys_own_aesop_librivox",
+  "title": "The Baby's Own Aesop",
+  "author": "Walter Crane",
+  "reader": "Denny Sayers",
+  "duration": 2535.55,
+  "match": 0.954,
+  "gutenberg": 25433,
+  "item": "babys_own_aesop_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths",
+   "Poetry"
+  ],
+  "chapters": 64,
+  "added": 1797138608
+ },
+ {
+  "id": "beasts_tarzan_jc_librivox",
+  "title": "The Beasts of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19206.09,
+  "match": 0.943,
+  "gutenberg": 85,
+  "item": "beasts_tarzan_jc_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 21,
+  "added": 1797136747
+ },
+ {
+  "id": "bluecastle_2203_librivox",
+  "title": "The Blue Castle",
+  "author": "Lucy Maud Montgomery",
+  "reader": "",
+  "duration": 28681.98,
+  "match": 0.932,
+  "gutenberg": 67979,
+  "item": "bluecastle_2203_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 46,
+  "added": 1797138749
+ },
+ {
   "id": "blue_fairy_book_0707_librivox",
   "title": "The Blue Fairy Book",
   "author": "Andrew Lang",
@@ -1954,6 +2842,24 @@
   "added": 1797000504
  },
  {
+  "id": "call_cthulhu_2401_librivox",
+  "title": "The Call of Cthulhu",
+  "author": "H. P. Lovecraft",
+  "reader": "",
+  "duration": 5570.3,
+  "match": 0.93,
+  "gutenberg": 68283,
+  "item": "call_cthulhu_2401_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 3,
+  "added": 1797136033
+ },
+ {
   "id": "call_of_the_wild",
   "title": "The Call of the Wild",
   "author": "Jack London",
@@ -1986,6 +2892,40 @@
   ],
   "chapters": 8,
   "added": 1796916981
+ },
+ {
+  "id": "casebookholmes_2304_librivox",
+  "title": "The Case-Book of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 31239.08,
+  "match": 0.957,
+  "gutenberg": 69700,
+  "item": "casebookholmes_2304_librivox",
+  "lang": "en",
+  "genres": [
+   "Mystery",
+   "Short stories"
+  ],
+  "chapters": 13,
+  "added": 1797136670
+ },
+ {
+  "id": "cherry_orchard_1008_librivox",
+  "title": "The Cherry Orchard",
+  "author": "Anton Chekhov",
+  "reader": "",
+  "duration": 7286.07,
+  "match": 0.875,
+  "gutenberg": 7986,
+  "item": "cherry_orchard_1008_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 5,
+  "added": 1797143619
  },
  {
   "id": "communistmanifesto_librivox",
@@ -2072,6 +3012,39 @@
   "added": 1797133531
  },
  {
+  "id": "curse_of_capistrano_1008",
+  "title": "The Curse of Capistrano",
+  "author": "Johnston McCulley",
+  "reader": "Barry Eads",
+  "duration": 23676.16,
+  "match": 0.959,
+  "gutenberg": 61620,
+  "item": "curse_of_capistrano_1008",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 39,
+  "added": 1797137185
+ },
+ {
+  "id": "deathivanilyitch_1104_librivox",
+  "title": "The Death of Ivan Ilyich",
+  "author": "Leo Tolstoy",
+  "reader": "Laurie Anne",
+  "duration": 9139.57,
+  "match": 0.951,
+  "gutenberg": 79990,
+  "item": "deathivanilyitch_1104_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 12,
+  "added": 1797140174
+ },
+ {
   "id": "defenders_pc_librivox",
   "title": "The Defenders",
   "author": "Philip_K._Dick",
@@ -2122,6 +3095,23 @@
   "added": 1796921172
  },
  {
+  "id": "emerald_city_librivox",
+  "title": "The Emerald City of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 19606.05,
+  "match": 0.955,
+  "gutenberg": 517,
+  "item": "emerald_city_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 33,
+  "added": 1797137970
+ },
+ {
   "id": "emperors_new_clothes_andersen",
   "title": "The Emperor's New Clothes",
   "author": "Hans Christian Andersen",
@@ -2137,6 +3127,22 @@
   ],
   "chapters": 1,
   "added": 1796658178
+ },
+ {
+  "id": "enchanted_april_dk_librivox",
+  "title": "The Enchanted April",
+  "author": "Elizabeth von Arnim",
+  "reader": "Diana Kiesners",
+  "duration": 36185.36,
+  "match": 0.962,
+  "gutenberg": 16389,
+  "item": "enchanted_april_dk_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 22,
+  "added": 1797138757
  },
  {
   "id": "enchanted_castle_pe_librivox",
@@ -2156,6 +3162,41 @@
   "added": 1797052345
  },
  {
+  "id": "fairy_tales_perrault_1105_librivox",
+  "title": "The Fairy Tales of Charles Perrault",
+  "author": "Charles Perrault",
+  "reader": "",
+  "duration": 10295.64,
+  "match": 0.944,
+  "gutenberg": 29021,
+  "item": "fairy_tales_perrault_1105_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797136263
+ },
+ {
+  "id": "house_of_usher_poe",
+  "title": "The Fall of the House of Usher",
+  "author": "Edgar Allan Poe",
+  "reader": "",
+  "duration": 2661.25,
+  "match": 0.937,
+  "gutenberg": 932,
+  "item": "12_creepytales_1206_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 1,
+  "added": 1797141485
+ },
+ {
   "id": "feast_of_lights_lkp",
   "title": "The Feast of Lights",
   "author": "Emma Lazarus",
@@ -2171,6 +3212,23 @@
   ],
   "chapters": 1,
   "added": 1796656035
+ },
+ {
+  "id": "federalist_papers_librivox",
+  "title": "The Federalist Papers",
+  "author": "Alexander Hamilton; John Jay; James Madison",
+  "reader": "",
+  "duration": 76352.52,
+  "match": 0.973,
+  "gutenberg": 1404,
+  "item": "federalist_papers_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 85,
+  "added": 1797142681
  },
  {
   "id": "men_moon_mfs_librivox",
@@ -2274,6 +3332,24 @@
   "added": 1796917767
  },
  {
+  "id": "golden_goose_librivox",
+  "title": "The Golden Goose Book",
+  "author": "L. Leslie Brooke",
+  "reader": "",
+  "duration": 1879.33,
+  "match": 0.978,
+  "gutenberg": 15661,
+  "item": "golden_goose_librivox",
+  "cover": "img/01.png",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fairy tales & myths"
+  ],
+  "chapters": 8,
+  "added": 1797138426
+ },
+ {
   "id": "greatgatsby_2101_librivox",
   "title": "The Great Gatsby",
   "author": "F. Scott Fitzgerald",
@@ -2340,6 +3416,39 @@
   ],
   "chapters": 12,
   "added": 1797050797
+ },
+ {
+  "id": "house_mirth_etk_librivox",
+  "title": "The House of Mirth",
+  "author": "Edith Wharton",
+  "reader": "Elizabeth Klett",
+  "duration": 45169.68,
+  "match": 0.96,
+  "gutenberg": 284,
+  "item": "house_mirth_etk_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 30,
+  "added": 1797139656
+ },
+ {
+  "id": "house_sevengables_mfs_0904_librivox",
+  "title": "The House of the Seven Gables",
+  "author": "Nathaniel Hawthorne",
+  "reader": "Mark F. Smith",
+  "duration": 44431.54,
+  "match": 0.951,
+  "gutenberg": 77,
+  "item": "house_sevengables_mfs_0904_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 23,
+  "added": 1797139939
  },
  {
   "id": "hunchback_notre_dame_mn_libriox",
@@ -2601,6 +3710,41 @@
   "added": 1796918060
  },
  {
+  "id": "little_white_bird_1502_librivox",
+  "title": "The Little White Bird",
+  "author": "J. M. Barrie",
+  "reader": "",
+  "duration": 26730.97,
+  "match": 0.964,
+  "gutenberg": 1376,
+  "item": "little_white_bird_1502_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Classics"
+  ],
+  "chapters": 25,
+  "added": 1797136922
+ },
+ {
+  "id": "lost_princess_oz_librivox",
+  "title": "The Lost Princess of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Mark F. Smith",
+  "duration": 19357.15,
+  "match": 0.961,
+  "gutenberg": 959,
+  "item": "lost_princess_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 29,
+  "added": 1797137743
+ },
+ {
   "id": "lost_world_mfs_librivox",
   "title": "The Lost World",
   "author": "Arthur Conan Doyle",
@@ -2616,6 +3760,23 @@
   ],
   "chapters": 20,
   "added": 1796665028
+ },
+ {
+  "id": "themagicofozversion2_1511_librivox",
+  "title": "The Magic of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16479.01,
+  "match": 0.943,
+  "gutenberg": 419,
+  "item": "themagicofozversion2_1511_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 24,
+  "added": 1797137815
  },
  {
   "id": "man_iron_mask_ms_librivox",
@@ -2684,6 +3845,23 @@
   ],
   "chapters": 11,
   "added": 1796915775
+ },
+ {
+  "id": "merchant_of_venice_1005_librivox",
+  "title": "The Merchant of Venice",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8777.95,
+  "match": 0.883,
+  "gutenberg": 1515,
+  "item": "merchant_of_venice_1005_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 21,
+  "added": 1797139480
  },
  {
   "id": "merry_adventures_robin_hood_librivox",
@@ -2788,6 +3966,39 @@
   "added": 1796916387
  },
  {
+  "id": "narrative_sojourner_truth_1204_librivox",
+  "title": "The Narrative of Sojourner Truth",
+  "author": "Olive Gilbert",
+  "reader": "",
+  "duration": 15828.24,
+  "match": 0.959,
+  "gutenberg": 1674,
+  "item": "narrative_sojourner_truth_1204_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 36,
+  "added": 1797139078
+ },
+ {
+  "id": "necklace_maupassant",
+  "title": "The Necklace",
+  "author": "Guy de Maupassant",
+  "reader": "",
+  "duration": 829.47,
+  "match": 0.937,
+  "gutenberg": 3080,
+  "item": "completeoriginalshortstories_2103_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 1,
+  "added": 1797143302
+ },
+ {
   "id": "odyssey_butler_librivox",
   "title": "The Odyssey",
   "author": "Homer",
@@ -2804,6 +4015,23 @@
   ],
   "chapters": 24,
   "added": 1796919814
+ },
+ {
+  "id": "open_boat_crane",
+  "title": "The Open Boat",
+  "author": "Stephen Crane",
+  "reader": "Greg W. At",
+  "duration": 3624.67,
+  "match": 0.961,
+  "gutenberg": 45524,
+  "item": "selected_stories_crane_1105_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797141708
  },
  {
   "id": "owl_and_pussycat_lear",
@@ -2823,6 +4051,23 @@
   ],
   "chapters": 1,
   "added": 1796658139
+ },
+ {
+  "id": "patchwork_girl_oz_1006_librivox",
+  "title": "The Patchwork Girl of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 20609.67,
+  "match": 0.94,
+  "gutenberg": 955,
+  "item": "patchwork_girl_oz_1006_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 35,
+  "added": 1797137610
  },
  {
   "id": "phantom6_librivox",
@@ -2894,6 +4139,23 @@
   ],
   "chapters": 4,
   "added": 1797054700
+ },
+ {
+  "id": "portrait_of_a_lady_1501_librivox",
+  "title": "The Portrait of a Lady",
+  "author": "Henry James",
+  "reader": "",
+  "duration": 83179.31,
+  "match": 0.967,
+  "gutenberg": 2833,
+  "item": "portrait_of_a_lady_1501_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797141214
  },
  {
   "id": "prince_librivox",
@@ -2999,6 +4261,22 @@
   "added": 1796919053
  },
  {
+  "id": "badge_courage_librivox",
+  "title": "The Red Badge of Courage",
+  "author": "Stephen Crane",
+  "reader": "",
+  "duration": 17739.34,
+  "match": 0.933,
+  "gutenberg": 73,
+  "item": "badge_courage_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 24,
+  "added": 1797138400
+ },
+ {
   "id": "reluctant_dragon_librivox",
   "title": "The Reluctant Dragon",
   "author": "Kenneth Grahame",
@@ -3051,6 +4329,22 @@
   "added": 1797048985
  },
  {
+  "id": "return_of_tarzan_rs_librivox",
+  "title": "The Return of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Ralph Snelson",
+  "duration": 33069.84,
+  "match": 0.957,
+  "gutenberg": 81,
+  "item": "return_of_tarzan_rs_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 26,
+  "added": 1797137320
+ },
+ {
   "id": "return_native_librivox",
   "title": "The Return of the Native",
   "author": "Thomas Hardy",
@@ -3066,6 +4360,40 @@
   ],
   "chapters": 49,
   "added": 1797049823
+ },
+ {
+  "id": "road_to_oz",
+  "title": "The Road to Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 17155.37,
+  "match": 0.961,
+  "gutenberg": 26624,
+  "item": "road_to_oz",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 2,
+  "added": 1797136333
+ },
+ {
+  "id": "scarecrow_of_oz_0802_librivox",
+  "title": "The Scarecrow of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18265.57,
+  "match": 0.932,
+  "gutenberg": 957,
+  "item": "scarecrow_of_oz_0802_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 27,
+  "added": 1797137460
  },
  {
   "id": "scarlet_letter_0710",
@@ -3151,6 +4479,22 @@
   "added": 1796919073
  },
  {
+  "id": "sheik_1306_librivox",
+  "title": "The Sheik",
+  "author": "E.M. Hull",
+  "reader": "",
+  "duration": 38027.91,
+  "match": 0.958,
+  "gutenberg": 7031,
+  "item": "sheik_1306_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 10,
+  "added": 1797139504
+ },
+ {
   "id": "sign_of_four_librivox",
   "title": "The Sign of the Four",
   "author": "Arthur Conan Doyle",
@@ -3199,6 +4543,23 @@
   ],
   "chapters": 1,
   "added": 1796665028
+ },
+ {
+  "id": "miss_moppet_potter",
+  "title": "The Story of Miss Moppet",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 100.57,
+  "match": 0.885,
+  "gutenberg": 14848,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137769
  },
  {
   "id": "story_keller_librivox",
@@ -3338,6 +4699,23 @@
   "added": 1796658074
  },
  {
+  "id": "ginger_pickles_potter",
+  "title": "The Tale of Ginger and Pickles",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 615.24,
+  "match": 0.886,
+  "gutenberg": 14877,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.png",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 3,
+  "added": 1797137905
+ },
+ {
   "id": "jemima_puddleduck_potter",
   "title": "The Tale of Jemima Puddle-Duck",
   "author": "Beatrix Potter",
@@ -3372,6 +4750,40 @@
   "added": 1796658101
  },
  {
+  "id": "mr_tod_potter",
+  "title": "The Tale of Mr. Tod",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 1691.48,
+  "match": 0.96,
+  "gutenberg": 19805,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137870
+ },
+ {
+  "id": "tiggy_winkle_potter",
+  "title": "The Tale of Mrs. Tiggy-Winkle",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 654.05,
+  "match": 0.885,
+  "gutenberg": 15137,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137675
+ },
+ {
   "id": "peter_rabbit_potter",
   "title": "The Tale of Peter Rabbit",
   "author": "Beatrix Potter",
@@ -3404,6 +4816,109 @@
   ],
   "chapters": 1,
   "added": 1796658060
+ },
+ {
+  "id": "flopsy_bunnies_potter",
+  "title": "The Tale of the Flopsy Bunnies",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 566.02,
+  "match": 0.925,
+  "gutenberg": 14220,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137634
+ },
+ {
+  "id": "pie_patty_pan_potter",
+  "title": "The Tale of the Pie and the Patty-Pan",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 1076.09,
+  "match": 0.93,
+  "gutenberg": 15234,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 2,
+  "added": 1797138015
+ },
+ {
+  "id": "timmy_tiptoes_potter",
+  "title": "The Tale of Timmy Tiptoes",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 630.26,
+  "match": 0.944,
+  "gutenberg": 14797,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137943
+ },
+ {
+  "id": "tom_kitten_potter",
+  "title": "The Tale of Tom Kitten",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 258.56,
+  "match": 0.933,
+  "gutenberg": 14837,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 1,
+  "added": 1797137599
+ },
+ {
+  "id": "tell_tale_heart_poe",
+  "title": "The Tell-Tale Heart",
+  "author": "Edgar Allan Poe",
+  "reader": "",
+  "duration": 829.75,
+  "match": 0.983,
+  "gutenberg": 2148,
+  "item": "12_creepytales_1206_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 1,
+  "added": 1797143188
+ },
+ {
+  "id": "tempest_1002_librivox",
+  "title": "The Tempest",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 6947.47,
+  "match": 0.843,
+  "gutenberg": 1540,
+  "item": "tempest_1002_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 11,
+  "added": 1797139314
  },
  {
   "id": "wildfell_hall_0712_librivox",
@@ -3474,6 +4989,23 @@
   "added": 1796665028
  },
  {
+  "id": "tinwoodmanofoz_1505_librivox",
+  "title": "The Tin Woodman of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18929.48,
+  "match": 0.947,
+  "gutenberg": 960,
+  "item": "tinwoodmanofoz_1505_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 25,
+  "added": 1797137869
+ },
+ {
   "id": "hamlet_0911_librivox",
   "title": "The Tragedy of Hamlet, Prince of Denmark",
   "author": "William Shakespeare",
@@ -3491,6 +5023,23 @@
   "added": 1797052473
  },
  {
+  "id": "juliuscaesar_1002_librivox",
+  "title": "The Tragedy of Julius Caesar",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8974.11,
+  "match": 0.87,
+  "gutenberg": 1785,
+  "item": "juliuscaesar_1002_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 19,
+  "added": 1797139276
+ },
+ {
   "id": "macbeth_0810_librivox",
   "title": "The Tragedy of Macbeth",
   "author": "William Shakespeare",
@@ -3506,6 +5055,23 @@
   ],
   "chapters": 29,
   "added": 1797052457
+ },
+ {
+  "id": "doctor_faustus_1010_librivox",
+  "title": "The Tragical History of Doctor Faustus",
+  "author": "Christopher Marlowe",
+  "reader": "",
+  "duration": 5951.27,
+  "match": 0.814,
+  "gutenberg": 779,
+  "item": "doctor_faustus_1010_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797139884
  },
  {
   "id": "turn_screw_librivox",
@@ -3594,6 +5160,23 @@
   "added": 1796614537
  },
  {
+  "id": "warlord_mars_jd_librivox",
+  "title": "The Warlord of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19424.21,
+  "match": 0.949,
+  "gutenberg": 68,
+  "item": "warlord_mars_jd_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
+  "chapters": 16,
+  "added": 1797136885
+ },
+ {
   "id": "wind_in_the_willows_collab_librivox",
   "title": "The Wind in the Willows",
   "author": "Kenneth Grahame",
@@ -3647,6 +5230,24 @@
   ],
   "chapters": 24,
   "added": 1796614537
+ },
+ {
+  "id": "yellow_wallpaper_gilman",
+  "title": "The Yellow Wallpaper",
+  "author": "Various",
+  "reader": "",
+  "duration": 2184.2,
+  "match": 0.953,
+  "gutenberg": 1952,
+  "item": "short_story_050_1112_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 1,
+  "added": 1797141630
  },
  {
   "id": "this_side_paradise_librivox",
@@ -3717,6 +5318,40 @@
   "added": 1797053700
  },
  {
+  "id": "thuviamaidofmars_1308_librivox",
+  "title": "Thuvia, Maid of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Chymocles",
+  "duration": 19008.37,
+  "match": 0.933,
+  "gutenberg": 72,
+  "item": "thuviamaidofmars_1308_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction",
+   "Adventure"
+  ],
+  "chapters": 15,
+  "added": 1797136422
+ },
+ {
+  "id": "tik-tok_oz_librivox",
+  "title": "Tik-Tok of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Librivox",
+  "duration": 19079.5,
+  "match": 0.93,
+  "gutenberg": 956,
+  "item": "tik-tok_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Fantasy"
+  ],
+  "chapters": 28,
+  "added": 1797137929
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
@@ -3733,6 +5368,39 @@
   ],
   "chapters": 35,
   "added": 1796916241
+ },
+ {
+  "id": "twelfth_night_0906_librivox",
+  "title": "Twelfth Night",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8666.96,
+  "match": 0.841,
+  "gutenberg": 1526,
+  "item": "twelfth_night_0906_librivox",
+  "lang": "en",
+  "genres": [
+   "Plays",
+   "Classics"
+  ],
+  "chapters": 19,
+  "added": 1797139812
+ },
+ {
+  "id": "12yearsaslave_1303_librivox",
+  "title": "Twelve Years a Slave",
+  "author": "Solomon Northup",
+  "reader": "Rob Marland",
+  "duration": 29094.95,
+  "match": 0.963,
+  "gutenberg": 45631,
+  "item": "12yearsaslave_1303_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 26,
+  "added": 1797138995
  },
  {
   "id": "20000_leagues_under_the_seas_librivox",
@@ -3801,6 +5469,23 @@
   "added": 1797053862
  },
  {
+  "id": "utopia_j_librivox",
+  "title": "Utopia",
+  "author": "Sir Thomas More",
+  "reader": "Jenilee",
+  "duration": 14033.63,
+  "match": 0.973,
+  "gutenberg": 2130,
+  "item": "utopia_j_librivox",
+  "lang": "en",
+  "genres": [
+   "Philosophy",
+   "Classics"
+  ],
+  "chapters": 10,
+  "added": 1797140304
+ },
+ {
   "id": "vanity_fair_librivox",
   "title": "Vanity Fair",
   "author": "William Makepeace Thackeray",
@@ -3816,6 +5501,23 @@
   ],
   "chapters": 67,
   "added": 1797051603
+ },
+ {
+  "id": "villette_librivox",
+  "title": "Villette",
+  "author": "Charlotte Brontë",
+  "reader": "",
+  "duration": 73575.42,
+  "match": 0.935,
+  "gutenberg": 9182,
+  "item": "villette_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 42,
+  "added": 1797141118
  },
  {
   "id": "walden_librivox",
@@ -3835,6 +5537,70 @@
   "added": 1796921230
  },
  {
+  "id": "war_peace1_maude_translation_2212_librivox",
+  "title": "War and Peace, Vol. 1",
+  "author": "Leo Tolstoy",
+  "reader": "",
+  "duration": 52475.61,
+  "match": 0.952,
+  "gutenberg": 2600,
+  "item": "war_peace1_maude_translation_2212_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 68,
+  "added": 1797143498
+ },
+ {
+  "id": "war_peace_2_maude_translation_2302_librivox",
+  "title": "War and Peace, Vol. 2",
+  "author": "Leo Tolstoy",
+  "reader": "",
+  "duration": 58117.72,
+  "match": 0.958,
+  "gutenberg": 2600,
+  "item": "war_peace_2_maude_translation_2302_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 99,
+  "added": 1797143121
+ },
+ {
+  "id": "war_peace_3_maude_translation_2305_librivox",
+  "title": "War and Peace, Vol. 3",
+  "author": "Leo Tolstoy",
+  "reader": "",
+  "duration": 61224.05,
+  "match": 0.955,
+  "gutenberg": 2600,
+  "item": "war_peace_3_maude_translation_2305_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 96,
+  "added": 1797144224
+ },
+ {
+  "id": "war_and_peace_4_maude_translation_2306_librivox",
+  "title": "War and Peace, Vol. 4",
+  "author": "Leo Tolstoy",
+  "reader": "",
+  "duration": 53026.95,
+  "match": 0.965,
+  "gutenberg": 2600,
+  "item": "war_and_peace_4_maude_translation_2306_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 102,
+  "added": 1797143878
+ },
+ {
   "id": "war_worlds_solo_librivox",
   "title": "War of the Worlds",
   "author": "H.G. Wells",
@@ -3850,6 +5616,23 @@
   ],
   "chapters": 27,
   "added": 1796665028
+ },
+ {
+  "id": "when_we_were_very_young_2002_librivox",
+  "title": "When We Were Very Young",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 3877.9,
+  "match": 0.962,
+  "gutenberg": 70271,
+  "item": "when_we_were_very_young_2002_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Poetry"
+  ],
+  "chapters": 47,
+  "added": 1797135967
  },
  {
   "id": "white_fang_librivox",
@@ -3900,6 +5683,24 @@
   ],
   "chapters": 12,
   "added": 1797050777
+ },
+ {
+  "id": "worksdaystheogonyshieldofheracles_1509_librivox",
+  "title": "Works and Days, The Theogony, and The Shield of Heracles",
+  "author": "Hesiod",
+  "reader": "",
+  "duration": 8944.43,
+  "match": 0.905,
+  "gutenberg": 348,
+  "item": "worksdaystheogonyshieldofheracles_1509_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry",
+   "Fairy tales & myths",
+   "Classics"
+  ],
+  "chapters": 4,
+  "added": 1797143425
  },
  {
   "id": "wuthering_heights_rg_librivox",

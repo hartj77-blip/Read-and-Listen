@@ -233,6 +233,30 @@ Adventures of Santa Claus* and *A Kidnapped Santa Claus* (one story out of the *
 2020*), and Charles Dickens's *Some Short Christmas Stories* and *The Cricket on the Hearth*. The tenth, Clement A.
 Miles's *Christmas in Ritual and Tradition*, has no LibriVox recording yet.
 
+**More books (December 2026):** about 110 more, each checked at 80% or better like any other sync:
+
+- *Famous characters:* all fourteen Oz books, more Holmes (*The Case-Book*), Tarzan (*The Return*, *The Beasts*),
+  John Carter (*The Warlord of Mars*, *Thuvia*), Zorro (*The Curse of Capistrano*), "Dracula's Guest", "The Call of
+  Cthulhu", King Arthur (*Le Morte d'Arthur* vol. 1, *Idylls of the King*), Peter Pan (*Kensington Gardens*, *The
+  Little White Bird*), Perrault's fairy tales, *The Arabian Nights*, Hesiod, and Milne's *When We Were Very Young*
+  and *Now We Are Six*.
+- *Picture books*, with their pictures and in Kids mode: eight more Beatrix Potter tales, *The Aesop for Children*,
+  *The Baby's Own Aesop*, *The Golden Goose Book* and *A Child's Garden of Verses*.
+- *Romance:* *The Enchanted April*, *Madame Bovary*, *Villette*, *The Portrait of a Lady*, *The House
+  of Mirth*, *Daddy-Long-Legs*, *The Blue Castle*, *Lorna Doone*, *Cranford* and *The Sheik*.
+- *School and college reading:* seven more Shakespeare plays, Greek drama (*Oedipus Rex*, *Antigone*, *Medea*), *The
+  Aeneid*, *Everyman*, *Doctor Faustus*, *Faust*, *A Doll's House*, *The Cherry Orchard*, *Utopia*, *Leviathan*, *The
+  Federalist Papers*, Plato's *Apology*, every volume of *Les Misérables*, *War and Peace* and *Don Quixote*, American
+  classics (*The Red Badge of Courage*, *My Ántonia*, *Main Street*, *Leaves of Grass*, *Billy Budd* and more), slave
+  narratives (Harriet Jacobs, Solomon Northup, Sojourner Truth), and essays and short works taken out of LibriVox
+  collections ("Self-Reliance", "Civil Disobedience", "The Tell-Tale Heart", "The Yellow Wallpaper", "The Necklace",
+  "The Open Boat" and others).
+
+Some popular titles are not in the catalog because no recording matches a Gutenberg text well enough (*Anna Karenina*, *The
+Canterbury Tales*, *Sir Gawain*, Ovid's *Metamorphoses*, *Nicomachean Ethics*, *To the Lighthouse*, *The Real Mother
+Goose*, *Struwwelpeter* and four Potter tales) or because LibriVox has no recording yet (*Lady Chatterley's Lover*,
+"The Lady, or the Tiger?", "The Most Dangerous Game").
+
 ## Credits and thanks
 
 Read & Listen stands on the work of three free libraries, and we're grateful to all of them:
