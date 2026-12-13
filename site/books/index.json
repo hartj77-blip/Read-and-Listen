@@ -1662,6 +1662,20 @@
   "added": 1797052226
  },
  {
+  "id": "scarecrow_of_oz_0802_librivox",
+  "title": "Scarecrow of Oz, The",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 18265.57,
+  "match": 0.932,
+  "gutenberg": 957,
+  "item": "scarecrow_of_oz_0802_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797137460
+ },
+ {
   "id": "second_variety_1004_librivox",
   "title": "Second Variety",
   "author": "Philip K. Dick",
