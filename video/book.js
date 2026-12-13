@@ -45,6 +45,20 @@ function bookPages(B) {
     if (fresh) { cur = { units: [], n: 0, pic }; pages.push(cur); }
     cur.units.push(u); cur.n += n;
   }
+  // pictures a book places after the text they show (video/credits.json "move": {"img/04.jpg": -1}) go that many pages
+  // back; a page whose picture moved away keeps the one before it
+  const moves = B.moves || {};
+  if (Object.keys(moves).length) {
+    const at = new Map(); pages.forEach((p, k) => { const i = p.units[0].i; if (p.units[0].a === 0 && !at.has(i)) at.set(i, k); });
+    const set = new Map();
+    for (const m of book.images || []) {
+      const k = at.get(m.c); if (k == null) continue;
+      const t = Math.max(0, Math.min(pages.length - 1, k + (moves[m.src] || 0)));
+      if (!set.has(t) || moves[m.src]) set.set(t, m.src);
+    }
+    let last = B.cover || null;
+    pages.forEach((p, k) => { if (set.has(k)) last = set.get(k); p.pic = last; });
+  }
   // the words of each page with their times, grouped in paragraphs (headings on their own)
   return pages.map(p => {
     const paras = []; let last = null;
@@ -94,12 +108,16 @@ function bookShim(data) {
   // the words of page k into a text box; returns the word elements. The type shrinks until the page holds them.
   function fill(box, k) {
     box.textContent = ''; box.style.fontSize = ''; box.classList.toggle('title', !!pages[k].title);
+    const verse = pages[k].paras.some(x => x.words.some(w => w.br));
+    box.classList.toggle('verse', verse);
     const els = [];
     for (const para of pages[k].paras) {
       const p = $('p', para.head ? 'hd' : '', box);
-      for (const w of para.words) { const s = $('span', 'w', p); s.textContent = w.w; els.push(s); p.appendChild(w.br ? $('br') : document.createTextNode(' ')); }
+      let ln = verse ? $('span', 'ln', p) : p;          // a poem's lines are their own boxes, so a long one wraps indented
+      para.words.forEach((w, j) => { const s = $('span', 'w', ln); s.textContent = w.w; els.push(s);
+        if (w.br && verse) { if (j < para.words.length - 1) ln = $('span', 'ln', p); } else ln.appendChild(document.createTextNode(' ')); });
     }
-    let size = pages[k].title ? 82 : 58;
+    let size = pages[k].title ? 82 : verse ? 50 : 58;
     box.style.fontSize = size + 'px';
     while (box.scrollHeight > box.clientHeight + 1 && size > 30) { size -= 2; box.style.fontSize = size + 'px'; }
     return els;
@@ -170,6 +188,11 @@ function bookShim(data) {
       book.classList.toggle('closing', open < 0.5);     // the left half of the board shows only while pages lie on it
     } else { closer.style.display = 'none'; left.style.visibility = 'visible'; book.classList.remove('closing'); }
     await Promise.all([...document.images].map(i => !i.getAttribute('src') || i.complete ? 0 : i.decode().catch(() => {})));
+    // a picture fills its page, but grows to at most 1.8 times its own size so a small one stays sharp
+    for (const i of [leftImg, backImg, insideImg]) if (i.naturalWidth && i.dataset.sized !== i.src) {
+      const k = Math.min(700 / i.naturalWidth, 820 / i.naturalHeight, 1.8);
+      i.style.width = Math.round(i.naturalWidth * k) + 'px'; i.dataset.sized = i.src;
+    }
   };
   window.__card = (html, cls, opacity, zoom) => {
     let c = document.getElementById('vcard');
@@ -189,7 +212,10 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
 .pg,.face{position:absolute;top:0;width:900px;height:1008px;box-sizing:border-box;background:#f8f1e1;overflow:hidden}
 .left{left:0;box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
 .right,.front{left:900px;box-shadow:inset 52px 0 60px -40px rgba(60,40,20,.45)}
-.left img,.back img{max-width:700px;max-height:820px;min-width:400px;object-fit:contain;mix-blend-mode:multiply}
+.left img,.back img{max-width:700px;max-height:820px;height:auto;object-fit:contain;mix-blend-mode:multiply}
+.tx.verse{left:64px;right:52px;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.tx.verse p{word-spacing:.18em;margin-bottom:.7em;line-height:1.35}
+.tx.verse .ln{display:block;padding-left:1.4em;text-indent:-1.4em}
 .tx{position:absolute;left:104px;right:92px;top:100px;bottom:130px;font-family:'EB Garamond',Georgia,serif;line-height:1.5;color:#2b2118}
 .tx p{margin:0 0 .45em;word-spacing:.3em}
 .tx.title{display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
@@ -206,7 +232,7 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
 .closer{z-index:5}
 .bk.closing::before{left:892px}
 .cin{transform:rotateY(180deg);box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
-.cin img{max-width:700px;max-height:820px;min-width:400px;object-fit:contain;mix-blend-mode:multiply}
+.cin img{max-width:700px;max-height:820px;height:auto;object-fit:contain;mix-blend-mode:multiply}
 .cout{border-radius:0 10px 10px 0;box-shadow:inset 18px 0 22px -10px rgba(0,0,0,.45)}
 .cout .crule{position:absolute;inset:30px;border:3px solid rgba(230,198,126,.75);border-radius:6px}
 .cout .crule2{position:absolute;inset:44px;border:1.5px solid rgba(230,198,126,.45);border-radius:4px}

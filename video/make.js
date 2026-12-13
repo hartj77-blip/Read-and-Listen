@@ -109,7 +109,7 @@ function loadBook(o) {
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;
   return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
-           kind: extra.kind || 'story', holiday: extra.holiday || '',
+           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {},
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
