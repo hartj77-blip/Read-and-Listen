@@ -36,6 +36,7 @@ const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
 const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
 const BOOK_RATE = 0.75;      // the book look reads at three quarters of the recorded speed, for new readers
+const COVER_MIN = 3.5;      // seconds the book look's cover shows at least
 const SOUND_AT = 1.5;       // the voice starts this many seconds into the video, under the title card
 const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
 const SPLIT_AFTER = 35 * 60;
@@ -674,7 +675,8 @@ async function record(browser, base, B, v, o, file) {
   // the book look closes the book first, then its cover fills the frame as the end card
   const endAt = book ? v.endStart + CLOSE + 0.5 : v.endStart;
   // and opens it at the start: the title card fades into the closed book, whose cover opens just as the reading starts
-  const openAt = book ? Math.max(0.8, v.titleEnd - CLOSE) : v.titleEnd;
+  // the cover stays up at least COVER_MIN seconds, even when the reader says the title at once (it is on the cover too)
+  const openAt = book ? Math.max(COVER_MIN, v.titleEnd - CLOSE) : v.titleEnd;
   if (book) await page.evaluate(([c, o]) => { window.__closeAt = c; window.__openAt = o; }, [v.endStart, openAt]);
   for (let f = 0; f < n; f++) {
     const now = from + f / o.fps;
