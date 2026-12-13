@@ -3159,6 +3159,20 @@
   "added": 1797049823
  },
  {
+  "id": "road_to_oz",
+  "title": "The Road to Oz, by L. Frank Baum",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 17155.37,
+  "match": 0.961,
+  "gutenberg": 26624,
+  "item": "road_to_oz",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797136333
+ },
+ {
   "id": "scarlet_letter_0710",
   "title": "The Scarlet Letter",
   "author": "Nathaniel Hawthorne",
