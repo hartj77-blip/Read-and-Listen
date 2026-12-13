@@ -4381,6 +4381,20 @@
   "added": 1797052457
  },
  {
+  "id": "doctor_faustus_1010_librivox",
+  "title": "The Tragical History of Doctor Faustus",
+  "author": "Christopher Marlowe",
+  "reader": "",
+  "duration": 5951.27,
+  "match": 0.814,
+  "gutenberg": 779,
+  "item": "doctor_faustus_1010_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797139884
+ },
+ {
   "id": "turn_screw_librivox",
   "title": "The Turn of the Screw",
   "author": "Henry James",
