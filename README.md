@@ -30,7 +30,9 @@ It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is 
 | Lines | the line being read rolls to the middle of the screen |
 | Word | one word at a time, one of its letters held on a fixed mark so the eye stays still, with the sentence under it |
 
-Pages and Book open on the book's cover; it swings open when you press play or tap it. **Page turn** chooses how a
+Pages and Book open on the book's cover; it swings open when you press play or tap it. The ⤢ button in the top bar (or
+the F key) fills the screen with the book, in any layout; the bars come back over it when you touch the screen or move
+the mouse. **Page turn** chooses how a
 page turns: Flip, Slide (the default), Fade, E-ink (a flash, as on an e-ink reader) or None. **View** chooses the
 highlight: Live, Highlight, Marker (a marker stroke under each word as it's read), Spotlight (only the sentence being
 read is lit) or Page. **Light** has Auto, Candle, Daylight, Night and E-ink (grey paper, black type, nothing moves).
@@ -308,6 +310,15 @@ another figure's). [`pipeline/figure_captions.py`](pipeline/figure_captions.py) 
 
 ```
 python pipeline/figure_captions.py pipeline/texts/gray-anatomy-1.json site/books/anatomy_humanbody_1_0901_librivox/book.json
+```
+
+The OCR also misreads figure numbers in the text: letters for digits ("Fig. S3", "1G9", "ITO"), "()" for 0, a stray
+dot ("1.35"). The sync repairs a number when the repaired one is a real figure; one misread as other digits (the scan
+prints "Fig. 60" where the book has 69) goes in the recipe's `"text_fixes"` as `[old, new]`. A book already synced is
+repaired in place, each word keeping its time, and a figure that a repaired reference mentions earlier moves there:
+
+```
+python pipeline/ocr_text.py pipeline/texts/gray-anatomy-1.json site/books/anatomy_humanbody_1_0901_librivox/book.json
 ```
 
 *Anatomy of the Human Body, Part 1* (embryology and osteology, Figs. 1–292) is the first: the 1918 US edition, the

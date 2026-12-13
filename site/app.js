@@ -537,7 +537,7 @@ function closeBook() {
   if (!book) return;
   savePos(true); au.pause(); au.removeAttribute('src'); au.load();
   book = null; figs = []; $('figBtn').hidden = $('figCard').hidden = true; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
-  lay.teardown();
+  lay.teardown(); setFull(false);
   $('readView').hidden = true; document.title = 'Read & Listen';
 }
 
@@ -1006,7 +1006,20 @@ function stepSentence(d) {   // ↑ restarts the sentence unless you're at its s
 /* ---------- chrome hides while listening; screen stays on ---------- */
 let idleT = 0;
 function poke() { body.classList.remove('idle'); clearTimeout(idleT);
-  idleT = setTimeout(() => { if (book && !au.paused && !sheetOpen()) body.classList.add('idle'); }, 4000); }
+  idleT = setTimeout(() => { if (book && (!au.paused || body.classList.contains('full')) && !sheetOpen()) body.classList.add('idle'); },
+    body.classList.contains('full') ? 2500 : 4000); }
+// full screen: the browser's own where it has one (not on an iPhone), and the bars hide even while paused
+function setFull(on) {
+  if (body.classList.contains('full') === on) return;
+  body.classList.toggle('full', on); $('fullBtn').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  const d = document;
+  try { if (on && !d.fullscreenElement) d.documentElement.requestFullscreen?.()?.catch(() => {});
+        if (!on && d.fullscreenElement) d.exitFullscreen?.()?.catch(() => {}); } catch (e) {}
+  if (!on) body.classList.remove('idle');
+  relayout(); poke();
+}
+$('fullBtn').onclick = () => setFull(!body.classList.contains('full'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });
 ['touchstart', 'mousemove', 'keydown'].forEach(ev => addEventListener(ev, poke, { passive: true }));
 let lock = null;
 async function wake(on) {
@@ -1028,6 +1041,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { e.preventDefault(); $('fwdBtn').click(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); stepSentence(-1); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); stepSentence(1); }
+  else if (e.key === 'f') setFull(!body.classList.contains('full'));
   else if (e.key === 'c') sheetOpen() ? closeSheets() : openSheet('chSheet');
   else if (e.key === 'm') sheetOpen() ? closeSheets() : openSheet('chSheet', 'mk');
   else if (e.key === 'b' && curCue >= 0) toggleMark(curCue);
@@ -1066,7 +1080,8 @@ const lay = {
     const m = this.mode(), wasLines = L.mode === 'lines';
     L.mode = m; L.on = m !== 'scroll'; L.turns = m === 'pages' || m === 'book';
     if ((m === 'lines') !== wasLines && curSec >= 0) { const k = curSec; curSec = -1; renderSection(k); curSec = k; ptr = 0; }
-    const rv = $('readView'), top = rv.querySelector('.topbar').offsetHeight, bot = rv.querySelector('.player').offsetHeight;
+    const rv = $('readView'), full = body.classList.contains('full');
+    const top = full ? 0 : rv.querySelector('.topbar').offsetHeight, bot = full ? 0 : rv.querySelector('.player').offsetHeight;
     const fp = figs.length > 0 && m !== 'book', side = fp && innerWidth >= 760;
     const root = document.documentElement.style;
     root.setProperty('--top', top + 'px'); root.setProperty('--bot', bot + 'px');
@@ -1094,7 +1109,7 @@ const lay = {
       page.style.cssText = `width:${tw}px;height:${th}px;column-width:${tw}px;column-gap:${2 * margin}px`;
     } else if (m === 'book') {
       const fb = figs.length > 0;
-      const PH = sh - 24, PW = Math.floor(Math.min((sw - 40) / 2, PH * 0.74)), mg = Math.max(28, Math.round(PW * 0.09));
+      const PH = sh - (sh < 500 ? 12 : 24), PW = Math.floor(Math.min((sw - 24) / 2, PH * 0.82)), mg = Math.max(22, Math.round(PW * 0.08));
       const tw = PW - 2 * mg, th = PH - 34 - mg, pfs = Math.round(Math.min(fs, Math.max(15, tw / 22)));
       const bk = document.createElement('div'); bk.className = 'bk'; bk.style.cssText = `width:${2 * PW}px;height:${PH}px`;
       bk.innerHTML = `<div class="bkbody"></div><div class="bkin"><div class="paperL"></div><div class="paperR"></div>
