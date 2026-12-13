@@ -129,7 +129,9 @@ node make.js peter_rabbit_potter --look kids            # the kids reader instea
   the title and author; the voice starts 1.5 seconds in. LibriVox's spoken announcements ("This is a LibriVox recording…", "End of chapter 3…") are cut:
   [`video/speech.py`](video/speech.py) has Whisper listen to the first and last minute of each file once (cached in
   `video/cache/<id>/speech.json`), and only the reading is kept. When a reader says the title and author only before the
-  announcement, that sentence is kept. The end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for
+  announcement, that sentence is kept. A story recorded as part of a LibriVox collection starts at its own title: the
+  reader's "Peter Rabbit and Other Tales, by Beatrix Potter" before "The Tale of Squirrel Nutkin" is cut too (never past
+  the book's first line). The end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for
   YouTube's end-screen elements. The reader's on-screen buttons are hidden, and pictures and type are larger for a TV.
 - **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
   chapter (`--single` or `--episodes` to choose); a chapter with under 4 minutes of reading (a title page, a closing
@@ -148,7 +150,8 @@ node make.js peter_rabbit_potter --look kids            # the kids reader instea
   matched to the poem's Project Gutenberg text (downloaded once into `video/cache/<id>/gutenberg.txt`), and a long line wraps
   with its continuation indented. Each picture goes with the text that follows it in the book's source; where a book prints
   a picture after the text it shows, `"move": {"img/04.jpg": -1}` in `video/credits.json` moves it back a page (*'Twas the
-  Night Before Christmas* moves seven). A small picture is shown at up to 1.8 times its own size, so it stays sharp.
+  Night Before Christmas* moves seven). `"skip": ["img/01.jpg"]` leaves a picture out, such as a photo of the printed
+  book's cover that a Gutenberg edition includes as its first picture. A small picture is shown at up to 1.8 times its own size, so it stays sharp.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
