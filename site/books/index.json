@@ -2203,6 +2203,20 @@
   "added": 1797053024
  },
  {
+  "id": "apology_rz_librivox",
+  "title": "The Apology of Socrates",
+  "author": "Plato",
+  "reader": "Fr",
+  "duration": 4511.53,
+  "match": 0.852,
+  "gutenberg": 1656,
+  "item": "apology_rz_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 4,
+  "added": 1797139707
+ },
+ {
   "id": "arabian_nights_0911_librivox",
   "title": "The Arabian Nights Entertainments",
   "author": "Andrew Lang",
