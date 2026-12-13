@@ -1489,6 +1489,22 @@
   "added": 1796665028
  },
  {
+  "id": "civil_disobedience_librivox",
+  "title": "On the Duty of Civil Disobedience",
+  "author": "Henry David Thoreau",
+  "reader": "Gord Mackenzie",
+  "duration": 4879.31,
+  "match": 0.963,
+  "gutenberg": 71,
+  "item": "civil_disobedience_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories"
+  ],
+  "chapters": 2,
+  "added": 1797138052
+ },
+ {
   "id": "origin_species_librivox",
   "title": "On the Origin of Species by Means of Natural Selection",
   "author": "Charles Darwin",
