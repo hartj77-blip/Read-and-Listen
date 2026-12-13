@@ -204,7 +204,7 @@ Run it locally on a copy: `cp -r site /tmp/s && python3 pipeline/seo.py /tmp/s -
 ## Book format (`book.json`)
 
 ```
-{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match", "genres",
+{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match", "genres", "figures" (optional),
   "parts":    [{ "url": archive.org mp3, "d": seconds, "t": part title }],
   "chapters": [{ "c": first cue index, "t": title }],
   "cues":     [[start (1/100 s), paragraph, heading 0/1, "sentence text", [word start offsets (1/100 s)]]] }
@@ -257,6 +257,29 @@ Canterbury Tales*, *Sir Gawain*, Ovid's *Metamorphoses*, *Nicomachean Ethics*, *
 Goose*, *Struwwelpeter* and four Potter tales) or because LibriVox has no recording yet (*Lady Chatterley's Lover*,
 "The Lady, or the Tiger?", "The Most Dangerous Game").
 
+## Books with figures (Gray's Anatomy)
+
+Some books aren't on Project Gutenberg, or are mostly pictures. [`pipeline/ocr_text.py`](pipeline/ocr_text.py)
+takes the OCR text of a scanned edition on archive.org, cuts out the part the recording reads, drops running heads,
+page numbers and the labels inside figures, joins words broken at line ends, and hands the paragraphs to the same
+aligner. A **recipe** in [`pipeline/texts/`](pipeline/texts/) names the text, where it starts and ends, and where each
+figure image lives:
+
+```
+python pipeline/sync.py anatomy_humanbody_1_0901_librivox --text pipeline/texts/gray-anatomy-1.json
+```
+
+Figures are linked, not copied (the repo stays small): `book.json` gets `"figures": [{"c": first cue, "src": image URL,
+"fig": number, "cap": caption, "th": thumbnail URL}]` and a `"text"` credit line (`gutenberg` is `null`). A figure goes with the first
+paragraph that mentions it ("Fig. 225"); one nobody mentions goes with the paragraph after its caption. In the reader,
+a card above the player shows the figure for the passage being read; tapping it, or the picture button in the top bar,
+opens it large with its caption, previous/next, **Go to this passage** and a grid of every figure.
+
+*Anatomy of the Human Body, Part 1* (embryology and osteology, Figs. 1–292) is the first: the 1918 US edition, the
+LibriVox recording, the scan's OCR text from the Internet Archive, and the figures from Wikimedia Commons
+([Gray's Anatomy plates](https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates)). Project Gutenberg has
+no edition of it, and Wikisource has only the embryology chapter transcribed.
+
 ## Credits and thanks
 
 Read & Listen stands on the work of three free libraries, and we're grateful to all of them:
@@ -285,3 +308,7 @@ the [LibriVox API](https://librivox.org/api/info). The fireplace is cut from
 public domain); the menorah photo is
 ["Eighth (and Final) Night of Chanukah"](https://commons.wikimedia.org/wiki/File:Eighth_(and_Final)_Night_of_Chanukah_(6584852045).jpg)
 by slgckgc, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+*Anatomy of the Human Body* (Henry Gray, illustrated by Henry Vandyke Carter, edited by Warren H. Lewis, 1918) is public
+domain: its text comes from the [Internet Archive's scan](https://archive.org/details/anatomyofhumanbo1918gray) and its
+figures from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates), loaded from there
+when you open the book.

@@ -159,6 +159,22 @@ body.v-page #page .w{color:var(--ink)}
 .opening b{display:block;font:600 1.4em/1.25 var(--read);color:var(--ink);font-style:normal;margin-bottom:.4em}
 #followBtn{position:fixed;right:16px;bottom:196px;z-index:6;background:var(--ink);color:var(--bg);border:0;font-weight:600}
 
+/* ---------- figures (books whose illustrations are linked: book.json "figures") ---------- */
+#figCard{position:fixed;left:12px;bottom:168px;z-index:6;display:flex;gap:8px;align-items:center;max-width:min(260px,70vw);padding:4px 10px 4px 4px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25);text-align:left}
+#figCard img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+#figCard span{font:600 13px/1.25 var(--read);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.idle #figCard{opacity:0;pointer-events:none}
+#figView{padding:0 16px 8px;text-align:center}
+#figView img{display:block;max-width:100%;max-height:48vh;margin:0 auto 8px;background:#fff;border-radius:8px;object-fit:contain}
+#figView .cap{font:15px/1.4 var(--read);text-align:left;margin:6px 0 10px}
+#figView .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#figGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:8px 16px 4px;border-top:1px solid var(--line);margin-top:8px}
+#figGrid button{padding:2px;min-height:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--dim)}
+#figGrid img{width:100%;height:72px;object-fit:contain;background:#fff;border-radius:6px}
+#figGrid button.here{outline:2px solid var(--ink)}
+.credit-note{font-size:12px;color:var(--dim)}
+
 /* ---------- sheets ---------- */
 #scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.5)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:640px;margin:0 auto;max-height:75vh;overflow:auto;overscroll-behavior:contain;

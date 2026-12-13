@@ -86,11 +86,13 @@
     <a href="#/" class="icon" aria-label="Back to library">‹</a>
     <button id="chTitle" class="grow" aria-label="Chapters"><span id="chTitleText"></span></button>
     <button id="findBtn" class="icon" aria-label="Search this book"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <button id="figBtn" class="icon" aria-label="Figures" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5.5-5 4 3.5 3-2.5 3.5 3"/></svg></button>
     <button id="aaBtn" class="icon" aria-label="Reading options">Aa</button>
     <div id="chprog" aria-hidden="true"></div>
   </header>
   <main id="page"></main>
   <button id="followBtn" hidden>Back to the voice ↓</button>
+  <button id="figCard" hidden aria-label="Open this figure"><img alt=""><span></span></button>
   <footer class="bar player">
     <div class="seekrow">
       <span id="tEl" class="time">0:00</span>
@@ -122,6 +124,8 @@
 <div class="sheet" id="searchSheet" role="dialog" aria-label="Search this book"><h2>Search</h2>
   <div class="search pad"><input id="bookQ" type="search" placeholder="Words from the book" autocomplete="off" enterkeyhint="search" aria-label="Words to find"></div>
   <div id="hits"></div></div>
+<div class="sheet" id="figSheet" role="dialog" aria-label="Figures"><h2 id="figTitle">Figures</h2>
+  <div id="figView"></div><div id="figGrid"></div></div>
 <div class="sheet" id="defSheet" role="dialog" aria-label="Definition"><div id="defBody"></div></div>
 <div id="pop" role="menu"></div>
 <div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options"><h2>Reading</h2>
