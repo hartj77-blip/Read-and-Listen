@@ -599,6 +599,22 @@
   "added": 1796658123
  },
  {
+  "id": "dorothy_wizard_oz_librivox",
+  "title": "Dorothy and the Wizard in Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 15352.48,
+  "match": 0.974,
+  "gutenberg": 22566,
+  "item": "dorothy_wizard_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 22,
+  "added": 1797136208
+ },
+ {
   "id": "dracula_librivox",
   "title": "Dracula",
   "author": "Bram Stoker",
@@ -614,6 +630,23 @@
   ],
   "chapters": 28,
   "added": 1796919099
+ },
+ {
+  "id": "draculas_guest_stoker",
+  "title": "Dracula's Guest",
+  "author": "Bram Stoker",
+  "reader": "",
+  "duration": 1789.83,
+  "match": 0.962,
+  "gutenberg": 10150,
+  "item": "draculas_guest_1003_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories"
+  ],
+  "chapters": 1,
+  "added": 1797135956
  },
  {
   "id": "dream_psychology_librivox",
@@ -1343,6 +1376,20 @@
   "added": 1797047506
  },
  {
+  "id": "now_we_are_six3_2306_librivox",
+  "title": "Now We Are Six",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 3636.61,
+  "match": 0.942,
+  "gutenberg": 70516,
+  "item": "now_we_are_six3_2306_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 38,
+  "added": 1797136063
+ },
+ {
   "id": "oldchristmas",
   "title": "Old Christmas",
   "author": "Washington Irving",
@@ -1476,6 +1523,22 @@
   ],
   "chapters": 17,
   "added": 1796917998
+ },
+ {
+  "id": "peterpan_kensingtongardens-0908_librivox",
+  "title": "Peter Pan in Kensington Gardens",
+  "author": "J. M. Barrie",
+  "reader": "Peter Eastman",
+  "duration": 8703.63,
+  "match": 0.945,
+  "gutenberg": 26998,
+  "item": "peterpan_kensingtongardens-0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 21,
+  "added": 1797136271
  },
  {
   "id": "pollyanna-1_pc_librivox",
@@ -1853,6 +1916,20 @@
   "added": 1797053024
  },
  {
+  "id": "arabian_nights_0911_librivox",
+  "title": "The Arabian Nights Entertainments",
+  "author": "Andrew Lang",
+  "reader": "",
+  "duration": 38066.34,
+  "match": 0.957,
+  "gutenberg": 128,
+  "item": "arabian_nights_0911_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 35,
+  "added": 1797137055
+ },
+ {
   "id": "art_public_speaking_1101_librivox",
   "title": "The Art of Public Speaking",
   "author": "Dale Carnegie, Joseph Berg Esenwein",
@@ -1918,6 +1995,20 @@
   "added": 1797047391
  },
  {
+  "id": "beasts_tarzan_jc_librivox",
+  "title": "The Beasts of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19206.09,
+  "match": 0.943,
+  "gutenberg": 85,
+  "item": "beasts_tarzan_jc_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 21,
+  "added": 1797136747
+ },
+ {
   "id": "blue_fairy_book_0707_librivox",
   "title": "The Blue Fairy Book",
   "author": "Andrew Lang",
@@ -1969,6 +2060,20 @@
   "added": 1797000504
  },
  {
+  "id": "call_cthulhu_2401_librivox",
+  "title": "The Call of Cthulhu",
+  "author": "H. P. Lovecraft",
+  "reader": "",
+  "duration": 5570.3,
+  "match": 0.93,
+  "gutenberg": 68283,
+  "item": "call_cthulhu_2401_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797136033
+ },
+ {
   "id": "call_of_the_wild",
   "title": "The Call of the Wild",
   "author": "Jack London",
@@ -2001,6 +2106,20 @@
   ],
   "chapters": 8,
   "added": 1796916981
+ },
+ {
+  "id": "casebookholmes_2304_librivox",
+  "title": "The Case-Book of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 31239.08,
+  "match": 0.957,
+  "gutenberg": 69700,
+  "item": "casebookholmes_2304_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 13,
+  "added": 1797136670
  },
  {
   "id": "communistmanifesto_librivox",
@@ -2169,6 +2288,20 @@
   ],
   "chapters": 13,
   "added": 1797052345
+ },
+ {
+  "id": "fairy_tales_perrault_1105_librivox",
+  "title": "The Fairy Tales of Charles Perrault",
+  "author": "Charles Perrault",
+  "reader": "",
+  "duration": 10295.64,
+  "match": 0.944,
+  "gutenberg": 29021,
+  "item": "fairy_tales_perrault_1105_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797136263
  },
  {
   "id": "feast_of_lights_lkp",
@@ -2614,6 +2747,20 @@
   ],
   "chapters": 21,
   "added": 1796918060
+ },
+ {
+  "id": "little_white_bird_1502_librivox",
+  "title": "The Little White Bird",
+  "author": "J. M. Barrie",
+  "reader": "",
+  "duration": 26730.97,
+  "match": 0.964,
+  "gutenberg": 1376,
+  "item": "little_white_bird_1502_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 25,
+  "added": 1797136922
  },
  {
   "id": "lost_world_mfs_librivox",
@@ -3081,6 +3228,20 @@
   ],
   "chapters": 49,
   "added": 1797049823
+ },
+ {
+  "id": "road_to_oz",
+  "title": "The Road to Oz, by L. Frank Baum",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 17155.37,
+  "match": 0.961,
+  "gutenberg": 26624,
+  "item": "road_to_oz",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797136333
  },
  {
   "id": "scarlet_letter_0710",
@@ -3732,6 +3893,22 @@
   "added": 1797053700
  },
  {
+  "id": "thuviamaidofmars_1308_librivox",
+  "title": "Thuvia, Maid of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Chymocles",
+  "duration": 19008.37,
+  "match": 0.933,
+  "gutenberg": 72,
+  "item": "thuviamaidofmars_1308_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 15,
+  "added": 1797136422
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
@@ -3865,6 +4042,38 @@
   ],
   "chapters": 27,
   "added": 1796665028
+ },
+ {
+  "id": "warlord_mars_jd_librivox",
+  "title": "Warlord of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19424.21,
+  "match": 0.949,
+  "gutenberg": 68,
+  "item": "warlord_mars_jd_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 16,
+  "added": 1797136885
+ },
+ {
+  "id": "when_we_were_very_young_2002_librivox",
+  "title": "When We Were Very Young",
+  "author": "A. A. Milne",
+  "reader": "",
+  "duration": 3877.9,
+  "match": 0.962,
+  "gutenberg": 70271,
+  "item": "when_we_were_very_young_2002_librivox",
+  "lang": "en",
+  "genres": [
+   "Poetry"
+  ],
+  "chapters": 47,
+  "added": 1797135967
  },
  {
   "id": "white_fang_librivox",
