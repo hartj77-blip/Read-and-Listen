@@ -90,6 +90,20 @@
   "added": 1797054266
  },
  {
+  "id": "kidnapped_santa_claus_baum",
+  "title": "A Kidnapped Santa Claus",
+  "author": "Various",
+  "reader": "",
+  "duration": 1423.18,
+  "match": 0.938,
+  "gutenberg": 519,
+  "item": "cswc_2020_2012_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 0,
+  "added": 1797133082
+ },
+ {
   "id": "little_princess_krs",
   "title": "A Little Princess",
   "author": "Frances Hodgson Burnett",
@@ -1325,6 +1339,20 @@
   "added": 1797047506
  },
  {
+  "id": "oldchristmas",
+  "title": "Old Christmas, by Washington Irving",
+  "author": "Washington Irving",
+  "reader": "",
+  "duration": 6728.7,
+  "match": 0.953,
+  "gutenberg": 1850,
+  "item": "oldchristmas",
+  "lang": "en",
+  "genres": [],
+  "chapters": 5,
+  "added": 1797133162
+ },
+ {
   "id": "oliver_twist_librivox",
   "title": "Oliver Twist",
   "author": "Charles Dickens",
@@ -1611,6 +1639,23 @@
   ],
   "chapters": 23,
   "added": 1797047331
+ },
+ {
+  "id": "short_christmas_stories_jv_2012_librivox",
+  "title": "Some Short Christmas Stories",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 9435.27,
+  "match": 0.958,
+  "gutenberg": 1467,
+  "item": "short_christmas_stories_jv_2012_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 6,
+  "added": 1797133269
  },
  {
   "id": "terror_mystery_0707_librivox",
@@ -2000,6 +2045,20 @@
   ],
   "chapters": 1,
   "added": 1796665028
+ },
+ {
+  "id": "cricket_hearth_rg_librivox",
+  "title": "The Cricket on the Hearth",
+  "author": "Charles Dickens",
+  "reader": "Ruth Golding",
+  "duration": 14055.11,
+  "match": 0.954,
+  "gutenberg": 678,
+  "item": "cricket_hearth_rg_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797133531
  },
  {
   "id": "defenders_pc_librivox",
@@ -2494,6 +2553,20 @@
   ],
   "chapters": 3,
   "added": 1796658197
+ },
+ {
+  "id": "life_of_claus_librivox",
+  "title": "The Life and Adventures of Santa Claus",
+  "author": "L. Frank Baum",
+  "reader": "Kristin",
+  "duration": 12432.77,
+  "match": 0.957,
+  "gutenberg": 520,
+  "item": "life_of_claus_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 22,
+  "added": 1797133317
  },
  {
   "id": "robinson_crusoe_librivox",
