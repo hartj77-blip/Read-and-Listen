@@ -2837,6 +2837,20 @@
   "added": 1797050797
  },
  {
+  "id": "house_mirth_etk_librivox",
+  "title": "The House of Mirth",
+  "author": "Edith Wharton",
+  "reader": "Elizabeth Klett",
+  "duration": 45169.68,
+  "match": 0.96,
+  "gutenberg": 284,
+  "item": "house_mirth_etk_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 30,
+  "added": 1797139656
+ },
+ {
   "id": "hunchback_notre_dame_mn_libriox",
   "title": "The Hunchback of Notre Dame",
   "author": "Victor Hugo",
