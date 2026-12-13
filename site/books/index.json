@@ -2065,6 +2065,20 @@
   "added": 1796916981
  },
  {
+  "id": "casebookholmes_2304_librivox",
+  "title": "The Case-Book of Sherlock Holmes",
+  "author": "Sir Arthur Conan Doyle",
+  "reader": "",
+  "duration": 31239.08,
+  "match": 0.957,
+  "gutenberg": 69700,
+  "item": "casebookholmes_2304_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 13,
+  "added": 1797136670
+ },
+ {
   "id": "communistmanifesto_librivox",
   "title": "The Communist Manifesto, by Karl Marx and Friedrich Engels",
   "author": "Karl Marx; Friedrich Engels",
