@@ -4527,6 +4527,20 @@
   "added": 1797137599
  },
  {
+  "id": "tell_tale_heart_poe",
+  "title": "The Tell-Tale Heart",
+  "author": "Edgar Allan Poe",
+  "reader": "",
+  "duration": 829.75,
+  "match": 0.983,
+  "gutenberg": 2148,
+  "item": "12_creepytales_1206_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797143188
+ },
+ {
   "id": "tempest_1002_librivox",
   "title": "The Tempest",
   "author": "William Shakespeare",
