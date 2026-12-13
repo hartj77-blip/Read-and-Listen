@@ -2930,6 +2930,20 @@
   "added": 1796656035
  },
  {
+  "id": "federalist_papers_librivox",
+  "title": "The Federalist Papers",
+  "author": "Alexander Hamilton; John Jay; James Madison",
+  "reader": "",
+  "duration": 76352.52,
+  "match": 0.973,
+  "gutenberg": 1404,
+  "item": "federalist_papers_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 85,
+  "added": 1797142681
+ },
+ {
   "id": "men_moon_mfs_librivox",
   "title": "The First Men in the Moon",
   "author": "H.G. Wells",
