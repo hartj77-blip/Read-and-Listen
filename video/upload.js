@@ -108,8 +108,8 @@ async function upload(file, opt, tok) {
   const id = (await put.json()).id;
   meta.youtubeId = id; fs.writeFileSync(file, JSON.stringify(meta, null, 1) + '\n');
   console.log(`  https://youtu.be/${id}`);
-  // the thumbnail needs a verified channel; the video is up either way
-  try {
+  // the thumbnail needs a verified channel; the video is up either way (the book look has none: its front cover is used)
+  if (meta.thumbnail) try {
     await check(await fetch(`${UP}/thumbnails/set?videoId=${id}`, { method: 'POST', headers: { ...H, 'content-type': 'image/jpeg' },
       body: fs.readFileSync(path.join(dir, meta.thumbnail)) }), 'thumbnail');
     console.log('  thumbnail set');

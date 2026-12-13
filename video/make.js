@@ -9,7 +9,8 @@
    sync with the voice however slowly the frames are taken. The LibriVox audio is then added with ffmpeg.
    A title card plays over LibriVox's spoken introduction and an end card with credits closes the video.
 
-   Writes video/out/<id>/[NN-]<name>.mp4, .jpg (thumbnail, 1280x720), .txt (description) and .json (for upload.js).
+   Writes video/out/<id>/[NN-]<name>.mp4, .jpg (thumbnail, 1280x720; not in the book look), .txt (description) and .json
+   (for upload.js).
 
    Options:
      --single / --episodes   one video, or one per chapter (default: episodes when the book is longer than 35 min
@@ -100,7 +101,8 @@ function run(cmd, args) {
 /* ---------- the book and its credits ---------- */
 function loadBook(o) {
   const dir = path.join(SITE, 'books', o.id);
-  const book = dropUnread(readJSON(path.join(dir, 'book.json')));
+  const raw = readJSON(path.join(dir, 'book.json'));
+  const book = dropUnread(raw);
   const kid = readJSON(path.join(SITE, 'books', 'kids.json')).find(k => k.id === o.id);
   if (!kid && !o.band) throw new Error(`${o.id} is not in site/books/kids.json; give --band to record it anyway`);
   const extra = (fs.existsSync(path.join(HERE, 'credits.json')) ? readJSON(path.join(HERE, 'credits.json')) : {})[o.id] || {};
@@ -109,15 +111,47 @@ function loadBook(o) {
   const readers = book.parts.map((p, i) => (extra.reader || lv.readers[i] || book.reader || '').replace(/\s*\(\d{4}\s*-\s*\d{4}\)/g, '').trim());
   const cover = (kid && kid.cover) || book.cover || (book.images && book.images[0] && book.images[0].src) || null;
   const scene = o.scene !== undefined ? o.scene : extra.scene || null;
-  return { book, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
-           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {},
+  return { book, raw, band: o.band || kid.age, illustrator: extra.illustrator || '', readers, catalog: lv.catalog, scene,
+           kind: extra.kind || 'story', holiday: extra.holiday || '', moves: extra.move || {}, skip: extra.skip || [],
            cover, coverAt: (kid && kid.coverAt) || 'center' };
 }
 // Title-page lines the reader skipped (publisher, "First published") were aligned to a few hundredths of a second;
-// in a video they would flash by as pages. Leave them out, and move their pictures and chapter marks to the next line.
-function dropUnread(book) {
+// in a video they would flash by as pages. So was a caption whose words all sit at the instant the line before ends
+// (Benjamin Bunny's "BUNNY", the end of "OLD MR. BUNNY"). Leave them out, and move their pictures and chapter marks to the next line.
+// The book look also leaves out title-page lines the reader never says in the video ("Boston", "1908", "BY", the
+// publisher), which the aligner can still give a second or so: before the story's first sentence, a line goes if it is
+// timed to end more than a second before the reading starts (a collection's name, cut with the announcement), or unless at
+// least half its words are in the transcript of the recording's opening (cache/<id>/speech.json) within a second and a
+// half of its time. A line that is heard stays, however short the aligner made it ("The Tale of" in a third of a second).
+// After the story's first sentence only headings, lines in capitals and lines of one or two words are checked
+// (The Pie and the Patty-Pan's "FREDERICK WARNE" after its rhyme).
+const bare = w => String(w).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+function unheard(book, start) {
+  try {
+    const sp = readJSON(path.join(CACHE, book.id, 'speech.json')), x = sp[path.basename(audioFile(book, 0))];
+    if (!x || !x.head.length) return null;
+    const end = x.head[x.head.length - 1][0], c = book.cues, out = new Set(), said = new Set();
+    let begun = false;
+    for (let i = 0; i < c.length; i++) {
+      const t = c[i][0] / 100, ws = c[i][3].split(/\s+/).map(bare).filter(Boolean);
+      if (t > end - 5 || t > book.parts[0].d) break;
+      // past the story's first sentence only a heading, a line in capitals or one of two words is checked
+      if (begun && !c[i][2] && ws.length > 2 && /\p{Ll}/u.test(c[i][3])) continue;
+      const near = new Set(x.head.filter(h => h[0] >= start - 1 && h[0] > t - 1.5 && h[0] < t + 1.5 + ws.length * 0.6).map(h => bare(h[2])));
+      const heard = (c[i][0] + Math.max(...c[i][4])) / 100 >= start - 1 ? ws.filter(w => near.has(w)).length : 0;
+      if (heard * 2 < ws.length) out.add(i);
+      else { said.add(i); if (ws.length >= 6 && !c[i][2]) begun = true; }
+    }
+    return { out, said };
+  } catch (err) { return null; }
+}
+function dropUnread(book, gone) {
   const c = book.cues, keep = c.map((q, i) => {
+    if (gone && gone.out.has(i)) return false;
     const next = i + 1 < c.length ? c[i + 1][0] : q[0] + 1e9, words = q[3].split(' ').length;
+    const prev = c[i - 1], said = !prev || q[0] > prev[0] + Math.max(...prev[4]) || Math.max(...q[4]) > 0;
+    if (!said) return false;
+    if (gone && gone.said.has(i)) return true;   // heard, however quickly ("The Tale of" in a third of a second)
     return next - q[0] >= Math.min(120, 20 * words);    // a fifth of a second a word, in hundredths
   });
   if (keep.every(Boolean)) return book;
@@ -302,6 +336,15 @@ function voiceAt(file, s, e) {
   } catch (err) { /* keep s */ }
   return s;
 }
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
 async function spoken(B) {
   const { book } = B, file = path.join(CACHE, book.id, 'speech.json');
   const files = book.parts.map((_, i) => audioFile(book, i));
@@ -324,6 +367,22 @@ async function spoken(B) {
       lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
     off += p.d;
     const w = spokenWindow(x, x ? x.d : p.d, info);
+    // a story recorded as part of a collection: the reader names the collection first ("Peter Rabbit and Other Tales, by
+    // Beatrix Potter. The Tale of Squirrel Nutkin."), so the reading starts at the story's own title, said in full
+    const tw = String(book.title).toLowerCase().split(/\s+/).map(t => t.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+    if (x && tw.length >= 2) {
+      // said in full, or near enough for the transcript's spelling ("The Tater of Gloucester", "Miss Mopit", "Mr. Todd")
+      const H = x.head, want = tw.join(''), joined = (k, n) => H.slice(k, k + n).map(h => norm(h[2]).replace(/[^\p{L}\p{N}]/gu, '')).join('');
+      let at = -1, best = Math.floor(want.length / 5) + 1;
+      H.forEach((h, k) => { if (h[0] <= w.s + 1 || h[0] >= w.s + 20) return;
+        const d = Math.min(...[tw.length - 1, tw.length, tw.length + 1].filter(n => n > 0).map(n => editDistance(joined(k, n), want)));
+        if (d < best) { best = d; at = k; } });
+      const main = w.segs && w.segs.find(sg => Math.abs(sg[0] - w.s) < 0.01);
+      // not when those words are the story's own first line ("'Twas the night before Christmas, when all through …")
+      const at0 = off - p.d, line = inP.find(c => !c[2] && tw.every((t, j) => (c[3].toLowerCase().split(/\s+/)[j] || '').replace(/[^\p{L}\p{N}]/gu, '') === t));
+      if (at >= 0 && !(line && H[at][0] > line[0] / 100 - at0 - 3)) { log(`starting the reading at the title, after the collection's name (${(H[at][0] - w.s).toFixed(1)} s)`);
+        if (main) main[0] = H[at][0] - 0.15; w.s = H[at][0] - 0.15; }
+    }
     // each kept stretch starts with the voice itself, not the pause before it, so the voice comes in on time
     if (w.segs) for (const sg of w.segs) sg[0] = voiceAt(files[i], sg[0], sg[1]);
     else w.s = voiceAt(files[i], w.s, w.e);
@@ -756,13 +815,23 @@ async function thumbnail(browser, base, B, v, file) {
   await page.close();
 }
 
+// where the reading starts in each file and, in the book look, the title-page lines heard there (see unheard)
+async function listen(B) {
+  B.spoken = await spoken(B);
+  if (B.look === 'book' && B.spoken[0]) {
+    const gone = unheard(B.raw, B.spoken[0].segs ? Math.min(...B.spoken[0].segs.map(sg => sg[0])) : B.spoken[0].s);
+    if (gone) { const d = dropUnread(B.raw, gone); B.book = { ...B.book, cues: d.cues, images: d.images, chapters: d.chapters }; }
+  }
+  return B;
+}
+
 /* ---------- main ---------- */
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const B = loadBook(o);
   B.look = o.look;
   if (B.kind === 'poem' && o.look === 'book') B.breaks = poemLines(B.book);
-  B.spoken = await spoken(B);
+  await listen(B);
   const P = plan(B, o);
   const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
   const todo = P.vids.filter(v => !o.episodes.length || o.episodes.includes(v.n));
@@ -775,9 +844,11 @@ async function main() {
       const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.look === 'book' ? '-book' : '') + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
       log(`${videoTitle(B, v)}: ${stamp(v.length)} (book ${stamp(v.a0)}–${stamp(v.a1)})`);
       fs.writeFileSync(stem + '.txt', description(B, v) + '\n');
-      await thumbnail(browser, base, B, v, stem + '.jpg');
+      // the book look has no thumbnail file: the video's own front cover is the picture to use
+      const thumb = o.look === 'book' ? null : path.basename(stem) + '.jpg';
+      if (thumb) await thumbnail(browser, base, B, v, stem + '.jpg');
       fs.writeFileSync(stem + '.json', JSON.stringify({
-        file: path.basename(stem) + '.mp4', thumbnail: path.basename(stem) + '.jpg', title: videoTitle(B, v),
+        file: path.basename(stem) + '.mp4', thumbnail: thumb, title: videoTitle(B, v),
         description: description(B, v), playlist: v.chapter ? `${B.book.title} (read-along)` : null, episode: v.n || null,
         tags: ['read along', 'read-along', 'story for kids', 'learn to read', 'audiobook', 'public domain', B.book.title, B.book.author,
                B.illustrator, 'LibriVox', B.holiday, B.holiday && B.holiday + ' story for kids'].filter(Boolean),
@@ -796,4 +867,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });
-module.exports = { serve, openReader, loadBook, parseArgs, plan, poemLines, description, chapterMarks, videoTitle, titleCase, stamp, spoken };
+module.exports = { listen, serve, openReader, loadBook, parseArgs, plan, poemLines, description, chapterMarks, videoTitle, titleCase, stamp, spoken };
