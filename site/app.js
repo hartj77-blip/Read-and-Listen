@@ -18,7 +18,7 @@ const coverUrl = id => 'https://archive.org/services/img/' + encodeURIComponent(
 const coverFor = b => b && b.cover ? `books/${encodeURIComponent(b.id)}/${b.cover}` : coverUrl(b.item || b.id);
 const REPO = window.READALONG_REPO || (location.hostname.endsWith('.github.io')
   ? location.hostname.split('.')[0] + '/' + (location.pathname.split('/')[1] || location.hostname) : '');
-const body = document.body, au = $('au'), page = $('page');
+const body = document.body, au = $('au'), page = $('page'), stage = $('stage'), figPane = $('figPane');
 
 // "CHAPTER IV. THE CALL" -> "Chapter IV. The Call"; mixed-case titles are left alone
 const tidy = t => { t = String(t || '').replace(/[.\s]+$/, '');
@@ -61,7 +61,7 @@ const FS = [16, 18, 20, 23, 26, 29, 32, 36, 40, 45, 50, 56, 63, 72];   // A−/A
 let fs = +store.get('fs') || (Math.min(screen.width, screen.height) >= 700 ? 26 : 20);
 function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px');
   $('fsOut').textContent = `${FS.filter(x => x <= fs).length || 1} / ${FS.length}`; }
-const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on' };
+const LOOK = { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on', lay: 'scroll', turn: 'slide' };
 { const t = store.get('theme'); if (t === 'dark') store.set('theme', 'candle'); if (t === 'light') store.set('theme', 'day'); }
 const look = k => store.get(k) || LOOK[k];
 function applyLook() {
@@ -70,7 +70,8 @@ function applyLook() {
   root.dataset.font = look('font');
   root.style.setProperty('--lh', look('lh'));
   root.style.setProperty('--col', look('width') + 'em');
-  body.classList.remove('v-live', 'v-glow', 'v-page'); body.classList.add('v-' + look('view'));
+  body.classList.remove('v-live', 'v-glow', 'v-page', 'v-marker', 'v-spot'); body.classList.add('v-' + look('view'));
+  $('turnOpt').hidden = !['pages', 'book'].includes(look('lay'));
   document.querySelectorAll('#aaSheet .seg[data-k]').forEach(g =>
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === look(g.dataset.k))));
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -78,11 +79,11 @@ function applyLook() {
 }
 applyFs(); applyLook();
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyLook);
-$('fsDown').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? fs; store.set('fs', fs); applyFs(); recenter(); };
-$('fsUp').onclick = () => { fs = FS.find(x => x > fs) ?? fs; store.set('fs', fs); applyFs(); recenter(); };
+$('fsDown').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? fs; store.set('fs', fs); applyFs(); relayout(); };
+$('fsUp').onclick = () => { fs = FS.find(x => x > fs) ?? fs; store.set('fs', fs); applyFs(); relayout(); };
 $('aaSheet').addEventListener('click', e => {
   const b = e.target.closest('.seg[data-k] button'); if (!b) return;
-  store.set(b.parentElement.dataset.k, b.dataset.v); applyLook(); recenter();
+  store.set(b.parentElement.dataset.k, b.dataset.v); applyLook(); relayout();
 });
 
 /* ================= sheets ================= */
@@ -525,6 +526,7 @@ async function openBook(id) {
     ${book.figures?.length ? 'Figures: <a href="https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates" target="_blank" rel="noopener">Wikimedia Commons</a> (public domain).' : ''}
     ${Math.round((book.match || 0) * 100)}% of the words were matched to the recording.`;
   curSec = -1; curCue = -1; follow = true; $('followBtn').hidden = true;
+  L.cover = true; lay.setup();   // Pages and Book start on the closed cover
   chain.setRate(+store.get('rate') || 1); $('rateBtn').textContent = chain.rate + '×';
   const pos = store.get('done:' + id) ? 0 : +store.get('pos:' + id) || 0;
   chain.load(book.parts, pos);
@@ -535,6 +537,7 @@ function closeBook() {
   if (!book) return;
   savePos(true); au.pause(); au.removeAttribute('src'); au.load();
   book = null; figs = []; $('figBtn').hidden = $('figCard').hidden = true; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
+  lay.teardown();
   $('readView').hidden = true; document.title = 'Read & Listen';
 }
 
@@ -548,21 +551,35 @@ function renderSection(k) {
     frag.appendChild(o);
   }
   let block = null, para = null;
+  const lines = L.mode === 'lines', figNums = new Set(figs.map(f => String(f.fig)));
   for (let i = S.first; i <= S.last; i++) {
     const [st, pa, head, text, wo] = cues[i];
     const h = head === 1;   // 2 = first sentence after a scene break
-    if (!block || pa !== para || h !== (block.tagName === 'H3')) {
-      block = document.createElement(h ? 'h3' : 'p'); para = pa; frag.appendChild(block);
-      if (head === 2) block.classList.add('brk');
-    } else block.append(' ');
-    const s = document.createElement('span'); s.className = 's' + (markSet.has(i) ? ' marked' : ''); s.dataset.i = i;
     const words = text.split(' ');
+    // Lines: each sentence in pieces of at most 8 words, cut at punctuation where it can be
+    const cuts = [0];
+    if (lines) for (let a = 0; a < words.length;) {
+      let b = Math.min(words.length, a + 8);
+      if (b < words.length) { for (let q = b; q > a + 3; q--) if (/[,;:—–]$/.test(words[q - 1])) { b = q; break; } if (words.length - b < 3) b = words.length; }
+      if (b < words.length) cuts.push(b); a = b;
+    }
+    let s = null;
     words.forEach((w, j) => {
-      if (j) s.append(' ');
+      if (j === 0 || lines && cuts.includes(j)) {
+        if (lines) { block = document.createElement('div'); block.className = 'ln' + (h ? ' h' : '') + (j === 0 && pa !== para ? ' gap' : ''); para = pa; frag.appendChild(block); }
+        else if (!block || pa !== para || h !== (block.tagName === 'H3')) {
+          block = document.createElement(h ? 'h3' : 'p'); para = pa; frag.appendChild(block);
+          if (head === 2) block.classList.add('brk');
+        } else block.append(' ');
+        s = document.createElement('span'); s.className = 's' + (markSet.has(i) ? ' marked' : ''); s.dataset.i = i;
+        block.appendChild(s); if (!j) cueEls.set(i, s);
+      } else s.append(' ');
       const e = document.createElement('span'); e.className = 'w'; e.textContent = w;
+      // "Fig. 12" in a book with figures: the number shows that figure
+      const m = figNums.size && /^\(?Figs?\.$/.test(words[j - 1] || '') && w.match(/^(\d+)/);
+      if (m && figNums.has(m[1])) { e.classList.add('fref'); e.dataset.f = m[1]; }
       s.appendChild(e); W.push(e); WT.push((st + (wo[j] ?? wo[wo.length - 1] ?? 0)) / 100);
     });
-    block.appendChild(s); cueEls.set(i, s);
   }
   page.replaceChildren(frag);
 }
@@ -604,7 +621,13 @@ function tick(force) {
   }
   const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
-  if (k !== curSec) { if (store.get('done:' + book.id) && au.paused) return; curSec = k; renderSection(k); showTitle(); setMeta(); force = true; }
+  let snap = null, dir = 1;
+  if (k !== curSec) {
+    if (store.get('done:' + book.id) && au.paused) return;
+    if (L.on && curSec >= 0) { snap = lay.snap(); dir = k > curSec ? 1 : -1; }   // the old page, to turn away
+    curSec = k; renderSection(k); showTitle(); setMeta(); force = true;
+    if (L.on) lay.paginate();
+  }
   // spoken words: everything up to t
   let p = ptr;
   while (p < W.length && WT[p] <= t + 0.05) p++;
@@ -624,19 +647,22 @@ function tick(force) {
   const S = sections[curSec];
   const w = Math.max(0, Math.min(100, (t - S.chStart) / Math.max(1, S.chEnd - S.chStart) * 100)).toFixed(1) + '%';
   if ($('chprog').style.width !== w) $('chprog').style.width = w;
-  if (follow) glide(force);
+  if (L.on) lay.follow(force, snap, dir);
+  else if (follow) glide(force);
   checkSleep(t);
 }
 function loop() { tick(); raf = au.paused ? 0 : requestAnimationFrame(loop); }
 // keep the word being read at ~38% of the screen height
 function glide(instant) {
   const el = nowEl || cueEls.get(curCue) || page.firstElementChild; if (!el) return;
-  const target = scrollY + el.getBoundingClientRect().top - innerHeight * 0.38;
+  const top = body.classList.contains('fp-top') ? figPane.getBoundingClientRect().bottom : 0;
+  const target = scrollY + el.getBoundingClientRect().top - top - (innerHeight - top) * 0.38;
   const dy = target - scrollY;
   if (instant || Math.abs(dy) > innerHeight * 0.8) scrollTo(0, target);
   else if (Math.abs(dy) > 1) scrollTo(0, scrollY + dy * 0.08);
 }
 function recenter() { requestAnimationFrame(() => glide(true)); }
+function relayout() { if (book) lay.setup(); else recenter(); }
 
 /* ---------- progress ---------- */
 let lastSave = 0;
@@ -651,6 +677,7 @@ function bookEnded() {
   page.innerHTML = `<div class="theend"><b>The End</b><span>${esc(book.title)}</span><span>by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}</span>
     <a href="#/">Back to My books</a></div>`;
   curSec = -1; W = []; WT = []; cueEls = new Map(); scrollTo(0, 0);
+  if (L.on) { lay.paginate(); lay.close(); }   // Pages and Book: the book closes
 }
 
 /* ---------- audio events ---------- */
@@ -659,6 +686,7 @@ au.addEventListener('play', () => {
   $('playBtn').textContent = '❚❚'; $('playBtn').setAttribute('aria-label', 'Pause');
   if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); addToShelf(book.id, true); }
   if (!raf) raf = requestAnimationFrame(loop); wake(true); poke();
+  if (book) lay.open();
 });
 au.addEventListener('pause', () => {
   if (au.ended && chain.i + 1 < chain.parts.length) return;   // between parts
@@ -698,6 +726,8 @@ $('seek').oninput = () => { seeking = true; const t = $('seek').value / 1000 * c
   $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate); };
 $('seek').onchange = () => { seeking = false; follow = true; $('followBtn').hidden = true; chain.seek($('seek').value / 1000 * chain.total); };
 page.addEventListener('click', e => {
+  const f = e.target.closest('.fref');
+  if (f) { const k = figs.findIndex(x => String(x.fig) === f.dataset.f); if (k >= 0) { figPane.hidden ? openFig(k) : paneFig(k, true); } return; }
   const s = e.target.closest('.s'); if (!s) { poke(); return; }
   if (held || Date.now() - heldAt < 700) return;
   const w = e.target.closest('.w');
@@ -781,8 +811,33 @@ let figs = [], figNow = -1;
 const figThumb = f => f.th || f.src;
 function initFigs() {
   figs = (book.figures || []).slice().sort((a, b) => a.c - b.c);
-  figNow = -2; $('figBtn').hidden = !figs.length; $('figCard').hidden = true;
+  figNow = -2; $('figBtn').hidden = !figs.length; $('figCard').hidden = true; paneAt = 0; paneK = -2;
 }
+// a figure as a button: the picture and its caption; a tap shows it large
+function plate(k) {
+  const b = document.createElement('button');
+  if (k < 0 || !figs[k]) { b.className = 'plate none'; b.disabled = true; b.textContent = sections[curSec]?.chTitle || book.title; return b; }
+  const f = figs[k];
+  b.className = 'plate'; b.dataset.fk = k; b.setAttribute('aria-label', `Figure ${f.fig}: show it large`);
+  b.innerHTML = `<img src="${esc(f.src)}" alt="" loading="lazy"><span class="cap"><b>Fig. ${f.fig}.</b> ${esc(f.cap || '')}</span>`;
+  return b;
+}
+// the pane beside the text follows the voice; ‹ › or a tapped "Fig. 12" holds a figure there for a while
+let paneAt = 0, paneK = -2;
+function paneFig(k, held) {
+  if (held) paneAt = Date.now();
+  if (k === paneK) return;
+  paneK = k;
+  figPane.innerHTML = `<div class="fbar"><button data-d="-1" aria-label="Previous figure">‹</button>
+    <span>${k >= 0 ? `Figure ${figs[k].fig} · ${k + 1} of ${figs.length}` : `${figs.length} figures`}</span>
+    <button data-d="1" aria-label="Next figure">›</button></div>`;
+  figPane.appendChild(plate(k));
+}
+figPane.addEventListener('click', e => {
+  const d = e.target.closest('[data-d]');
+  if (d) { paneFig(Math.max(0, Math.min(figs.length - 1, Math.max(0, paneK) + +d.dataset.d)), true); return; }
+  const p = e.target.closest('.plate[data-fk]'); if (p) openFig(+p.dataset.fk);
+});
 function figAt(cue) {   // index of the last figure that starts at or before this cue
   let lo = 0, hi = figs.length - 1, r = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (figs[m].c <= cue) { r = m; lo = m + 1; } else hi = m - 1; }
@@ -793,7 +848,9 @@ function showFig(cue) {
   const k = figAt(cue);
   if (k === figNow) return;
   figNow = k;
+  if (!figPane.hidden) { if (Date.now() - paneAt > 10000) paneFig(k); return; }
   const card = $('figCard');
+  if (L.mode === 'book') { card.hidden = true; return; }   // Book shows the figure on the left-hand page
   if (k < 0) { card.hidden = true; return; }
   card.querySelector('img').src = figThumb(figs[k]);
   card.querySelector('span').textContent = `Fig. ${figs[k].fig}${figs[k].cap ? ' · ' + figs[k].cap : ''}`;
@@ -958,7 +1015,7 @@ async function wake(on) {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { savePos(true); flushStats(); }
-  else if (book && !au.paused) { wake(true); glide(true); }
+  else if (book && !au.paused) { wake(true); L.on ? tick(true) : glide(true); }
 });
 addEventListener('pagehide', () => savePos(true));
 
@@ -966,6 +1023,7 @@ document.addEventListener('keydown', e => {
   if (!book || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') closeSheets(); return; }
   if (e.key === ' ') { e.preventDefault(); $('playBtn').click(); }
+  else if (L.turns && ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.key) && !sheetOpen()) { e.preventDefault(); lay.turn(/Right|Down/.test(e.key) ? 1 : -1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); $('backBtn').click(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); $('fwdBtn').click(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); stepSentence(-1); }
@@ -984,6 +1042,318 @@ if ('mediaSession' in navigator) {
   h('previoustrack', () => chapterStep(-1));
   h('nexttrack', () => chapterStep(1));
 }
+
+
+/* ================= layouts: Scroll, Pages, Book, Lines, Word =================
+   Scroll is #page as a long column in the window. The others put #page on a fixed stage between the top bar and the
+   player. Pages and Book flow the chapter into columns one page wide (CSS multi-column) and move them under a window
+   (.clip); a turn animates a snapshot (a copy) of the old page over the new one, so the live text never moves twice.
+   A book with figures shows them in a pane beside the text, or on the left-hand page in Book. */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const L = { on: false, turns: false, mode: 'scroll', P: null, shown: -1, cover: false, closed: false, fx: [], fxNext: false, foot: '', fk: -2, swipe: null };
+const pageHome = document.createComment('page');
+page.before(pageHome);
+const lay = {
+  mode() {
+    const m = look('lay');
+    if (m === 'book' && (innerWidth < 700 || innerWidth < innerHeight * 0.95)) return 'pages';   // a phone held upright
+    return m;
+  },
+  // where everything goes; called on opening a book, on a layout or text-size change and on resize
+  setup() {
+    if (!book) return;
+    this.finish();
+    const m = this.mode(), wasLines = L.mode === 'lines';
+    L.mode = m; L.on = m !== 'scroll'; L.turns = m === 'pages' || m === 'book';
+    if ((m === 'lines') !== wasLines && curSec >= 0) { const k = curSec; curSec = -1; renderSection(k); curSec = k; ptr = 0; }
+    const rv = $('readView'), top = rv.querySelector('.topbar').offsetHeight, bot = rv.querySelector('.player').offsetHeight;
+    const fp = figs.length > 0 && m !== 'book', side = fp && innerWidth >= 760;
+    const root = document.documentElement.style;
+    root.setProperty('--top', top + 'px'); root.setProperty('--bot', bot + 'px');
+    root.setProperty('--fpw', side ? Math.min(460, Math.round(innerWidth * 0.38)) + 'px' : '0px');
+    root.setProperty('--fph', fp && !side ? Math.round((innerHeight - top - bot) * 0.36) + 'px' : '0px');
+    body.classList.toggle('fp', fp); body.classList.toggle('fp-side', side); body.classList.toggle('fp-top', fp && !side);
+    figPane.hidden = !fp; if (fp) { paneK = -2; paneFig(figAt(Math.max(curCue, 0))); }
+    body.classList.toggle('paged', L.on);
+    stage.hidden = !L.on; stage.className = m; stage.replaceChildren();
+    page.className = ''; page.removeAttribute('style');
+    L.P = null; L.shown = -1; L.foot = ''; L.fk = -2; L.ln = null; follow = true; $('followBtn').hidden = true;
+    if (!L.on) { L.cover = false; pageHome.after(page); recenter(); return; }
+    scrollTo(0, 0);
+    const sw = stage.clientWidth, sh = stage.clientHeight, narrow = sw < 520;
+    if (m === 'pages') {
+      const pfs = fs, margin = narrow ? 20 : 40;
+      const w = Math.min(sw - (narrow ? 12 : 32), Math.round(+look('width') * pfs * 0.92) + 2 * margin), h = sh - (narrow ? 12 : 24);
+      const pv = document.createElement('div'); pv.className = 'pv'; pv.style.cssText = `width:${w}px;height:${h}px`;
+      pv.innerHTML = `<div class="pgsheet"><div class="hd"><span></span></div><div class="clip"></div><div class="ft"><span class="pg"></span><button class="tl" aria-label="Switch between time left and percent of the book"></button></div></div>`;
+      stage.appendChild(pv);
+      const clip = pv.querySelector('.clip'), tw = w - 2 * margin, th = h - 36 - 40;
+      clip.style.cssText = `width:${tw}px;height:${th}px`;
+      clip.appendChild(page); page.className = 'paged';
+      L.geo = { kind: 'pages', tw, th, gap: 2 * margin, pv, sheet: pv.firstChild };
+      page.style.cssText = `width:${tw}px;height:${th}px;column-width:${tw}px;column-gap:${2 * margin}px`;
+    } else if (m === 'book') {
+      const fb = figs.length > 0;
+      const PH = sh - 24, PW = Math.floor(Math.min((sw - 40) / 2, PH * 0.74)), mg = Math.max(28, Math.round(PW * 0.09));
+      const tw = PW - 2 * mg, th = PH - 34 - mg, pfs = Math.round(Math.min(fs, Math.max(15, tw / 22)));
+      const bk = document.createElement('div'); bk.className = 'bk'; bk.style.cssText = `width:${2 * PW}px;height:${PH}px`;
+      bk.innerHTML = `<div class="bkbody"></div><div class="bkin"><div class="paperL"></div><div class="paperR"></div>
+        ${fb ? '<div class="figL"></div>' : '<span class="pno l"></span>'}<span class="pno r"></span><div class="clip"></div></div>`;
+      stage.appendChild(bk);
+      const clip = bk.querySelector('.clip');
+      // a plain book reads left page then right; a book with figures has the figure on the left and the text on the right
+      const cw = fb ? tw : 2 * tw + 2 * mg;
+      clip.style.cssText = `left:${fb ? PW + mg : mg}px;top:${Math.round(mg * 0.8)}px;width:${cw}px;height:${th}px`;
+      clip.appendChild(page); page.className = 'paged'; page.style.setProperty('--pfs', pfs + 'px');
+      page.style.cssText += `;width:${cw}px;height:${th}px;column-width:${tw}px;column-gap:${2 * mg}px`;
+      L.geo = { kind: 'book', fb, tw, th, gap: 2 * mg, PW, PH, bk };
+    } else if (m === 'lines') {
+      stage.appendChild(page); page.className = 'lines';
+    } else {
+      stage.appendChild(page); page.className = 'hidepage';
+      const wv = document.createElement('div'); wv.id = 'wordView';
+      wv.innerHTML = '<div class="tick"></div><div class="wd"><span></span><b></b><span></span></div><div class="ctx"></div>';
+      stage.appendChild(wv); L.word = { el: wv, last: -2 };
+    }
+    if (curSec >= 0) this.paginate();
+    if (L.turns && L.cover) this.showCover(); else L.cover = false;
+    if (curSec >= 0) tick(true);
+  },
+  teardown() {
+    this.finish(); L.on = L.turns = false; L.mode = 'scroll'; L.cover = false;
+    body.classList.remove('paged', 'fp', 'fp-side', 'fp-top'); figPane.hidden = true; stage.hidden = true;
+    page.className = ''; page.removeAttribute('style'); pageHome.after(page); stage.replaceChildren();
+  },
+  // which column (page) each word fell in: the columns go left to right, so a binary search finds each page's first word
+  paginate() {
+    if (!L.turns) return;
+    const g = L.geo, step = g.tw + g.gap;
+    page.style.transform = 'none';
+    const x0 = page.getBoundingClientRect().left;
+    const colOf = k => Math.floor((W[k].getBoundingClientRect().left - x0 + 2) / step);
+    const n = W.length ? Math.max(1, colOf(W.length - 1) + 1, Math.round((page.scrollWidth + g.gap) / step)) : 1;
+    const start = [0];
+    for (let p = 1; p < n; p++) {
+      let lo = start[p - 1], hi = W.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (colOf(mid) >= p) hi = mid; else lo = mid + 1; }
+      start.push(lo);
+    }
+    L.P = { n, start, step };
+    L.shown = -1;
+  },
+  colOf(k) { const s = L.P.start; let lo = 0, hi = s.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (s[m] <= k) { r = m; lo = m + 1; } else hi = m - 1; } return r; },
+  // a spread is what the window shows: one page, or two in Book (the first spread is the endpaper and page 1)
+  spreadOf(col) { return L.geo.kind === 'book' && !L.geo.fb ? Math.floor((col + 1) / 2) : col; },
+  spreads() { return L.geo.kind === 'book' && !L.geo.fb ? Math.floor(L.P.n / 2) + 1 : L.P.n; },
+  firstCol(s) { return L.geo.kind === 'book' && !L.geo.fb ? Math.max(0, 2 * s - 1) : s; },
+  place(s) {
+    const g = L.geo, st = L.P.step;
+    const x = g.kind === 'book' && !g.fb ? (s === 0 ? st : -(2 * s - 1) * st) : -s * st;
+    page.style.transform = `translateX(${x}px)`;
+    L.shown = s;
+    const S = sections[curSec];
+    if (g.kind === 'pages') g.sheet.querySelector('.hd span').textContent = S ? S.chTitle : book.title;
+    if (g.kind === 'book') {
+      const c = this.firstCol(s);
+      g.bk.querySelector('.paperL').classList.toggle('endp', !g.fb && s === 0);
+      if (g.fb) { g.bk.querySelector('.pno.r').textContent = c + 1; L.fk = -2; this.figLeft(); }
+      else { g.bk.querySelector('.pno.l').textContent = s ? c + 1 : ''; g.bk.querySelector('.pno.r').textContent = s === 0 ? 1 : c + 1 < L.P.n ? c + 2 : ''; }
+    }
+  },
+  // Book with figures: the left page shows the first figure on the facing page, then each later one as it's reached
+  figLeft() {
+    const g = L.geo, s = L.shown, st = L.P.start, a = W[st[s]], b = W[(st[s + 1] ?? W.length) - 1];
+    const c0 = +(a?.closest('.s')?.dataset.i ?? curCue), c1 = +(b?.closest('.s')?.dataset.i ?? c0);
+    let k = figs.findIndex(f => f.c >= c0 && f.c <= c1);
+    const now = figAt(Math.max(curCue, 0));
+    if (k < 0 || now > k && figs[now].c >= c0) k = Math.max(k, now);
+    if (k < 0) k = figAt(c0);
+    if (k === L.fk) return;
+    L.fk = k; g.bk.querySelector('.figL').replaceChildren(plate(k));
+  },
+  follow(force, snap, dir) {
+    if (L.mode === 'lines') {
+      const ln = (nowEl || W[0])?.closest('.ln') || page.querySelector('.ln');
+      if (!ln || ln === L.ln) return;
+      L.ln?.classList.remove('on'); ln.classList.add('on'); L.ln = ln;
+      page.style.transform = `translateY(${-(ln.offsetTop + ln.offsetHeight / 2)}px)`;
+      return;
+    }
+    if (L.mode === 'word') {
+      const k = Math.max(0, ptr - 1); if (k === L.word.last && !force) return;
+      L.word.last = k;
+      const w = (W[k]?.textContent || ''), n = w.replace(/[^\p{L}\p{N}]/gu, '').length, lead = (w.match(/^[^\p{L}\p{N}]*/u) || [''])[0].length;
+      const piv = Math.min(w.length - 1, lead + (n < 2 ? 0 : n < 6 ? 1 : n < 10 ? 2 : 3));
+      const [a, b, c] = L.word.el.querySelectorAll('.wd > *');
+      a.textContent = w.slice(0, piv); b.textContent = w.slice(piv, piv + 1); c.textContent = w.slice(piv + 1);
+      L.word.el.querySelector('.ctx').textContent = curCue >= 0 ? cues[curCue][3] : '';
+      return;
+    }
+    if (!L.P) return;
+    const s = this.spreadOf(this.colOf(Math.max(0, ptr - 1)));
+    if (snap) { this.place(s); this.fx(snap, dir); }
+    else if (s !== L.shown) {
+      const animate = L.shown >= 0 && (L.fxNext || !force) && Math.abs(s - L.shown) === 1;
+      const old = animate ? this.snap() : null, d = s > L.shown ? 1 : -1;
+      this.place(s); if (old) this.fx(old, d);
+    } else if (L.geo.kind === 'book' && L.geo.fb) this.figLeft();
+    L.fxNext = false;
+    if (L.geo.kind === 'pages') this.footer();
+  },
+  footer() {
+    const S = sections[curSec], t = chain.time, pct = store.get('foot') === 'pct';
+    const left = S ? Math.max(0, S.chEnd - t) / chain.rate : 0;
+    const txt = `${L.shown + 1} of ${L.P.n}|` + (pct ? `${Math.floor(t / Math.max(1, chain.total) * 100)}% of the book`
+      : left < 60 ? 'Less than a minute left in chapter' : `${fmtLong(left)} left in chapter`);
+    if (txt === L.foot) return;
+    L.foot = txt; const [a, b] = txt.split('|');
+    L.geo.sheet.querySelector('.pg').textContent = 'Page ' + a; L.geo.sheet.querySelector('.tl').textContent = b;
+  },
+  // a still copy of what the window shows now
+  snap() {
+    if (!L.turns || L.shown < 0) return null;
+    const src = L.geo.kind === 'pages' ? L.geo.sheet : L.geo.bk.querySelector('.bkin');
+    const c = src.cloneNode(true);
+    // the copy keeps id="page" for a moment so the text keeps its look; the app holds the live #page by reference
+    c.classList.add('snap'); c.style.inset = '0'; c.setAttribute('aria-hidden', 'true');
+    return c;
+  },
+  half(el, side, into) {   // one page of a Book copy
+    const h = into || document.createElement('div');
+    if (!into) { h.className = 'half'; h.style.left = side === 'R' ? '50%' : '0'; }
+    else h.style.cssText = 'position:absolute;inset:0;overflow:hidden';
+    el.style.width = 2 * L.geo.PW + 'px'; el.style.left = side === 'R' ? -L.geo.PW + 'px' : '0'; el.style.right = 'auto';
+    h.appendChild(el); return h;
+  },
+  leaf(front, back) {
+    const lf = document.createElement('div'); lf.className = 'leaf';
+    const f = document.createElement('div'); f.className = 'face front'; f.appendChild(front);
+    const b = document.createElement('div'); b.className = 'face back'; b.appendChild(back);
+    lf.append(f, b); L.geo.bk.appendChild(lf); return lf;
+  },
+  anim(el, frames, ms, done) {
+    const a = el.animate(frames, { duration: reduced.matches ? 1 : ms, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'forwards' });
+    L.fx.push(a); a.finished.then(done, done).finally(() => { L.fx = L.fx.filter(x => x !== a); });
+    return a;
+  },
+  finish() { L.fx.slice().forEach(a => { try { a.finish(); } catch (e) {} }); L.fx = []; },
+  // turn from the copy of the old page (or spread) to the live one
+  fx(old, dir) {
+    this.finish();
+    const style = reduced.matches ? 'none' : look('turn'), g = L.geo;
+    if (style === 'none' || !old) return;
+    const live = g.kind === 'pages' ? g.sheet : g.bk.querySelector('.bkin');
+    if (style === 'eink') { this.anim(live, [{ filter: 'invert(1)' }, { filter: 'invert(1)', offset: .45 }, { filter: 'invert(0)', offset: .5 }, { filter: 'invert(0)' }], 260, () => {}); return; }
+    if (style === 'fade') { live.after(old); this.anim(old, [{ opacity: 1 }, { opacity: 0 }], 320, () => old.remove()); return; }
+    if (style === 'slide') {
+      live.after(old);
+      const w = g.kind === 'pages' ? '106%' : '60%';
+      this.anim(old, [{ transform: 'none', opacity: 1 }, { transform: `translateX(${dir > 0 ? '-' : ''}${w})`, opacity: g.kind === 'book' ? 0 : 1 }], 420, () => old.remove());
+      this.anim(live, [{ transform: `translateX(${dir > 0 ? '' : '-'}${w})`, opacity: g.kind === 'book' ? 0 : 1 }, { transform: 'none', opacity: 1 }], 420, () => { live.style.transform = ''; });
+      return;
+    }
+    // flip
+    if (g.kind === 'pages') {
+      if (dir > 0) {   // the old page swings away to the left, its shadow deepening
+        live.after(old); const sh = document.createElement('div'); sh.className = 'shade'; old.appendChild(sh);
+        this.anim(sh, [{ opacity: 0 }, { opacity: 1 }], 700, () => {});
+        this.anim(live, [{ filter: 'brightness(.65)' }, { filter: 'brightness(1)' }], 700, () => { live.style.filter = ''; });
+        this.anim(old, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-180deg)' }], 700, () => old.remove());
+      } else {         // the page before swings back in over the old one
+        const nu = this.snap(); live.after(old); old.after(nu);
+        this.anim(old, [{ filter: 'brightness(1)' }, { filter: 'brightness(.65)' }], 700, () => old.remove());
+        this.anim(nu, [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0)' }], 700, () => nu.remove());
+      }
+      return;
+    }
+    const nu = this.snap();
+    if (dir > 0) {   // the right-hand page turns over on the spine; the old left page stays until it lands
+      const under = this.half(old.cloneNode(true), 'L'); g.bk.appendChild(under);
+      const lf = this.leaf(this.half(old, 'R', document.createElement('div')), this.half(nu, 'L', document.createElement('div')));
+      this.anim(lf, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-180deg)' }], 900, () => { lf.remove(); under.remove(); });
+    } else {
+      const under = this.half(old.cloneNode(true), 'R'); g.bk.appendChild(under);
+      const lf = this.leaf(this.half(nu, 'R', document.createElement('div')), this.half(old, 'L', document.createElement('div')));
+      this.anim(lf, [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0)' }], 900, () => { lf.remove(); under.remove(); });
+    }
+  },
+  /* ---------- the cover: closed when the book opens and at the end; it swings open as the reading starts ---------- */
+  coverEl() {
+    const c = document.createElement('div'); c.className = 'bcover'; c.setAttribute('role', 'button'); c.tabIndex = 0;
+    c.setAttribute('aria-label', `Open ${book.title}`);
+    c.innerHTML = `${book.cover ? `<img src="${esc(coverFor(book))}" alt="">` : ''}<b>${esc(book.title)}</b><div class="orn">· · ·</div>
+      <i>${esc(book.author)}</i><small>${L.closed ? 'The End' : book.reader ? 'Read by ' + esc(book.reader) : 'LibriVox'}</small>
+      ${L.closed ? '' : '<span class="tap">Press play, or tap to open</span>'}`;
+    c.onclick = e => { e.stopPropagation(); if (L.closed) { L.closed = false; $('playBtn').click(); } else lay.open(); };
+    return c;
+  },
+  showCover() {
+    L.cover = true; const g = L.geo;
+    if (g.kind === 'pages') { g.pv.appendChild(this.coverEl()); return; }
+    g.bk.classList.add('closed'); g.bk.style.transform = `translateX(${-g.PW / 2}px)`;
+    const lf = this.leaf(this.coverEl(), document.createElement('div')); lf.classList.add('shut'); lf.style.pointerEvents = 'auto';
+  },
+  open() {
+    if (!L.cover || !L.turns) { L.cover = false; return; }
+    L.cover = false; L.closed = false; const g = L.geo;
+    if (g.kind === 'pages') {
+      const c = g.pv.querySelector('.bcover'); if (!c) return;
+      this.anim(c, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-180deg)' }], 1100, () => c.remove());
+      return;
+    }
+    const lf = g.bk.querySelector('.leaf.shut'); if (!lf) return;
+    lf.classList.remove('shut'); lf.style.pointerEvents = 'none';
+    g.bk.classList.remove('closed'); const under = document.createElement('div');   // the left half shows only once the cover lands
+    under.className = 'half'; under.style.cssText = 'left:0;background:var(--bg);z-index:4'; g.bk.appendChild(under);
+    const back = lf.querySelector('.face.back'); const nu = this.snap(); if (nu) this.half(nu, 'L', back);
+    this.anim(g.bk, [{ transform: `translateX(${-g.PW / 2}px)` }, { transform: 'none' }], 1200, () => { g.bk.style.transform = ''; });
+    this.anim(lf, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-180deg)' }], 1200, () => { lf.remove(); under.remove(); });
+  },
+  close() {
+    if (!L.turns || L.cover) return;
+    L.cover = true; L.closed = true; const g = L.geo;
+    if (g.kind === 'pages') { const c = this.coverEl(); g.pv.appendChild(c); this.anim(c, [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0)' }], 1100, () => {}); return; }
+    const old = this.snap(), lf = this.leaf(this.coverEl(), old ? this.half(old, 'L', document.createElement('div')) : document.createElement('div'));
+    lf.classList.add('shut');
+    g.bk.classList.add('closed');
+    this.anim(lf, [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0)' }], 1300, () => {
+      lf.style.pointerEvents = 'auto';
+      this.anim(g.bk, [{ transform: 'none' }, { transform: `translateX(${-g.PW / 2}px)` }], 900, () => {});
+    });
+  },
+  // tap or swipe at the edges: the voice moves to the first word of that page
+  turn(d) {
+    if (!L.turns || !L.P) return;
+    if (L.cover) { if (!L.closed) this.open(); return; }
+    const s = L.shown + d;
+    if (s < 0) { const S = sections[curSec]; if (S && S.first > 0) { L.fxNext = true; chain.seek(cueStart(S.first - 1) + 0.01); } return; }
+    if (s >= this.spreads()) { const n = sections[curSec + 1]; if (n) { L.fxNext = true; chain.seek(n.start + 0.01); } return; }
+    const k = L.P.start[this.firstCol(s)];
+    if (k == null || k >= WT.length) return;
+    L.fxNext = true; chain.seek(WT[k] + 0.01);
+  },
+};
+// tap the outer fifth of a page, or swipe, to turn it; the footer switches between time left and percent
+stage.addEventListener('click', e => {
+  if (e.target.closest('.tl')) { store.set('foot', store.get('foot') === 'pct' ? 'time' : 'pct'); L.foot = ''; lay.footer(); return; }
+  if (e.target.closest('.plate[data-fk]')) { openFig(+e.target.closest('.plate').dataset.fk); return; }
+  if (L.mode === 'word') { $('playBtn').click(); return; }
+  if (!L.turns || e.target.closest('.fref')) return;
+  const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (x < 0.2 || x > 0.8) { e.stopPropagation(); lay.turn(x < 0.2 ? -1 : 1); }
+}, true);
+stage.addEventListener('pointerdown', e => { L.swipe = [e.clientX, e.clientY, Date.now()]; });
+stage.addEventListener('pointerup', e => {
+  const s = L.swipe; L.swipe = null; if (!s || !L.turns) return;
+  const dx = e.clientX - s[0], dy = e.clientY - s[1];
+  if (Math.abs(dx) > 50 && Math.abs(dy) < 60 && Date.now() - s[2] < 700) { lay.turn(dx < 0 ? 1 : -1); heldAt = Date.now(); }
+});
+let resizeT = 0, lastSize = '';
+addEventListener('resize', () => {
+  const sz = innerWidth + 'x' + innerHeight; if (sz === lastSize) return; lastSize = sz;
+  clearTimeout(resizeT); resizeT = setTimeout(() => { if (book) lay.setup(); }, 200);
+});
+document.fonts?.ready.then(() => { if (book && L.turns) lay.setup(); });
 
 /* ================= routing ================= */
 function route() {

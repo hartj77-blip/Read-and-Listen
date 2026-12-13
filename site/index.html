@@ -91,6 +91,8 @@
     <div id="chprog" aria-hidden="true"></div>
   </header>
   <main id="page"></main>
+  <div id="stage" hidden></div>
+  <aside id="figPane" hidden aria-label="Figure for this passage"></aside>
   <button id="followBtn" hidden>Back to the voice ↓</button>
   <button id="figCard" hidden aria-label="Open this figure"><img alt=""><span></span></button>
   <footer class="bar player">
@@ -130,14 +132,21 @@
 <div id="pop" role="menu"></div>
 <div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options"><h2>Reading</h2>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
-  <div class="opt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="page">Page</button></div></div>
-  <div class="opt"><span>Light</span><div class="seg" data-k="theme"><button data-v="auto">Auto</button><button data-v="candle">Candle</button><button data-v="day">Daylight</button><button data-v="night">Night</button></div></div>
+  <div class="opt"><span>Layout</span><div class="seg" data-k="lay"><button data-v="scroll">Scroll</button><button data-v="pages">Pages</button><button data-v="book">Book</button><button data-v="lines">Lines</button><button data-v="word">Word</button></div></div>
+  <div class="opt" id="turnOpt"><span>Page turn</span><div class="seg" data-k="turn"><button data-v="flip">Flip</button><button data-v="slide">Slide</button><button data-v="fade">Fade</button><button data-v="eink">E-ink</button><button data-v="none">None</button></div></div>
+  <div class="opt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="marker">Marker</button><button data-v="spot">Spotlight</button><button data-v="page">Page</button></div></div>
+  <div class="opt"><span>Light</span><div class="seg" data-k="theme"><button data-v="auto">Auto</button><button data-v="candle">Candle</button><button data-v="day">Daylight</button><button data-v="night">Night</button><button data-v="eink">E-ink</button></div></div>
   <div class="opt"><span>Typeface</span><div class="seg" data-k="font"><button data-v="literata" class="ff-l">Literata</button><button data-v="garamond" class="ff-g">Garamond</button><button data-v="atkinson" class="ff-a">Atkinson</button></div></div>
   <div class="opt"><span>Spacing</span><div class="seg" data-k="lh"><button data-v="1.45">Snug</button><button data-v="1.65">Normal</button><button data-v="1.9">Airy</button></div></div>
   <div class="opt"><span>Width</span><div class="seg" data-k="width"><button data-v="26">Narrow</button><button data-v="32">Medium</button><button data-v="40">Wide</button></div></div>
   <div class="opt"><span>LibriVox intros</span><div class="seg" data-k="skip"><button data-v="on">Skip</button><button data-v="off">Play</button></div></div>
+  <p class="note">Layout: Scroll is one long column that follows the voice. Pages turn by themselves as the voice
+    reaches the next one; tap or swipe at the edges to go back or ahead and the voice follows. Book shows two pages on
+    a wide screen (one on a phone), with the cover opening as the reading starts. Lines rolls the line being read to the
+    middle; Word shows one word at a time. Books with figures show the figure for each passage beside the text.</p>
   <p class="note">Live writes each word as it's spoken and dims what's been read. Highlight shows the whole chapter
-    with the read part brighter. Page shows plain text and marks only the current sentence.
+    with the read part brighter. Marker strokes under each word as it's read. Spotlight lights only the sentence being
+    read. Page shows plain text and marks only the current sentence.
     LibriVox intros: Skip jumps over the spoken “This is a LibriVox recording…” lines at the start and end of each file.
     Tap a sentence to hear it from there; press and hold one to bookmark it, copy it, or look up a word.
     “Back to the voice” returns you after scrolling.</p>
