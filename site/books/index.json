@@ -1015,6 +1015,22 @@
   "added": 1796919145
  },
  {
+  "id": "hard_times_dickens_0709_librivox",
+  "title": "Hard Times",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 39294.33,
+  "match": 0.929,
+  "gutenberg": 786,
+  "item": "hard_times_dickens_0709_librivox",
+  "lang": "en",
+  "genres": [
+   "Humour"
+  ],
+  "chapters": 37,
+  "added": 1797141036
+ },
+ {
   "id": "heart_of_darkness",
   "title": "Heart of Darkness",
   "author": "Joseph Conrad",
