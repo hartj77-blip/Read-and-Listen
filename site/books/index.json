@@ -4154,6 +4154,20 @@
   "added": 1797052473
  },
  {
+  "id": "juliuscaesar_1002_librivox",
+  "title": "The Tragedy of Julius Caesar",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8974.11,
+  "match": 0.87,
+  "gutenberg": 1785,
+  "item": "juliuscaesar_1002_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 19,
+  "added": 1797139276
+ },
+ {
   "id": "macbeth_0810_librivox",
   "title": "The Tragedy of Macbeth",
   "author": "William Shakespeare",
