@@ -1419,6 +1419,20 @@
   "added": 1797141610
  },
  {
+  "id": "leviathan_3_4_0812_librivox",
+  "title": "Leviathan, or The Matter, Forme and Power of a Common Wealth Ecclesiasticall and Civil, Books III and IV",
+  "author": "Thomas Hobbes",
+  "reader": "",
+  "duration": 39270.9,
+  "match": 0.873,
+  "gutenberg": 3207,
+  "item": "leviathan_3_4_0812_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 256,
+  "added": 1797142406
+ },
+ {
   "id": "life_mississippi_jg_librivox",
   "title": "Life on the Mississippi",
   "author": "Mark Twain",
