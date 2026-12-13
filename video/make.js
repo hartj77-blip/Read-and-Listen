@@ -29,7 +29,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, spawnSync, execFileSync } = require('child_process');
 
 const { drawScene, SCENE_INSET, FOOTAGE, SCENES } = require('./scenes.js');
-const { openBook } = require('./book.js');
+const { openBook, coverHtml } = require('./book.js');
 const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 'site');
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
@@ -478,6 +478,12 @@ function titleHtml(B, v) {
     ${N.illustrator && !N.same ? `<p>Pictures by <b>${esc(N.illustrator)}</b></p>` : ''}
     ${r ? `<p>Read by <b>${esc(r)}</b></p>` : ''}</div>`;
 }
+// the book look's title card: the same facts as titleHtml, on a cloth cover with gold lettering
+function bookCover(B, v) {
+  const N = names(B), pic = v.chapter ? picFor(B, v.picAt) || B.cover : B.cover;
+  return coverHtml({ title: N.title, author: N.author, illustrator: N.illustrator, same: N.same, reader: v.readers.join(', '),
+    chapter: v.chapter, n: v.n, pic: pic ? `books/${encodeURIComponent(B.book.id)}/${pic}` : null });
+}
 function endHtml(B, v) {
   const N = names(B), r = v.readers.join(', ') || 'a LibriVox volunteer';
   return `<h1>${v.chapter && !v.last ? `End of Chapter ${v.n}` : 'The End'}</h1>
@@ -610,14 +616,14 @@ async function record(browser, base, B, v, o, file) {
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...under, '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'png', '-i', '-',
     ...mix, '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-pix_fmt', 'yuv420p', '-r', String(o.fps), file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg (frames) failed')) : ok()));
-  const title = titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
+  const book = o.look === 'book', title = book ? bookCover(B, v) : titleHtml(B, v), end = endHtml(B, v), t0 = Date.now();
   for (let f = 0; f < n; f++) {
     const now = from + f / o.fps;
     const a = audioAt(v, now, o.rate);
     // title card until the reading starts (a slow push in on the picture), fading into the reader; end card fading in
     let card = null, op = 0, cls = '';
-    if (now < v.titleEnd) { card = title; op = Math.min(1, (v.titleEnd - now) / 0.7); }
-    else if (now >= v.endStart) { card = end; cls = 'end'; op = Math.min(1, (now - v.endStart) / 0.8); }
+    if (now < v.titleEnd) { card = title; cls = book ? 'cover' : ''; op = Math.min(1, (v.titleEnd - now) / 0.7); }
+    else if (now >= v.endStart) { card = end; cls = book ? 'end cover' : 'end'; op = Math.min(1, (now - v.endStart) / 0.8); }
     const lit = now < v.titleEnd ? 1 : 2 + Math.min(7, Math.floor(8 * (now - v.titleEnd) / Math.max(1, v.endStart - v.titleEnd)));
     await page.evaluate(([a, now, card, cls, op, z, lit]) => { window.__card(card, cls, op, z); return window.__step(a, now, lit); },
       [Math.min(a, v.a1 - 0.05), now, card, cls, op, 1 + 0.04 * Math.min(1, now / Math.max(1, v.titleEnd)), lit]);

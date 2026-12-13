@@ -181,6 +181,50 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
 .shade{position:absolute;inset:0;background:#000;opacity:0}
 #vcard{--kbg:#f8f1e1}`;
 
+/* ---------- the title card, styled like a cloth-bound book: green cloth, gold foil, a red ribbon bookmark ---------- */
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function coverHtml(d) {
+  const title = esc(d.title).replace(/^(The Tale of|The Story of|The) (.+)$/i, (m, a, b) => `${a}<br>${b}`);
+  return `${d.pic ? `<div class="vpic"><img src="${esc(d.pic)}" alt=""></div><div class="cfade"></div>` : ''}
+    <div class="crule"></div><div class="crule2"></div>
+    <div class="ribbon"></div>
+    <div class="ctx">${d.chapter ? `<p class="cch">Chapter ${d.n}</p>` : ''}
+      <h1>${d.chapter ? esc(d.chapter) : title}</h1>
+      ${d.chapter ? `<p class="cfrom">from ${esc(d.title)}</p>` : ''}
+      <div class="corn">❦</div>
+      <p class="cby">${esc(d.author)}</p>
+      ${d.illustrator && !d.same ? `<p class="csm">Pictures by ${esc(d.illustrator)}</p>` : ''}
+      ${d.reader ? `<p class="csm">Read by ${esc(d.reader)}</p>` : ''}</div>`;
+}
+const CLOTH = 'background-color:#2f5a45;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),' +
+  'repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)';
+const COVER_CSS = `
+#vcard.cover{display:block;padding:0;${CLOTH};color:#e6c67e;font-family:'EB Garamond',Georgia,serif;text-align:center}
+#vcard.cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 40% 45%,rgba(255,255,255,.06),rgba(0,0,0,.3) 100%)}
+#vcard.cover .vpic{position:absolute;right:0;top:0;width:1080px;height:1080px;max-width:none;max-height:none;overflow:hidden;display:block}
+#vcard.cover .vpic img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 40%;border-radius:0;box-shadow:none;transform-origin:60% 45%}
+#vcard.cover .cfade{position:absolute;right:740px;top:0;width:340px;height:1080px;background:linear-gradient(90deg,#2f5a45,rgba(47,90,69,0))}
+#vcard.cover .crule{position:absolute;inset:44px;border:3px solid rgba(230,198,126,.75);border-radius:6px;z-index:1}
+#vcard.cover .crule2{position:absolute;inset:60px;border:1.5px solid rgba(230,198,126,.45);border-radius:4px;z-index:1}
+#vcard.cover .ctx{position:absolute;left:90px;top:0;bottom:0;width:820px;display:flex;flex-direction:column;justify-content:center;z-index:2}
+#vcard.cover h1{font:500 124px/1.02 'EB Garamond',Georgia,serif;margin:0;color:#e6c67e}
+#vcard.cover h1,#vcard.cover p,#vcard.cover .corn{text-shadow:0 2px 0 rgba(0,0,0,.45),0 -1px 0 rgba(255,240,200,.25)}
+#vcard.cover .corn{font:34px Georgia,serif;margin:34px 0 28px;letter-spacing:.8em;padding-left:.8em}
+#vcard.cover p{margin:0;color:#e6c67e}
+#vcard.cover .cby{font:italic 54px 'EB Garamond',Georgia,serif}
+#vcard.cover .csm{font:30px 'EB Garamond',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;margin-top:16px;opacity:.88}
+#vcard.cover .cch{font:34px 'EB Garamond',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;margin-bottom:18px}
+#vcard.cover .cfrom{font:italic 40px 'EB Garamond',Georgia,serif;margin-top:20px}
+/* a red cloth ribbon hanging from the top edge, with a forked end */
+#vcard.cover .ribbon{position:absolute;left:104px;top:-10px;width:58px;height:330px;z-index:3;
+  background-color:#a8202b;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),
+  linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.1) 35%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.3));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);filter:drop-shadow(4px 6px 6px rgba(0,0,0,.45))}
+#vcard.cover.end{display:flex}
+#vcard.cover.end h1{font-size:120px}
+#vcard.cover.end dt{color:#cdb57a}#vcard.cover.end dd{color:#e6c67e}
+#vcard.cover.end .vdim{color:#cdb57a}`;
+
 async function openBook(browser, base, B, o, cardCss) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.log('[video] page error:', e.message));
@@ -190,7 +234,7 @@ async function openBook(browser, base, B, o, cardCss) {
     </head><body></body></html>`, { waitUntil: 'networkidle' });
   const pages = bookPages(B);
   const dir = `books/${encodeURIComponent(B.book.id)}/`;
-  await page.evaluate(bookShim, { pages, turns: turns(pages), base: dir, css: BOOK_CSS + cardCss });
+  await page.evaluate(bookShim, { pages, turns: turns(pages), base: dir, css: BOOK_CSS + cardCss + COVER_CSS });
   // every picture and typeface ready before the first frame, so nothing pops in late
   await page.evaluate(async srcs => {
     await Promise.all(['400 40px "EB Garamond"', '500 40px "EB Garamond"', '400 40px Andika', '700 40px Andika'].map(f => document.fonts.load(f).catch(() => {})));
@@ -200,4 +244,4 @@ async function openBook(browser, base, B, o, cardCss) {
   return page;
 }
 
-module.exports = { bookPages, turns, openBook };
+module.exports = { bookPages, turns, openBook, coverHtml };
