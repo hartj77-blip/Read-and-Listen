@@ -89,7 +89,7 @@ function bookShim(data) {
   outside.style.cssText = data.cloth;
   const insideImg = $('img', '', inside);
   outside.innerHTML = `<div class="crule"></div><div class="crule2"></div><div class="ribbon"></div><div class="ctitle">${data.titleHtml || ''}</div>`;
-  window.__closeAt = Infinity;
+  window.__closeAt = Infinity; window.__openAt = -Infinity;
   const src = p => p ? base + p : '';
   // the words of page k into a text box; returns the word elements. The type shrinks until the page holds them.
   function fill(box, k) {
@@ -153,18 +153,21 @@ function bookShim(data) {
       shade.style.opacity = (0.22 * Math.sin(Math.PI * q)).toFixed(3);
       lift.style.opacity = (0.35 * Math.sin(Math.PI * q)).toFixed(3);
     } else { leaf.style.display = 'none'; lift.style.opacity = 0; }
-    // the book closes: the left side, picture and all, swings over the spine and lands as the cover on the right
-    const cp = (now ?? 0) - window.__closeAt;
-    if (cp >= 0) {
+    // the cover: at the start the closed book opens, the cover swinging over to the left onto the first picture; at the end
+    // it closes again, the left side swinging back over the spine. open = 0 is shut (the cover on the right), 1 is open.
+    const t = now ?? 0, cp = t - window.__closeAt, op = t - window.__openAt;
+    let open = null;
+    if (cp >= 0) open = 1 - ease(Math.min(1, cp / data.close));
+    else if (op < data.close) open = op <= 0 ? 0 : ease(op / data.close);
+    if (open !== null) {
       if (insideImg.getAttribute('src') !== leftImg.getAttribute('src') && leftImg.getAttribute('src')) insideImg.setAttribute('src', leftImg.getAttribute('src'));
-      const q = ease(Math.min(1, cp / data.close));
       closer.style.display = 'block';
-      closer.style.transform = `rotateY(${(-180 + 180 * q).toFixed(2)}deg)`;
-      inside.style.visibility = q < 0.5 ? 'visible' : 'hidden'; outside.style.visibility = q < 0.5 ? 'hidden' : 'visible';
-      paint(words, flat(under), Infinity, true);
+      closer.style.transform = `rotateY(${(-180 * open).toFixed(2)}deg)`;
+      inside.style.visibility = open >= 0.5 ? 'visible' : 'hidden'; outside.style.visibility = open >= 0.5 ? 'hidden' : 'visible';
+      if (cp >= 0) paint(words, flat(under), Infinity, true);
       left.style.visibility = 'hidden'; leftImg.style.visibility = 'hidden';
-      lift.style.opacity = (0.35 * Math.sin(Math.PI * q)).toFixed(3);
-      book.classList.toggle('closing', q >= 0.5);     // the left half of the board goes once the pages have lifted off it
+      lift.style.opacity = (0.35 * Math.sin(Math.PI * open)).toFixed(3);
+      book.classList.toggle('closing', open < 0.5);     // the left half of the board shows only while pages lie on it
     } else { closer.style.display = 'none'; left.style.visibility = 'visible'; book.classList.remove('closing'); }
     await Promise.all([...document.images].map(i => !i.getAttribute('src') || i.complete ? 0 : i.decode().catch(() => {})));
   };

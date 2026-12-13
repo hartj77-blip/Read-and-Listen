@@ -627,13 +627,15 @@ async function record(browser, base, B, v, o, file) {
   const book = o.look === 'book', title = book ? bookCover(B, v) : titleHtml(B, v), end = book ? bookEnd(B, v) : endHtml(B, v), t0 = Date.now();
   // the book look closes the book first, then its cover fills the frame as the end card
   const endAt = book ? v.endStart + CLOSE + 0.5 : v.endStart;
-  if (book) await page.evaluate(t => { window.__closeAt = t; }, v.endStart);
+  // and opens it at the start: the title card fades into the closed book, whose cover opens just as the reading starts
+  const openAt = book ? Math.max(0.8, v.titleEnd - CLOSE) : v.titleEnd;
+  if (book) await page.evaluate(([c, o]) => { window.__closeAt = c; window.__openAt = o; }, [v.endStart, openAt]);
   for (let f = 0; f < n; f++) {
     const now = from + f / o.fps;
     const a = audioAt(v, now, o.rate);
     // title card until the reading starts (a slow push in on the picture), fading into the reader; end card fading in
     let card = null, op = 0, cls = '';
-    if (now < v.titleEnd) { card = title; cls = book ? 'cover' : ''; op = Math.min(1, (v.titleEnd - now) / 0.7); }
+    if (now < (book ? openAt : v.titleEnd)) { card = title; cls = book ? 'cover' : ''; op = book ? Math.min(1, (openAt - now) / 0.6) : Math.min(1, (v.titleEnd - now) / 0.7); }
     else if (now >= endAt) { card = end; cls = book ? 'cover' : 'end'; op = Math.min(1, (now - endAt) / 0.8); }
     const lit = now < v.titleEnd ? 1 : 2 + Math.min(7, Math.floor(8 * (now - v.titleEnd) / Math.max(1, v.endStart - v.titleEnd)));
     await page.evaluate(([a, now, card, cls, op, z, lit]) => { window.__card(card, cls, op, z); return window.__step(a, now, lit); },

@@ -139,7 +139,7 @@ node make.js peter_rabbit_potter --look book            # the open-book look (be
   dark table, the picture on the left page and the words on the right. The whole page is printed faintly; each word inks
   in as it is read, with a yellow marker under the word being read. Between pages the right-hand page swings over on its
   spine, with the next picture on its back, in the pause the reader leaves there. A new page starts at every picture and
-  chapter, and holds at most 48 words. At the end the book closes, the left side swinging over onto its cloth cover. The title and end cards look like a cloth-bound book: green cloth, gold lettering
+  chapter, and holds at most 48 words. The video fades from the title card into the closed book, whose cover swings open onto the first page as the reading starts; at the end the book closes again. The title and end cards look like a cloth-bound book: green cloth, gold lettering
   inside a gold border, the cover picture on the left with soft edges, and a red ribbon bookmark. The files are named `<id>-book.mp4` and so on, next to the kids-reader video.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
