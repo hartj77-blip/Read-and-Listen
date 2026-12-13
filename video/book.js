@@ -11,6 +11,7 @@ const W = 1920, H = 1080;   // the book fills the frame but for a thin edge of t
 const MAX_WORDS = 48;      // a page holds at most this many words; a longer run is split at a sentence end, else a comma
 const TURN = 1.2;          // seconds a page takes to turn when the reader leaves time for it
 const MIN_TURN = 0.7;
+const CLOSE = 1.4;          // seconds the book takes to close at the end
 
 /* ---------- pages: a new one at every picture and every chapter, and when a page is full ---------- */
 function bookPages(B) {
@@ -82,6 +83,13 @@ function bookShim(data) {
   const front = $('div', 'face front', leaf), back = $('div', 'face back', leaf);
   const ftext = $('div', 'tx', front), fnum = $('div', 'num', front), shade = $('div', 'shade', front);
   const backImg = $('img', '', back);
+  // the closing at the end: the left-hand side swings over onto the right, showing the cloth cover
+  const closer = $('div', 'leaf closer', book);
+  const inside = $('div', 'face cin', closer), outside = $('div', 'face cout', closer);
+  outside.style.cssText = data.cloth;
+  const insideImg = $('img', '', inside);
+  outside.innerHTML = `<div class="crule"></div><div class="crule2"></div><div class="ribbon"></div><div class="ctitle">${data.titleHtml || ''}</div>`;
+  window.__closeAt = Infinity;
   const src = p => p ? base + p : '';
   // the words of page k into a text box; returns the word elements. The type shrinks until the page holds them.
   function fill(box, k) {
@@ -115,7 +123,7 @@ function bookShim(data) {
     });
   }
   const ease = p => p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
-  window.__step = async (a) => {
+  window.__step = async (a, now) => {
     // the page showing, and the turn under way if any
     let k = 0, turn = -1, p = 0;
     for (let j = 0; j < turns.length; j++) {
@@ -145,6 +153,19 @@ function bookShim(data) {
       shade.style.opacity = (0.22 * Math.sin(Math.PI * q)).toFixed(3);
       lift.style.opacity = (0.35 * Math.sin(Math.PI * q)).toFixed(3);
     } else { leaf.style.display = 'none'; lift.style.opacity = 0; }
+    // the book closes: the left side, picture and all, swings over the spine and lands as the cover on the right
+    const cp = (now ?? 0) - window.__closeAt;
+    if (cp >= 0) {
+      if (insideImg.getAttribute('src') !== leftImg.getAttribute('src') && leftImg.getAttribute('src')) insideImg.setAttribute('src', leftImg.getAttribute('src'));
+      const q = ease(Math.min(1, cp / data.close));
+      closer.style.display = 'block';
+      closer.style.transform = `rotateY(${(-180 + 180 * q).toFixed(2)}deg)`;
+      inside.style.visibility = q < 0.5 ? 'visible' : 'hidden'; outside.style.visibility = q < 0.5 ? 'hidden' : 'visible';
+      paint(words, flat(under), Infinity, true);
+      left.style.visibility = 'hidden'; leftImg.style.visibility = 'hidden';
+      lift.style.opacity = (0.35 * Math.sin(Math.PI * q)).toFixed(3);
+      book.classList.toggle('closing', q >= 0.5);     // the left half of the board goes once the pages have lifted off it
+    } else { closer.style.display = 'none'; left.style.visibility = 'visible'; book.classList.remove('closing'); }
     await Promise.all([...document.images].map(i => !i.getAttribute('src') || i.complete ? 0 : i.decode().catch(() => {})));
   };
   window.__card = (html, cls, opacity, zoom) => {
@@ -179,10 +200,34 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
 .front{left:0}
 .back{transform:rotateY(180deg);box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
 .shade{position:absolute;inset:0;background:#000;opacity:0}
+.closer{z-index:5}
+.bk.closing::before{left:892px}
+.cin{transform:rotateY(180deg);box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
+.cin img{max-width:700px;max-height:820px;min-width:400px;object-fit:contain;mix-blend-mode:multiply}
+.cout{border-radius:0 10px 10px 0;box-shadow:inset 18px 0 22px -10px rgba(0,0,0,.45)}
+.cout .crule{position:absolute;inset:30px;border:3px solid rgba(230,198,126,.75);border-radius:6px}
+.cout .crule2{position:absolute;inset:44px;border:1.5px solid rgba(230,198,126,.45);border-radius:4px}
+.bk .cout .ribbon{left:auto;right:90px;top:-6px}
+.cout .ctitle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  font:500 96px/1.02 'EB Garamond',Georgia,serif;color:#e6c67e;text-shadow:0 2px 0 rgba(0,0,0,.45)}
 #vcard{--kbg:#f8f1e1}`;
 
 /* ---------- the title card, styled like a cloth-bound book: green cloth, gold foil, a red ribbon bookmark ---------- */
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function endCoverHtml(d) {
+  return `${d.pic ? `<div class="vpic"><img src="${esc(d.pic)}" alt=""></div>` : ''}
+    <div class="crule"></div><div class="crule2"></div>
+    <div class="ribbon"></div>
+    <div class="ctx endtx"><h1>${esc(d.heading)}</h1>
+      <div class="corn">❦</div>
+      ${d.same ? `<p class="cby">Words and pictures by ${esc(d.author)}</p>` : `<p class="cby">by ${esc(d.author)}</p>`}
+      ${d.pictures && !d.same ? `<p class="csm">Pictures by ${esc(d.pictures)}</p>` : ''}
+      <p class="csm">Read by ${esc(d.reader)}</p>
+      <p class="cnote">Recorded for LibriVox, librivox.org. Thank you, volunteers!</p>
+      ${d.extra ? `<p class="cnote">${esc(d.extra)}</p>` : ''}
+      <p class="cnote">${esc(d.pd)}</p>
+      <p class="cnote">Read along at hartj77-blip.github.io/Read-and-Listen</p></div>`;
+}
 function coverHtml(d) {
   const title = esc(d.title).replace(/^(The Tale of|The Story of|The) (.+)$/i, (m, a, b) => `${a}<br>${b}`);
   return `${d.pic ? `<div class="vpic"><img src="${esc(d.pic)}" alt=""></div>` : ''}
@@ -215,10 +260,13 @@ const COVER_CSS = `
 #vcard.cover .cch{font:34px 'EB Garamond',Georgia,serif;letter-spacing:.3em;text-transform:uppercase;margin-bottom:18px}
 #vcard.cover .cfrom{font:italic 40px 'EB Garamond',Georgia,serif;margin-top:20px}
 /* a red cloth ribbon hanging from the top edge, with a forked end */
-#vcard.cover .ribbon{position:absolute;left:1772px;top:-10px;width:58px;height:330px;z-index:3;
+#vcard.cover .ribbon,.cout .ribbon{position:absolute;left:1772px;top:-10px;width:58px;height:330px;z-index:3;
   background-color:#a8202b;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),
   linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.1) 35%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.3));
   clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);filter:drop-shadow(4px 6px 6px rgba(0,0,0,.45))}
+#vcard.cover .endtx .cby{font-size:48px}
+#vcard.cover .cnote{font:26px 'EB Garamond',Georgia,serif;color:#cdb57a;margin-top:10px;text-shadow:none}
+#vcard.cover .cnote:first-of-type{margin-top:0}
 #vcard.cover.end{display:flex}
 #vcard.cover.end h1{font-size:120px}
 #vcard.cover.end dt{color:#cdb57a}#vcard.cover.end dd{color:#e6c67e}
@@ -233,7 +281,8 @@ async function openBook(browser, base, B, o, cardCss) {
     </head><body></body></html>`, { waitUntil: 'networkidle' });
   const pages = bookPages(B);
   const dir = `books/${encodeURIComponent(B.book.id)}/`;
-  await page.evaluate(bookShim, { pages, turns: turns(pages), base: dir, css: BOOK_CSS + cardCss + COVER_CSS });
+  const titleHtml = esc(B.book.title).replace(/^(The Tale of|The Story of|The) (.+)$/i, (m, a, b) => `${a}<br>${b}`);
+  await page.evaluate(bookShim, { pages, turns: turns(pages), base: dir, css: BOOK_CSS + cardCss + COVER_CSS, titleHtml, cloth: CLOTH, close: CLOSE });
   // every picture and typeface ready before the first frame, so nothing pops in late
   await page.evaluate(async srcs => {
     await Promise.all(['400 40px "EB Garamond"', '500 40px "EB Garamond"', '400 40px Andika', '700 40px Andika'].map(f => document.fonts.load(f).catch(() => {})));
@@ -243,4 +292,4 @@ async function openBook(browser, base, B, o, cardCss) {
   return page;
 }
 
-module.exports = { bookPages, turns, openBook, coverHtml };
+module.exports = { bookPages, turns, openBook, coverHtml, endCoverHtml, CLOSE };
