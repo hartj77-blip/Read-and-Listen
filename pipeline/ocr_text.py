@@ -5,7 +5,9 @@ A recipe (JSON, in pipeline/texts/) says where the text is and which part of it 
   { "url": "<archive.org _djvu.txt>",
     "start": {"re": "^EMBRYOLOGY\\.", "nth": 2},        # first line of the text (nth match, 1-based)
     "end":   {"re": "^SYNDESMOLOGY\\.", "nth": 2},      # first line after it
-    "figures": {"url": "https://.../Gray{n}.png", "have": [1, 2, ...]},   # which figure numbers have an image
+    "figures": {"base": "https://upload.wikimedia.org/wikipedia/commons/", "thumb_width": 250,
+                "files": {"1": ["Gray1.jpg", 360], ...},      # figure number -> file name and width
+                "captions": {"1": "Diagram of a cell.", ...}},  # optional: from pipeline/figure_captions.py
     "source": "Gray's Anatomy, 1918" }
 """
 import json
@@ -127,6 +129,7 @@ def ocr_blocks(recipe, work, get):
         if kind == 'cap':
             n, cap = t.split('\t', 1)
             captions.setdefault(int(n), cap)
+    captions.update({int(n): c for n, c in recipe['figures'].get('captions', {}).items()})   # Commons beats OCR
     blocks, placed, pending = [], set(), []
     for kind, t in items:
         if kind == 'cap':
