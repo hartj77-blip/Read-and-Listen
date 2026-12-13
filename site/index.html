@@ -97,6 +97,8 @@
   <button id="followBtn" hidden>Back to the voice ↓</button>
   <button id="figCard" hidden aria-label="Open this figure"><img alt=""><span></span></button>
   <footer class="bar player">
+    <div id="pTab"><button id="miniPlay" aria-label="Play">▶</button><button id="pToggle" aria-label="Hide the controls" aria-expanded="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <i class="sab" aria-hidden="true"></i>
     <div class="seekrow">
       <span id="tEl" class="time">0:00</span>
       <div class="seekwrap"><div id="ticks" aria-hidden="true"></div>
@@ -131,7 +133,8 @@
   <div id="figView"></div><div id="figGrid"></div></div>
 <div class="sheet" id="defSheet" role="dialog" aria-label="Definition"><div id="defBody"></div></div>
 <div id="pop" role="menu"></div>
-<div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options"><h2>Reading</h2>
+<div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options">
+  <div class="aahd"><button id="aaPlay" class="play" aria-label="Play">▶</button><h2>Reading</h2><button id="aaDone">Done</button></div>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
   <div class="opt"><span>Layout</span><div class="seg" data-k="lay"><button data-v="scroll">Scroll</button><button data-v="pages">Pages</button><button data-v="book">Book</button><button data-v="lines">Lines</button><button data-v="word">Word</button></div></div>
   <div class="opt" id="turnOpt"><span>Page turn</span><div class="seg" data-k="turn"><button data-v="flip">Flip</button><button data-v="slide">Slide</button><button data-v="fade">Fade</button><button data-v="eink">E-ink</button><button data-v="none">None</button></div></div>
@@ -150,6 +153,8 @@
     read. Page shows plain text and marks only the current sentence.
     LibriVox intros: Skip jumps over the spoken “This is a LibriVox recording…” lines at the start and end of each file.
     The ⤢ button (or F) fills the screen with the book; the controls come back when you touch the screen.
+    The small ⌄ tab above the controls lowers them out of the way, so more of the page shows; ⌃ raises them again.
+    This panel sits beside the book (under it on a phone) so you can watch each change as you make it.
     Tap a sentence to hear it from there; press and hold one to bookmark it, copy it, or look up a word.
     “Back to the voice” returns you after scrolling.</p>
   <p class="note" id="credits"></p>

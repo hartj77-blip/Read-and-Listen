@@ -37,6 +37,11 @@ page turns: Flip, Slide (the default), Fade, E-ink (a flash, as on an e-ink read
 highlight: Live, Highlight, Marker (a marker stroke under each word as it's read), Spotlight (only the sentence being
 read is lit) or Page. **Light** has Auto, Candle, Daylight, Night and E-ink (grey paper, black type, nothing moves).
 
+**Aa** opens beside the book on a wide screen and under it on a phone (with its own play button), so the page
+shows every change as you make it, even while the voice reads on; **Done** or **Aa** again closes it. The small
+⌄ tab on the top edge of the player lowers the controls out of the way, leaving a play button on the tab, and
+the page takes the room; ⌃ raises them again. The choice is kept per device.
+
 **Request limits** (the repository owner is exempt): LibriVox recordings only, at most 30 hours long,
 3 requests per person per 24 hours, and no new books once the books folder passes 900 MB.
 
