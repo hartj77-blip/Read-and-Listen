@@ -1369,6 +1369,23 @@
   "added": 1797046821
  },
  {
+  "id": "madame_bovary_0809_librivox",
+  "title": "Madame Bovary",
+  "author": "Gustave Flaubert",
+  "reader": "",
+  "duration": 46763.28,
+  "match": 0.937,
+  "gutenberg": 2413,
+  "item": "madame_bovary_0809_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance",
+   "Classics"
+  ],
+  "chapters": 36,
+  "added": 1797139429
+ },
+ {
   "id": "mansfield_park_librivox",
   "title": "Mansfield Park",
   "author": "Jane Austen",
