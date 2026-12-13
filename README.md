@@ -118,7 +118,6 @@ node make.js peter_rabbit_potter                     # → video/out/peter_rabbi
 node make.js peter_rabbit_potter --preview 10-40     # just seconds 10–40, to check the look
 node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long book
 node make.js peter_rabbit_potter --look book            # the open-book look (below)
-node make.js peter_rabbit_potter --look book --rate 0.75 --word-gap 0.18   # slower, a pause before every word
 ```
 
 - **Sync:** the reader is played in headless Chromium on a virtual clock. Every frame is taken at the exact
@@ -136,10 +135,6 @@ node make.js peter_rabbit_potter --look book --rate 0.75 --word-gap 0.18   # slo
   note) joins its neighbour. Title-page lines the reader skipped are left out.
 - **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
-- **Pauses between words** (`--word-gap 0.18`): a short quiet before every spoken word, so the voice reads word by
-  word for new readers. Each pause is cut at the quietest point near the word's start, with a 5 ms fade either side, and the
-  words on screen wait through it. It adds up: 0.18 s a word makes *The Tale of Peter Rabbit* at `--rate 0.75` about 9½
-  minutes instead of 7.
 - **Book look** (`--look book`, [`video/book.js`](video/book.js)): instead of the kids reader, an open picture book on a
   dark table, the picture on the left page and the words on the right. The whole page is printed faintly; each word inks
   in as it is read, with a yellow marker under the word being read. Between pages the right-hand page swings over on its
