@@ -99,7 +99,11 @@
   "gutenberg": 519,
   "item": "cswc_2020_2012_librivox",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Short stories",
+   "Christmas & holidays"
+  ],
   "chapters": 0,
   "added": 1797133082
  },
@@ -1348,7 +1352,10 @@
   "gutenberg": 1850,
   "item": "oldchristmas",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Christmas & holidays",
+   "Classics"
+  ],
   "chapters": 5,
   "added": 1797133162
  },
@@ -1652,6 +1659,7 @@
   "lang": "en",
   "genres": [
    "Short stories",
+   "Christmas & holidays",
    "Classics"
   ],
   "chapters": 6,
@@ -2056,7 +2064,10 @@
   "gutenberg": 678,
   "item": "cricket_hearth_rg_librivox",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Classics",
+   "Christmas & holidays"
+  ],
   "chapters": 3,
   "added": 1797133531
  },
@@ -2564,7 +2575,11 @@
   "gutenberg": 520,
   "item": "life_of_claus_librivox",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Fantasy",
+   "Christmas & holidays"
+  ],
   "chapters": 22,
   "added": 1797133317
  },
@@ -3298,7 +3313,10 @@
   "item": "thetaleofpeterrabbitandothers_2008_librivox",
   "cover": "img/03.jpg",
   "lang": "en",
-  "genres": [],
+  "genres": [
+   "Children's",
+   "Christmas & holidays"
+  ],
   "chapters": 2,
   "added": 1797132905
  },
