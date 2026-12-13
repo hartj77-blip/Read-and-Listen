@@ -1405,6 +1405,20 @@
   "added": 1797139859
  },
  {
+  "id": "les_mis_vol02_0906_librivox",
+  "title": "Les Misérables, Vol. 2",
+  "author": "Victor Hugo",
+  "reader": "Librivox Volunteers",
+  "duration": 46510.42,
+  "match": 0.923,
+  "gutenberg": 135,
+  "item": "les_mis_vol02_0906_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 76,
+  "added": 1797142466
+ },
+ {
   "id": "lesmis3_0911_0911",
   "title": "Les Misérables, Vol. 3",
   "author": "Victor Hugo",
