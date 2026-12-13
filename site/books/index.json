@@ -4386,6 +4386,22 @@
   "added": 1796916241
  },
  {
+  "id": "12yearsaslave_1303_librivox",
+  "title": "Twelve Years a Slave",
+  "author": "Solomon Northup",
+  "reader": "Rob Marland",
+  "duration": 29094.95,
+  "match": 0.963,
+  "gutenberg": 45631,
+  "item": "12yearsaslave_1303_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 26,
+  "added": 1797138995
+ },
+ {
   "id": "20000_leagues_under_the_seas_librivox",
   "title": "Twenty Thousand Leagues Under the Sea",
   "author": "Jules Verne",
