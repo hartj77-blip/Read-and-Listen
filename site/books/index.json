@@ -1037,6 +1037,20 @@
   "added": 1797048289
  },
  {
+  "id": "house_sevengables_mfs_0904_librivox",
+  "title": "House of the Seven Gables",
+  "author": "Nathaniel Hawthorne",
+  "reader": "Mark F. Smith",
+  "duration": 44431.54,
+  "match": 0.951,
+  "gutenberg": 77,
+  "item": "house_sevengables_mfs_0904_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 23,
+  "added": 1797139939
+ },
+ {
   "id": "howtoliveon24hoursaday_1504_librivox",
   "title": "How to Live on 24 Hours a Day",
   "author": "Arnold Bennett",
