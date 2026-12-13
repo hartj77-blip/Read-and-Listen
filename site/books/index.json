@@ -1525,6 +1525,22 @@
   "added": 1796917998
  },
  {
+  "id": "peterpan_kensingtongardens-0908_librivox",
+  "title": "Peter Pan in Kensington Gardens",
+  "author": "J. M. Barrie",
+  "reader": "Peter Eastman",
+  "duration": 8703.63,
+  "match": 0.945,
+  "gutenberg": 26998,
+  "item": "peterpan_kensingtongardens-0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 21,
+  "added": 1797136271
+ },
+ {
   "id": "pollyanna-1_pc_librivox",
   "title": "Pollyanna",
   "author": "Eleanor H. Porter",
