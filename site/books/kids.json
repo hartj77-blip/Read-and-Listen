@@ -22,5 +22,17 @@
  {"id": "sleepyhollow_1206_librivox", "age": "8-12"},
  {"id": "happyprinceothertales_1705_librivox", "age": "8-12"},
  {"id": "feast_of_lights_lkp", "age": "8-12"},
- {"id": "tailor_of_gloucester_potter", "age": "4-8", "cover": "img/03.jpg"}
+ {"id": "tailor_of_gloucester_potter", "age": "4-8", "cover": "img/03.jpg"},
+ {"id": "miss_moppet_potter", "age": "baby"},
+ {"id": "tom_kitten_potter", "age": "4-8"},
+ {"id": "flopsy_bunnies_potter", "age": "4-8"},
+ {"id": "tiggy_winkle_potter", "age": "4-8"},
+ {"id": "ginger_pickles_potter", "age": "4-8"},
+ {"id": "timmy_tiptoes_potter", "age": "4-8"},
+ {"id": "pie_patty_pan_potter", "age": "4-8"},
+ {"id": "mr_tod_potter", "age": "8-12"},
+ {"id": "golden_goose_librivox", "age": "4-8"},
+ {"id": "babys_own_aesop_librivox", "age": "4-8"},
+ {"id": "aesopforchildren_1308_librivox", "age": "4-8"},
+ {"id": "childs_garden_verses_librivox", "age": "4-8"}
 ]

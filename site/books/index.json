@@ -55,6 +55,21 @@
   "added": 1796917046
  },
  {
+  "id": "childs_garden_verses_librivox",
+  "title": "A Child's Garden of Verses",
+  "author": "Robert Louis Stevenson",
+  "reader": "Arctura",
+  "duration": 4551.76,
+  "match": 0.8,
+  "gutenberg": 19722,
+  "item": "childs_garden_verses_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 25,
+  "added": 1797138298
+ },
+ {
   "id": "christmascarol_librivox",
   "title": "A Christmas Carol",
   "author": "Charles Dickens",
@@ -395,6 +410,21 @@
   ],
   "chapters": 8,
   "added": 1796919479
+ },
+ {
+  "id": "babys_own_aesop_librivox",
+  "title": "Babys Own Aesop",
+  "author": "Walter Crane",
+  "reader": "Denny Sayers",
+  "duration": 2535.55,
+  "match": 0.954,
+  "gutenberg": 25433,
+  "item": "babys_own_aesop_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 64,
+  "added": 1797138608
  },
  {
   "id": "beowulf_te_librivox",
@@ -2422,6 +2452,21 @@
   "added": 1796917767
  },
  {
+  "id": "golden_goose_librivox",
+  "title": "The Golden Goose Book",
+  "author": "L. Leslie Brooke",
+  "reader": "",
+  "duration": 1879.33,
+  "match": 0.978,
+  "gutenberg": 15661,
+  "item": "golden_goose_librivox",
+  "cover": "img/01.png",
+  "lang": "en",
+  "genres": [],
+  "chapters": 8,
+  "added": 1797138426
+ },
+ {
   "id": "greatgatsby_2101_librivox",
   "title": "The Great Gatsby",
   "author": "F. Scott Fitzgerald",
@@ -3377,6 +3422,21 @@
   "added": 1796665028
  },
  {
+  "id": "miss_moppet_potter",
+  "title": "The Story of Miss Moppet",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 100.57,
+  "match": 0.885,
+  "gutenberg": 14848,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137769
+ },
+ {
   "id": "story_keller_librivox",
   "title": "The Story of My Life",
   "author": "Helen Keller",
@@ -3514,6 +3574,21 @@
   "added": 1796658074
  },
  {
+  "id": "ginger_pickles_potter",
+  "title": "The Tale of Ginger and Pickles",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 615.24,
+  "match": 0.886,
+  "gutenberg": 14877,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.png",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797137905
+ },
+ {
   "id": "jemima_puddleduck_potter",
   "title": "The Tale of Jemima Puddle-Duck",
   "author": "Beatrix Potter",
@@ -3548,6 +3623,36 @@
   "added": 1796658101
  },
  {
+  "id": "mr_tod_potter",
+  "title": "The Tale of Mr. Tod",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 1691.48,
+  "match": 0.96,
+  "gutenberg": 19805,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137870
+ },
+ {
+  "id": "tiggy_winkle_potter",
+  "title": "The Tale of Mrs. Tiggy-Winkle",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 654.05,
+  "match": 0.885,
+  "gutenberg": 15137,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137675
+ },
+ {
   "id": "peter_rabbit_potter",
   "title": "The Tale of Peter Rabbit",
   "author": "Beatrix Potter",
@@ -3580,6 +3685,66 @@
   ],
   "chapters": 1,
   "added": 1796658060
+ },
+ {
+  "id": "flopsy_bunnies_potter",
+  "title": "The Tale of the Flopsy Bunnies",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 566.02,
+  "match": 0.925,
+  "gutenberg": 14220,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137634
+ },
+ {
+  "id": "pie_patty_pan_potter",
+  "title": "The Tale of the Pie and the Patty-Pan",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 1076.09,
+  "match": 0.93,
+  "gutenberg": 15234,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797138015
+ },
+ {
+  "id": "timmy_tiptoes_potter",
+  "title": "The Tale of Timmy Tiptoes",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 630.26,
+  "match": 0.944,
+  "gutenberg": 14797,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137943
+ },
+ {
+  "id": "tom_kitten_potter",
+  "title": "The Tale of Tom Kitten",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 258.56,
+  "match": 0.933,
+  "gutenberg": 14837,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/01.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797137599
  },
  {
   "id": "wildfell_hall_0712_librivox",

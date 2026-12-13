@@ -230,6 +230,18 @@
   "life_of_claus_librivox": ["Children's", "Fantasy", "Christmas & holidays"],
   "short_christmas_stories_jv_2012_librivox": ["Short stories", "Christmas & holidays", "Classics"],
   "cricket_hearth_rg_librivox": ["Classics", "Christmas & holidays"],
-  "kidnapped_santa_claus_baum": ["Children's", "Short stories", "Christmas & holidays"]
+  "kidnapped_santa_claus_baum": ["Children's", "Short stories", "Christmas & holidays"],
+  "miss_moppet_potter": ["Children's"],
+  "tom_kitten_potter": ["Children's"],
+  "flopsy_bunnies_potter": ["Children's"],
+  "tiggy_winkle_potter": ["Children's"],
+  "ginger_pickles_potter": ["Children's"],
+  "timmy_tiptoes_potter": ["Children's"],
+  "pie_patty_pan_potter": ["Children's"],
+  "mr_tod_potter": ["Children's"],
+  "golden_goose_librivox": ["Children's", "Fairy tales & myths"],
+  "babys_own_aesop_librivox": ["Children's", "Fairy tales & myths", "Poetry"],
+  "aesopforchildren_1308_librivox": ["Children's", "Fairy tales & myths"],
+  "childs_garden_verses_librivox": ["Children's", "Poetry"]
  }
 }
