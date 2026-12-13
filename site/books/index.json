@@ -816,6 +816,23 @@
   "added": 1796665028
  },
  {
+  "id": "glinda_oz_0908_librivox",
+  "title": "Glinda of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 16725.79,
+  "match": 0.928,
+  "gutenberg": 961,
+  "item": "glinda_oz_0908_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's",
+   "Adventure"
+  ],
+  "chapters": 25,
+  "added": 1797137803
+ },
+ {
   "id": "great_expectations_mfs_0812_librivox",
   "title": "Great Expectations",
   "author": "Charles Dickens",
