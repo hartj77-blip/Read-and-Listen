@@ -20,6 +20,21 @@ It runs entirely on GitHub: the site is GitHub Pages, and syncing a new book is 
   catalog, **Request** opens a prefilled GitHub issue, `Sync: <archive.org id>` (needs a free GitHub account).
   The book goes on the requester's shelf at once, shown as *Syncing…* until it is ready.
 
+**Reading layouts** (the reader's **Aa** sheet, kept per device):
+
+| Layout | What it does |
+|---|---|
+| Scroll | one long column that follows the voice (the default) |
+| Pages | pages like an e-reader that turn by themselves as the voice reaches the next one; tap the outer edge or swipe (or ←/→, Page Up/Down) to go back or ahead and the voice follows. The footer shows the page and the time left in the chapter, from the recording; tap it for percent of the book |
+| Book | two pages on a spine, on a wide screen (a phone held upright gets Pages). The cloth cover opens as the reading starts and closes at the end |
+| Lines | the line being read rolls to the middle of the screen |
+| Word | one word at a time, one of its letters held on a fixed mark so the eye stays still, with the sentence under it |
+
+Pages and Book open on the book's cover; it swings open when you press play or tap it. **Page turn** chooses how a
+page turns: Flip, Slide (the default), Fade, E-ink (a flash, as on an e-ink reader) or None. **View** chooses the
+highlight: Live, Highlight, Marker (a marker stroke under each word as it's read), Spotlight (only the sentence being
+read is lit) or Page. **Light** has Auto, Candle, Daylight, Night and E-ink (grey paper, black type, nothing moves).
+
 **Request limits** (the repository owner is exempt): LibriVox recordings only, at most 30 hours long,
 3 requests per person per 24 hours, and no new books once the books folder passes 900 MB.
 
@@ -280,8 +295,20 @@ python pipeline/sync.py anatomy_humanbody_1_0901_librivox --text pipeline/texts/
 Figures are linked, not copied (the repo stays small): `book.json` gets `"figures": [{"c": first cue, "src": image URL,
 "fig": number, "cap": caption, "th": thumbnail URL}]` and a `"text"` credit line (`gutenberg` is `null`). A figure goes with the first
 paragraph that mentions it ("Fig. 225"); one nobody mentions goes with the paragraph after its caption. In the reader,
-a card above the player shows the figure for the passage being read; tapping it, or the picture button in the top bar,
-opens it large with its caption, previous/next, **Go to this passage** and a grid of every figure.
+the figure for the passage being read sits beside the text, in a pane on the left (on top on a phone), and changes as the
+voice reaches the next one; ‹ › step through them. In Book the figure takes the left-hand page and the text the right,
+like a picture book. Every "Fig. 12" in the text is underlined: tap it to show that figure. Tapping a figure, or the
+picture button in the top bar, opens it large with its caption, previous/next, **Go to this passage** and a grid of
+every figure.
+
+Captions come from each image's description on Wikimedia Commons, which is transcribed from the printed caption; the
+scan's OCR caption is used only where Commons has none (the OCR captions were often missing, misread or, for Fig. 5,
+another figure's). [`pipeline/figure_captions.py`](pipeline/figure_captions.py) fetches them into the recipe
+(`"captions"` under `"figures"`) and updates a synced book in place:
+
+```
+python pipeline/figure_captions.py pipeline/texts/gray-anatomy-1.json site/books/anatomy_humanbody_1_0901_librivox/book.json
+```
 
 *Anatomy of the Human Body, Part 1* (embryology and osteology, Figs. 1–292) is the first: the 1918 US edition, the
 LibriVox recording, the scan's OCR text from the Internet Archive, and the figures from Wikimedia Commons
@@ -318,5 +345,6 @@ public domain); the menorah photo is
 by slgckgc, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 *Anatomy of the Human Body* (Henry Gray, illustrated by Henry Vandyke Carter, edited by Warren H. Lewis, 1918) is public
 domain: its text comes from the [Internet Archive's scan](https://archive.org/details/anatomyofhumanbo1918gray) and its
-figures from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates), loaded from there
+figures and their captions from [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates)
+(the file descriptions, read through the [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page)), loaded from there
 when you open the book.
