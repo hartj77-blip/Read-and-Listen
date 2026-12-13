@@ -954,6 +954,24 @@
   "added": 1797048211
  },
  {
+  "id": "idyllsoftheking_etk_librivox",
+  "title": "Idylls of the King",
+  "author": "Alfred, Lord Tennyson",
+  "reader": "Elizabeth Klett",
+  "duration": 33634.3,
+  "match": 0.932,
+  "gutenberg": 610,
+  "item": "idyllsoftheking_etk_librivox",
+  "lang": "en",
+  "genres": [
+   "Fairy tales & myths",
+   "Poetry",
+   "Romance"
+  ],
+  "chapters": 14,
+  "added": 1797137192
+ },
+ {
   "id": "ivanhoe_0906_librivox",
   "title": "Ivanhoe",
   "author": "Sir Walter Scott",
