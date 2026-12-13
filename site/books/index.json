@@ -1405,6 +1405,20 @@
   "added": 1797139859
  },
  {
+  "id": "lesmis3_0911_0911",
+  "title": "Les Misérables, Vol. 3",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 39582.33,
+  "match": 0.928,
+  "gutenberg": 135,
+  "item": "lesmis3_0911_0911",
+  "lang": "en",
+  "genres": [],
+  "chapters": 76,
+  "added": 1797141610
+ },
+ {
   "id": "life_mississippi_jg_librivox",
   "title": "Life on the Mississippi",
   "author": "Mark Twain",
