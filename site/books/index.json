@@ -565,6 +565,22 @@
   "added": 1796918241
  },
  {
+  "id": "history_plymoutn_settlement_1007_librivox",
+  "title": "Bradford's History of the Plymouth Settlement",
+  "author": "William Bradford",
+  "reader": "David Leeson",
+  "duration": 40499.88,
+  "match": 0.972,
+  "gutenberg": 69871,
+  "item": "history_plymoutn_settlement_1007_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 37,
+  "added": 1797140669
+ },
+ {
   "id": "candide_librivox",
   "title": "Candide",
   "author": "Voltaire",
