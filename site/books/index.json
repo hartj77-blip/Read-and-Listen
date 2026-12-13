@@ -4001,6 +4001,22 @@
   "added": 1796665028
  },
  {
+  "id": "warlord_mars_jd_librivox",
+  "title": "Warlord of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "",
+  "duration": 19424.21,
+  "match": 0.949,
+  "gutenberg": 68,
+  "item": "warlord_mars_jd_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 16,
+  "added": 1797136885
+ },
+ {
   "id": "when_we_were_very_young_2002_librivox",
   "title": "When We Were Very Young",
   "author": "A. A. Milne",
