@@ -215,7 +215,7 @@ catalog, on the *Christmas & holidays* shelf, wherever LibriVox has a recording:
 the Magi* and *'Twas the Night Before Christmas* (already there), Washington Irving's *Old Christmas*, Beatrix
 Potter's *The Tailor of Gloucester* (with its pictures, also in Kids mode, ages 4–8), L. Frank Baum's *The Life and
 Adventures of Santa Claus* and *A Kidnapped Santa Claus* (one story out of the *Christmas Short Works Collection
-2006*), and Charles Dickens's *Some Short Christmas Stories* and *The Cricket on the Hearth*. The tenth, Clement A.
+2020*), and Charles Dickens's *Some Short Christmas Stories* and *The Cricket on the Hearth*. The tenth, Clement A.
 Miles's *Christmas in Ritual and Tradition*, has no LibriVox recording yet.
 
 ## Credits and thanks
