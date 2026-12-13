@@ -1508,6 +1508,20 @@
   "added": 1797139429
  },
  {
+  "id": "main_street_0707_librivox",
+  "title": "Main Street",
+  "author": "Sinclair Lewis",
+  "reader": "",
+  "duration": 66317.06,
+  "match": 0.94,
+  "gutenberg": 543,
+  "item": "main_street_0707_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 40,
+  "added": 1797141314
+ },
+ {
   "id": "mansfield_park_librivox",
   "title": "Mansfield Park",
   "author": "Jane Austen",
