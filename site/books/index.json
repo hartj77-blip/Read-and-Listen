@@ -549,6 +549,20 @@
   "added": 1796995446
  },
  {
+  "id": "daddy-long-legs_librivox",
+  "title": "Daddy-Long-Legs",
+  "author": "Jean Webster",
+  "reader": "",
+  "duration": 13059.74,
+  "match": 0.953,
+  "gutenberg": 157,
+  "item": "daddy-long-legs_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 9,
+  "added": 1797137693
+ },
+ {
   "id": "david_copperfield_th_librivox",
   "title": "David Copperfield",
   "author": "Charles Dickens",
