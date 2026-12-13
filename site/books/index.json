@@ -2560,6 +2560,20 @@
   "added": 1796918468
  },
  {
+  "id": "aeneid_0810_librivox1",
+  "title": "The Aeneid, translated by John Dryden",
+  "author": "Vergilius Maro, Publius",
+  "reader": "",
+  "duration": 49164.17,
+  "match": 0.818,
+  "gutenberg": 228,
+  "item": "aeneid_0810_librivox1",
+  "lang": "en",
+  "genres": [],
+  "chapters": 13,
+  "added": 1797145301
+ },
+ {
   "id": "aesopforchildren_1308_librivox",
   "title": "The Aesop for Children",
   "author": "Aesop",
