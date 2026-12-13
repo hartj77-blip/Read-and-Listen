@@ -1892,6 +1892,20 @@
   "added": 1797050140
  },
  {
+  "id": "bluecastle_2203_librivox",
+  "title": "The  Blue Castle",
+  "author": "Lucy Maud Montgomery",
+  "reader": "",
+  "duration": 28681.98,
+  "match": 0.932,
+  "gutenberg": 67979,
+  "item": "bluecastle_2203_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 46,
+  "added": 1797138749
+ },
+ {
   "id": "adventures_pinocchio_librivox",
   "title": "The Adventures of Pinocchio",
   "author": "C. Collodi",
