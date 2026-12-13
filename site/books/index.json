@@ -1461,6 +1461,20 @@
   "added": 1797142577
  },
  {
+  "id": "lesmis5_1010_librivox",
+  "title": "Les Misérables, Vol. 5",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 47734.88,
+  "match": 0.924,
+  "gutenberg": 135,
+  "item": "lesmis5_1010_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 67,
+  "added": 1797142913
+ },
+ {
   "id": "leviathan_3_4_0812_librivox",
   "title": "Leviathan, or The Matter, Forme and Power of a Common Wealth Ecclesiasticall and Civil, Books III and IV",
   "author": "Thomas Hobbes",
