@@ -3049,6 +3049,20 @@
   "added": 1796658139
  },
  {
+  "id": "patchwork_girl_oz_1006_librivox",
+  "title": "The Patchwork Girl of Oz",
+  "author": "L. Frank Baum",
+  "reader": "",
+  "duration": 20609.67,
+  "match": 0.94,
+  "gutenberg": 955,
+  "item": "patchwork_girl_oz_1006_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 35,
+  "added": 1797137610
+ },
+ {
   "id": "phantom6_librivox",
   "title": "The Phantom of the Opera",
   "author": "Gaston Leroux",
