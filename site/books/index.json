@@ -395,6 +395,22 @@
   "added": 1796917270
  },
  {
+  "id": "antigone_1009_librivox",
+  "title": "Antigone",
+  "author": "Sophocles",
+  "reader": "",
+  "duration": 4467.8,
+  "match": 0.86,
+  "gutenberg": 31,
+  "item": "antigone_1009_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 2,
+  "added": 1797143296
+ },
+ {
   "id": "around_the_world_in_eighty_days_0908_librivox",
   "title": "Around the World in Eighty Days",
   "author": "Jules Verne",
