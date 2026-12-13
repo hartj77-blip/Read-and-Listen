@@ -616,6 +616,23 @@
   "added": 1796919099
  },
  {
+  "id": "draculas_guest_stoker",
+  "title": "Dracula's Guest",
+  "author": "Bram Stoker",
+  "reader": "",
+  "duration": 1789.83,
+  "match": 0.962,
+  "gutenberg": 10150,
+  "item": "draculas_guest_1003_librivox",
+  "lang": "en",
+  "genres": [
+   "Horror",
+   "Short stories"
+  ],
+  "chapters": 1,
+  "added": 1797135956
+ },
+ {
   "id": "dream_psychology_librivox",
   "title": "Dream Psychology",
   "author": "Sigmund Freud",
