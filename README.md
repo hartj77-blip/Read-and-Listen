@@ -108,16 +108,17 @@ cd site && python3 -m http.server 8000                                         #
 
 ## YouTube videos of the kids' books
 
-[`video/make.js`](video/make.js) turns a kids' book into a read-along video (1920×1080, 30 fps): the kids reader
-exactly as on the site, with the LibriVox recording, a title card and an end card with credits.
+[`video/make.js`](video/make.js) turns a kids' book into a read-along video (1920×1080, 30 fps) with the LibriVox recording:
+by default an open picture book that opens, turns its pages as the words are read, and closes (the book look, below);
+`--look kids` records the kids reader exactly as on the site instead.
 
 ```
 cd video && npm install          # Playwright; also needs ffmpeg, curl and the pipeline's Python packages (faster-whisper)
 npx playwright install chromium
-node make.js peter_rabbit_potter                     # → video/out/peter_rabbit_potter/
+node make.js peter_rabbit_potter                     # → video/out/peter_rabbit_potter/peter_rabbit_potter-book.mp4
 node make.js peter_rabbit_potter --preview 10-40     # just seconds 10–40, to check the look
 node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long book
-node make.js peter_rabbit_potter --look book            # the open-book look (below)
+node make.js peter_rabbit_potter --look kids            # the kids reader instead, at the recording's speed
 ```
 
 - **Sync:** the reader is played in headless Chromium on a virtual clock. Every frame is taken at the exact
@@ -133,14 +134,16 @@ node make.js peter_rabbit_potter --look book            # the open-book look (be
 - **One video or episodes:** a book longer than 35 minutes with more than one chapter becomes one video per
   chapter (`--single` or `--episodes` to choose); a chapter with under 4 minutes of reading (a title page, a closing
   note) joins its neighbour. Title-page lines the reader skipped are left out.
-- **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
-  ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
-- **Book look** (`--look book`, [`video/book.js`](video/book.js)): instead of the kids reader, an open picture book on a
+- **Speed:** the book look reads at 0.75 of the recording's speed, so new readers can follow (the voice is slowed with
+  ffmpeg, keeping its pitch); the kids look keeps the recording's own speed. `--rate` sets another (`--rate 0.85` is the
+  site's speed for the younger bands). `--band` picks another age band's look in the kids look.
+- **Book look** (the default, [`video/book.js`](video/book.js)): an open picture book on a
   dark table, the picture on the left page and the words on the right. The whole page is printed faintly; each word inks
   in as it is read, with a yellow marker under the word being read. Between pages the right-hand page swings over on its
   spine, with the next picture on its back, in the pause the reader leaves there. A new page starts at every picture and
   chapter, and holds at most 48 words. The video fades from the title card into the closed book, whose cover swings open onto the first page as the reading starts; at the end the book closes again. The title and end cards look like a cloth-bound book: green cloth, gold lettering
-  inside a gold border, the cover picture on the left with soft edges, and a red ribbon bookmark. The files are named `<id>-book.mp4` and so on, next to the kids-reader video.
+  inside a gold border, the cover picture on the left with soft edges, and a red ribbon bookmark. The files are named `<id>-book.mp4` and so on, next to any kids-look video. The words between pages
+  are spaced wide, and the description says the story is shown as a picture book, read slowly.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also

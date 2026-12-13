@@ -15,11 +15,12 @@
      --single / --episodes   one video, or one per chapter (default: episodes when the book is longer than 35 min
                              and has more than one chapter)
      --episode N             make only episode N (1-based); may be repeated
-     --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
-                             youngest band at 0.85)
+     --rate R                reading speed (default 0.75 in the book look, 1 = as recorded in the kids look; the site
+                             reads the youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
-     --look L                kids (the kids reader, as on the site) or book (an open picture book: faint words ink in
-                             as they are read under a yellow marker, and the page turns on its spine; video/book.js)
+     --look L                book (the default: an open picture book; faint words ink in as they are read under a
+                             yellow marker, the pages turn on their spine, and the book opens and closes; video/book.js)
+                             or kids (the kids reader, as on the site)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
                              fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
@@ -34,6 +35,7 @@ const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
 const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
+const BOOK_RATE = 0.75;      // the book look reads at three quarters of the recorded speed, for new readers
 const SOUND_AT = 1.5;       // the voice starts this many seconds into the video, under the title card
 const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
 const SPLIT_AFTER = 35 * 60;
@@ -41,7 +43,7 @@ const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins i
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
-  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, look: 'kids', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
+  const o = { id: null, mode: null, episodes: [], rate: null, band: null, look: 'book', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === '--single') o.mode = 'single';
@@ -59,6 +61,7 @@ function parseArgs(argv) {
     else throw new Error('Unknown option ' + a);
   }
   if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
+  if (o.rate == null) o.rate = o.look === 'book' ? BOOK_RATE : 1;
   if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
   if (!['kids', 'book'].includes(o.look)) throw new Error('--look must be kids or book');
   if (o.scene && !SCENES.includes(o.scene)) throw new Error('--scene must be ' + SCENES.join(', ') + ' or none');
@@ -390,8 +393,10 @@ function description(B, v) {
   const what = `a ${B.holiday ? B.holiday + ' ' : ''}read-along ${B.kind} for kids`;
   L.push(v.chapter ? `${N.title}, Chapter ${v.n} of ${v.count}: ${v.chapter}. ${what[0].toUpperCase() + what.slice(1)}.`
                    : `${N.title}, ${what}.`);
-  L.push('', `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
-    (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
+  L.push('', B.look === 'book'
+    ? `The ${B.kind} is shown as an open picture book, read slowly: each word lights up as it is read, so children can follow along and learn to read, and the pages turn as the story goes on.`
+    : `Each word appears as it is read, so children can follow the ${B.kind} and learn to read along. ` +
+      (B.band === 'baby' ? 'Action words like hop and big pop out as they are read.' : 'Action words move the way they say: a hop hops, a word that is small shrinks.'));
   L.push('', `${B.kind === 'poem' ? 'Poem' : 'Story'}: ${N.author}`, ...(N.pictures ? [`Pictures: ${N.pictures}`] : []), `Read by: ${r}, for LibriVox`);
   L.push('', 'Credits',
     `The reading is a LibriVox recording by ${r}. LibriVox volunteers record books in the public domain and give their recordings to the public domain.`,
@@ -712,6 +717,7 @@ async function thumbnail(browser, base, B, v, file) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   const B = loadBook(o);
+  B.look = o.look;
   B.spoken = await spoken(B);
   const P = plan(B, o);
   const dir = path.join(OUT, o.id); fs.mkdirSync(dir, { recursive: true });
