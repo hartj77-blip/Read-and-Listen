@@ -3231,6 +3231,20 @@
   "added": 1796916387
  },
  {
+  "id": "narrative_sojourner_truth_1204_librivox",
+  "title": "The Narrative of Sojourner Truth",
+  "author": "Olive Gilbert",
+  "reader": "",
+  "duration": 15828.24,
+  "match": 0.959,
+  "gutenberg": 1674,
+  "item": "narrative_sojourner_truth_1204_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 36,
+  "added": 1797139078
+ },
+ {
   "id": "odyssey_butler_librivox",
   "title": "The Odyssey",
   "author": "Homer",
