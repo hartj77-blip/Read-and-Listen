@@ -3326,6 +3326,20 @@
   "added": 1796919053
  },
  {
+  "id": "badge_courage_librivox",
+  "title": "The Red Badge of Courage",
+  "author": "Stephen Crane",
+  "reader": "",
+  "duration": 17739.34,
+  "match": 0.933,
+  "gutenberg": 73,
+  "item": "badge_courage_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 24,
+  "added": 1797138400
+ },
+ {
   "id": "reluctant_dragon_librivox",
   "title": "The Reluctant Dragon",
   "author": "Kenneth Grahame",
