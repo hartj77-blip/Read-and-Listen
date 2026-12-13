@@ -18,6 +18,8 @@
      --rate R                reading speed, as in the kids reader (default 1 = as recorded; the site reads the
                              youngest band at 0.85)
      --band B                baby, 4-8 or 8-12 (default: the book's band in site/books/kids.json)
+     --look L                kids (the kids reader, as on the site) or book (an open picture book: faint words ink in
+                             as they are read under a yellow marker, and the page turns on its spine; video/book.js)
      --scene S               a holiday scene behind the page, or none (default: the book's scene in video/credits.json):
                              fireplace (a real fire, NPS film), menorah (a real photo), snow or candles (drawn)
      --preview A-B           only seconds A to B of the video, to check the look quickly
@@ -27,6 +29,7 @@
 const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
 
 const { drawScene, SCENE_INSET, FOOTAGE, SCENES } = require('./scenes.js');
+const { openBook } = require('./book.js');
 const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 'site');
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
@@ -38,7 +41,7 @@ const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins i
 
 /* ---------- options ---------- */
 function parseArgs(argv) {
-  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, scene: undefined, preview: null, fps: 30, crf: 18, video: true };
+  const o = { id: null, mode: null, episodes: [], rate: 1, band: null, look: 'kids', scene: undefined, preview: null, fps: 30, crf: 18, video: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => argv[++i];
     if (a === '--single') o.mode = 'single';
@@ -46,6 +49,7 @@ function parseArgs(argv) {
     else if (a === '--episode') o.episodes.push(+next());
     else if (a === '--rate') o.rate = +next();
     else if (a === '--band') o.band = next();
+    else if (a === '--look') o.look = next();
     else if (a === '--scene') o.scene = next() === 'none' ? null : argv[i];
     else if (a === '--preview') { const [x, y] = next().split('-').map(Number); o.preview = [x, y]; }
     else if (a === '--fps') o.fps = +next();
@@ -56,6 +60,7 @@ function parseArgs(argv) {
   }
   if (!o.id) throw new Error('Usage: node video/make.js <book id> [--single|--episodes] [--episode N] [--rate R] [--preview A-B]');
   if (!(o.rate >= 0.5 && o.rate <= 2)) throw new Error('--rate must be between 0.5 and 2');
+  if (!['kids', 'book'].includes(o.look)) throw new Error('--look must be kids or book');
   if (o.scene && !SCENES.includes(o.scene)) throw new Error('--scene must be ' + SCENES.join(', ') + ' or none');
   return o;
 }
@@ -581,7 +586,7 @@ function footage(scene, fps) {
 }
 
 async function record(browser, base, B, v, o, file) {
-  const page = await openReader(browser, base, B, o);
+  const page = o.look === 'book' ? await openBook(browser, base, B, o, CARD_CSS) : await openReader(browser, base, B, o);
   const cdp = await page.context().newCDPSession(page);
   const [from, to] = o.preview ? [Math.max(0, o.preview[0]), Math.min(v.length, o.preview[1])] : [0, v.length];
   const n = Math.round((to - from) * o.fps);
@@ -684,7 +689,7 @@ async function main() {
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   try {
     for (const v of todo) {
-      const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
+      const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.look === 'book' ? '-book' : '') + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
       log(`${videoTitle(B, v)}: ${stamp(v.length)} (book ${stamp(v.a0)}–${stamp(v.a1)})`);
       fs.writeFileSync(stem + '.txt', description(B, v) + '\n');
       await thumbnail(browser, base, B, v, stem + '.jpg');

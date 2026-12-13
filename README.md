@@ -117,6 +117,7 @@ npx playwright install chromium
 node make.js peter_rabbit_potter                     # → video/out/peter_rabbit_potter/
 node make.js peter_rabbit_potter --preview 10-40     # just seconds 10–40, to check the look
 node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long book
+node make.js peter_rabbit_potter --look book            # the open-book look (below)
 ```
 
 - **Sync:** the reader is played in headless Chromium on a virtual clock. Every frame is taken at the exact
@@ -134,6 +135,11 @@ node make.js wizardofoz_pc_librivox --episode 3      # one chapter of a long boo
   note) joins its neighbour. Title-page lines the reader skipped are left out.
 - **Speed:** `--rate 0.85` reads as slowly as the site does for the younger bands (the voice is slowed with
   ffmpeg); the default is the recording's own speed. `--band` picks another age band's look.
+- **Book look** (`--look book`, [`video/book.js`](video/book.js)): instead of the kids reader, an open picture book on a
+  dark table, the picture on the left page and the words on the right. The whole page is printed faintly; each word inks
+  in as it is read, with a yellow marker under the word being read. Between pages the right-hand page swings over on its
+  spine, with the next picture on its back, in the pause the reader leaves there. A new page starts at every picture and
+  chapter, and holds at most 48 words. The files are named `<id>-book.mp4` and so on, next to the kids-reader video.
 - **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
   credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
