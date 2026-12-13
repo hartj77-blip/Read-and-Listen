@@ -501,6 +501,23 @@
   "added": 1796665028
  },
  {
+  "id": "billybudd_2001_librivox",
+  "title": "Billy Budd",
+  "author": "Herman Melville",
+  "reader": "",
+  "duration": 11220.01,
+  "match": 0.953,
+  "gutenberg": 76513,
+  "item": "billybudd_2001_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure",
+   "Classics"
+  ],
+  "chapters": 27,
+  "added": 1797139407
+ },
+ {
   "id": "blackbeauty_librivox",
   "title": "Black Beauty: The Autobiography of a Horse",
   "author": "Anna Sewell",
