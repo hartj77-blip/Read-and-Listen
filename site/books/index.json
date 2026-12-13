@@ -1490,6 +1490,20 @@
   "added": 1797136063
  },
  {
+  "id": "o_pioneers_librivox",
+  "title": "O Pioneers!",
+  "author": "Willa Cather",
+  "reader": "",
+  "duration": 20913.45,
+  "match": 0.964,
+  "gutenberg": 24,
+  "item": "o_pioneers_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 30,
+  "added": 1797139016
+ },
+ {
   "id": "oldchristmas",
   "title": "Old Christmas",
   "author": "Washington Irving",
