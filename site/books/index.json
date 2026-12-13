@@ -3738,6 +3738,20 @@
   "added": 1797139078
  },
  {
+  "id": "necklace_maupassant",
+  "title": "The Necklace",
+  "author": "Guy de Maupassant",
+  "reader": "",
+  "duration": 829.47,
+  "match": 0.937,
+  "gutenberg": 3080,
+  "item": "completeoriginalshortstories_2103_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 1,
+  "added": 1797143302
+ },
+ {
   "id": "odyssey_butler_librivox",
   "title": "The Odyssey",
   "author": "Homer",
