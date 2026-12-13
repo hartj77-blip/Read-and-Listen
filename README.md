@@ -227,7 +227,7 @@ Miles's *Christmas in Ritual and Tradition*, has no LibriVox recording yet.
   and *Now We Are Six*.
 - *Picture books*, with their pictures and in Kids mode: eight more Beatrix Potter tales, *The Aesop for Children*,
   *The Baby's Own Aesop*, *The Golden Goose Book* and *A Child's Garden of Verses*.
-- *Romance:* *Anna Karenina*, *The Enchanted April*, *Madame Bovary*, *Villette*, *The Portrait of a Lady*, *The House
+- *Romance:* *The Enchanted April*, *Madame Bovary*, *Villette*, *The Portrait of a Lady*, *The House
   of Mirth*, *Daddy-Long-Legs*, *The Blue Castle*, *Lorna Doone*, *Cranford* and *The Sheik*.
 - *School and college reading:* seven more Shakespeare plays, Greek drama (*Oedipus Rex*, *Antigone*, *Medea*), *The
   Aeneid*, *Everyman*, *Doctor Faustus*, *Faust*, *A Doll's House*, *The Cherry Orchard*, *Utopia*, *Leviathan*, *The
@@ -237,7 +237,7 @@ Miles's *Christmas in Ritual and Tradition*, has no LibriVox recording yet.
   collections ("Self-Reliance", "Civil Disobedience", "The Tell-Tale Heart", "The Yellow Wallpaper", "The Necklace",
   "The Open Boat" and others).
 
-Some popular titles are not in the catalog because no recording matches a Gutenberg text well enough (*The
+Some popular titles are not in the catalog because no recording matches a Gutenberg text well enough (*Anna Karenina*, *The
 Canterbury Tales*, *Sir Gawain*, Ovid's *Metamorphoses*, *Nicomachean Ethics*, *To the Lighthouse*, *The Real Mother
 Goose*, *Struwwelpeter* and four Potter tales) or because LibriVox has no recording yet (*Lady Chatterley's Lover*,
 "The Lady, or the Tiger?", "The Most Dangerous Game").
