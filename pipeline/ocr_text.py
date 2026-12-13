@@ -18,6 +18,30 @@ FIG_REF = re.compile(r'\bFigs?\.\s*(\d{1,4})(?:\s*(?:,|and|&|–|-)\s*(\d{1,4}))
 CAPTION = re.compile(r'^F\S{1,3}\.?\s*(\d{1,4})\s*[.,]?\s*[—–-]+\s*(.*)$', re.I)
 RUNNING = re.compile(r'^(?:\d{1,4}\s+[A-Z][A-Z ,\'.&-]{3,}|[A-Z][A-Z ,\'.&-]{3,}\s+\d{1,4})\s*$')
 SENT_END = re.compile(r'[.?!:;)\]"”’]\s*$')
+# a figure number the OCR misread: letters for digits ("Fig. S3", "1G9", "ITO"), "()" for 0, a stray dot ("1.35")
+FIG_LIST = re.compile(r'\bFigs?\.\s+(?:\((?!\)))?(?:\(\)|[^)]){0,40}')       # "Fig. 12" or "Figs. S7 and SS, 89"
+FIG_NUM = re.compile(r'(^|\(|\s|,)((?:\(\)|[0-9IlSGOoBT]){1,5}(?:\.\d{1,3})?)(?=[)\].,;:\s]|$)')
+OCR_DIGITS = str.maketrans({'I': '1', 'l': '1', 'S': '8', 'B': '8', 'G': '6', 'O': '0', 'o': '0', 'T': '7'})
+
+
+def fix_figure_refs(text, have, fixes=()):
+    """Repairs figure numbers in a paragraph. A repaired number is kept only if that figure exists (have); misreads
+    that are still digits ("Fig. 60" printed as 69) can't be told apart, so the recipe lists those as "text_fixes":
+    [[old, new], ...], plain replacements with the same number of words."""
+    for old, new in fixes:
+        text = text.replace(old, new)
+
+    def repair(m):
+        tok = m.group(2)
+        num = tok.replace('()', '0').replace('.', '').translate(OCR_DIGITS)
+        if num == tok or len(tok) < 2 or not num.isdigit() or num.startswith('0') or int(num) not in have:
+            return m.group(0)                       # a lone letter is a part label ("Fig. 65, A and B")
+        return m.group(1) + num
+
+    def in_list(m):   # the numbers after "Fig." / "Figs.", up to the closing bracket
+        head = re.match(r'Figs?\.\s+(?:\((?!\)))?', m.group(0)).group(0)
+        return head + FIG_NUM.sub(repair, m.group(0)[len(head):])
+    return FIG_LIST.sub(in_list, text)
 
 
 def _slice(lines, rule_start, rule_end):
@@ -130,8 +154,12 @@ def ocr_blocks(recipe, work, get):
             n, cap = t.split('\t', 1)
             captions.setdefault(int(n), cap)
     captions.update({int(n): c for n, c in recipe['figures'].get('captions', {}).items()})   # Commons beats OCR
+    have = {int(n) for n in recipe['figures']['files']}
+    fixes = recipe.get('text_fixes', [])
     blocks, placed, pending = [], set(), []
     for kind, t in items:
+        if kind == 'p':
+            t = fix_figure_refs(t, have, fixes)
         if kind == 'cap':
             n = int(t.split('\t', 1)[0])
             if n not in placed and n not in {p for p in pending}:
@@ -155,3 +183,62 @@ def ocr_blocks(recipe, work, get):
 
 def load_recipe(path):
     return json.loads(Path(path).read_text())
+
+
+def first_mentions(paras, have):
+    """{figure number: index of the first paragraph that mentions it}, as ocr_blocks places them."""
+    first = {}
+    for k, t in enumerate(paras):
+        for m in FIG_REF.finditer(t):
+            lo, hi = int(m.group(1)), int(m.group(2) or m.group(1))
+            for n in (range(lo, hi + 1) if 0 <= hi - lo <= 4 else (lo, hi)):
+                if n in have:
+                    first.setdefault(n, k)
+    return first
+
+
+def repair_book(recipe_path, book_path):
+    """Applies fix_figure_refs to a book already synced from this recipe, without a new sync: each paragraph's
+    sentences are joined, repaired and split again at the same word counts, so every word keeps its time. A figure
+    that a repaired reference mentions earlier than where it was placed moves there."""
+    recipe, book = load_recipe(recipe_path), json.loads(Path(book_path).read_text())
+    have, fixes = {int(n) for n in recipe['figures']['files']}, recipe.get('text_fixes', [])
+    cues, groups = book['cues'], []
+    for i, c in enumerate(cues):
+        if c[2] == 1:
+            continue
+        if groups and cues[groups[-1][-1]][1] == c[1] and groups[-1][-1] == i - 1:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    have_before = first_mentions([' '.join(cues[i][3] for i in g) for g in groups], have)
+    changed = 0
+    for g in groups:
+        words = [cues[i][3].split(' ') for i in g]
+        old = ' '.join(' '.join(w) for w in words)
+        new = fix_figure_refs(old, have, fixes)
+        if new == old:
+            continue
+        nw = new.split(' ')
+        if len(nw) != sum(len(w) for w in words):
+            print('skipped (word count changed):', new[:80]); continue
+        k = 0
+        for i, w in zip(g, words):
+            cues[i][3] = ' '.join(nw[k:k + len(w)]); k += len(w)
+        changed += 1
+    # a figure moves only when a repaired reference now mentions it before where it was placed (placements made at
+    # sync time follow the printed paragraphs, which these sentence groups sometimes split, so they are left alone)
+    first = first_mentions([' '.join(cues[i][3] for i in g) for g in groups], have)
+    moved = 0
+    for f in book.get('figures', []):
+        n = f['fig']
+        if n in first and first[n] != have_before.get(n) and groups[first[n]][0] < f['c']:
+            f['c'] = groups[first[n]][0]; moved += 1
+    book['figures'].sort(key=lambda f: (f['c'], f['fig']))
+    Path(book_path).write_text(json.dumps(book, ensure_ascii=False, separators=(',', ':')))
+    print(f'{changed} paragraphs repaired, {moved} figures moved')
+
+
+if __name__ == '__main__':
+    import sys
+    repair_book(*sys.argv[1:3])
