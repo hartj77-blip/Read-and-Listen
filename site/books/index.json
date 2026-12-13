@@ -776,6 +776,23 @@
   "added": 1797143936
  },
  {
+  "id": "donquixotevol2_ormsby_1704_librivox",
+  "title": "Don Quixote, Vol. 2 (Ormsby Translation)",
+  "author": "Miguel de Cervantes Saavedra",
+  "reader": "",
+  "duration": 70472.99,
+  "match": 0.944,
+  "gutenberg": 996,
+  "item": "donquixotevol2_ormsby_1704_librivox",
+  "lang": "en",
+  "genres": [
+   "Humour",
+   "Classics"
+  ],
+  "chapters": 76,
+  "added": 1797144329
+ },
+ {
   "id": "dorothy_wizard_oz_librivox",
   "title": "Dorothy and the Wizard in Oz",
   "author": "L. Frank Baum",
