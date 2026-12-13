@@ -9,7 +9,8 @@
    sync with the voice however slowly the frames are taken. The LibriVox audio is then added with ffmpeg.
    A title card plays over LibriVox's spoken introduction and an end card with credits closes the video.
 
-   Writes video/out/<id>/[NN-]<name>.mp4, .jpg (thumbnail, 1280x720), .txt (description) and .json (for upload.js).
+   Writes video/out/<id>/[NN-]<name>.mp4, .jpg (thumbnail, 1280x720; not in the book look), .txt (description) and .json
+   (for upload.js).
 
    Options:
      --single / --episodes   one video, or one per chapter (default: episodes when the book is longer than 35 min
@@ -843,9 +844,11 @@ async function main() {
       const stem = path.join(dir, (v.n ? String(v.n).padStart(2, '0') + '-' : '') + o.id + (o.look === 'book' ? '-book' : '') + (o.preview ? `-preview-${o.preview.join('-')}` : ''));
       log(`${videoTitle(B, v)}: ${stamp(v.length)} (book ${stamp(v.a0)}–${stamp(v.a1)})`);
       fs.writeFileSync(stem + '.txt', description(B, v) + '\n');
-      await thumbnail(browser, base, B, v, stem + '.jpg');
+      // the book look has no thumbnail file: the video's own front cover is the picture to use
+      const thumb = o.look === 'book' ? null : path.basename(stem) + '.jpg';
+      if (thumb) await thumbnail(browser, base, B, v, stem + '.jpg');
       fs.writeFileSync(stem + '.json', JSON.stringify({
-        file: path.basename(stem) + '.mp4', thumbnail: path.basename(stem) + '.jpg', title: videoTitle(B, v),
+        file: path.basename(stem) + '.mp4', thumbnail: thumb, title: videoTitle(B, v),
         description: description(B, v), playlist: v.chapter ? `${B.book.title} (read-along)` : null, episode: v.n || null,
         tags: ['read along', 'read-along', 'story for kids', 'learn to read', 'audiobook', 'public domain', B.book.title, B.book.author,
                B.illustrator, 'LibriVox', B.holiday, B.holiday && B.holiday + ' story for kids'].filter(Boolean),

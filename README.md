@@ -156,8 +156,9 @@ node make.js peter_rabbit_potter --look kids            # the kids reader instea
   reader never says in the video (the publisher, "BY", a date, "Boston", a caption under the frontispiece) are left
   out, so they don't flash up as pages: before the story's first sentence a line stays only if the transcript of the
   recording's opening has it near its time, after the collection's name is cut. A small picture is shown at up to 1.8 times its own size, so it stays sharp.
-- **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`), a description with
-  credits and the LibriVox catalog link (`.txt`), and the upload data (`.json`). The reader for each part comes
+- **Each video gets** `<name>.mp4`, a 1280×720 thumbnail from the book's own picture (`.jpg`; not in the book look,
+  whose front cover, the video's opening frame, is the thumbnail), a description with credits and the LibriVox catalog
+  link (`.txt`), and the upload data (`.json`). The reader for each part comes
   from the LibriVox catalog; who drew the pictures is in [`video/credits.json`](video/credits.json), which can also
   correct the author (`author`) when the LibriVox recording files a poem under its anthology's editor.
 - **Holiday scenes** (`--scene`, or `scene` in `video/credits.json`): the page sits on a paper panel in front of
