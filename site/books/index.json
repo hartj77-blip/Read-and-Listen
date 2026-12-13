@@ -4887,6 +4887,22 @@
   "added": 1797051603
  },
  {
+  "id": "villette_librivox",
+  "title": "Villette",
+  "author": "Charlotte Brontë",
+  "reader": "",
+  "duration": 73575.42,
+  "match": 0.935,
+  "gutenberg": 9182,
+  "item": "villette_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 42,
+  "added": 1797141118
+ },
+ {
   "id": "walden_librivox",
   "title": "Walden",
   "author": "Henry David Thoreau",
