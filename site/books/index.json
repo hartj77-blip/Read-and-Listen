@@ -1087,6 +1087,22 @@
   "added": 1797137192
  },
  {
+  "id": "incidents_life_slave_girl_0806_librivox",
+  "title": "Incidents in the Life of a Slave Girl, Written by Herself",
+  "author": "Harriet Jacobs",
+  "reader": "Elizabeth Klett",
+  "duration": 28017.87,
+  "match": 0.969,
+  "gutenberg": 11030,
+  "item": "incidents_life_slave_girl_0806_librivox",
+  "lang": "en",
+  "genres": [
+   "History & lives"
+  ],
+  "chapters": 45,
+  "added": 1797139638
+ },
+ {
   "id": "ivanhoe_0906_librivox",
   "title": "Ivanhoe",
   "author": "Sir Walter Scott",
