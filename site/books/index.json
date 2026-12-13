@@ -2266,6 +2266,20 @@
   "added": 1796665028
  },
  {
+  "id": "self_reliance_emerson",
+  "title": "Self-Reliance",
+  "author": "Ralph Waldo Emerson",
+  "reader": "Robert Scott",
+  "duration": 6313.74,
+  "match": 0.961,
+  "gutenberg": 16643,
+  "item": "three_great_virtues_rs_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 3,
+  "added": 1797143446
+ },
+ {
   "id": "0_sense_and_sensibility_librivox",
   "title": "Sense and Sensibility",
   "author": "Jane Austen",
