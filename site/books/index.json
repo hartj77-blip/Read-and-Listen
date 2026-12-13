@@ -4072,6 +4072,22 @@
   "added": 1797136422
  },
  {
+  "id": "tik-tok_oz_librivox",
+  "title": "Tik-Tok of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Librivox",
+  "duration": 19079.5,
+  "match": 0.93,
+  "gutenberg": 956,
+  "item": "tik-tok_oz_librivox",
+  "lang": "en",
+  "genres": [
+   "Children's"
+  ],
+  "chapters": 28,
+  "added": 1797137929
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
