@@ -1901,6 +1901,20 @@
   "added": 1797053024
  },
  {
+  "id": "arabian_nights_0911_librivox",
+  "title": "The Arabian Nights Entertainments",
+  "author": "Andrew Lang",
+  "reader": "",
+  "duration": 38066.34,
+  "match": 0.957,
+  "gutenberg": 128,
+  "item": "arabian_nights_0911_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 35,
+  "added": 1797137055
+ },
+ {
   "id": "art_public_speaking_1101_librivox",
   "title": "The Art of Public Speaking",
   "author": "Dale Carnegie, Joseph Berg Esenwein",
