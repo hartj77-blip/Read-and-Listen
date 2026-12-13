@@ -179,10 +179,10 @@ body.v-spot #page .w.now{color:var(--ink);text-shadow:none}
 @keyframes flash{0%,40%{background:var(--hl)}}
 .opening{text-align:center;color:var(--dim);font:italic 1em var(--read);margin-bottom:2em}
 .opening b{display:block;font:600 1.4em/1.25 var(--read);color:var(--ink);font-style:normal;margin-bottom:.4em}
-#followBtn{position:fixed;right:16px;bottom:196px;z-index:6;background:var(--ink);color:var(--bg);border:0;font-weight:600}
+#followBtn{position:fixed;right:calc(var(--right,0px) + 16px);bottom:calc(var(--bot,150px) + 46px);z-index:6;background:var(--ink);color:var(--bg);border:0;font-weight:600}
 
 /* ---------- figures (books whose illustrations are linked: book.json "figures") ---------- */
-#figCard{position:fixed;left:12px;bottom:168px;z-index:6;display:flex;gap:8px;align-items:center;max-width:min(260px,70vw);padding:4px 10px 4px 4px;
+#figCard{position:fixed;left:12px;bottom:calc(var(--bot,150px) + 18px);z-index:6;display:flex;gap:8px;align-items:center;max-width:min(260px,70vw);padding:4px 10px 4px 4px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.25);text-align:left}
 #figCard img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
 #figCard span{font:600 13px/1.25 var(--read);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -290,7 +290,7 @@ body.idle #figCard{opacity:0;pointer-events:none}
 /* ---------- layouts: Pages, Book, Lines, Word (Scroll is the plain #page above) ----------
    The chapter's text is laid out once in #page; Pages and Book flow it into columns one page wide and slide them
    under a window, so taps, bookmarks and the highlight work the same in every layout. */
-#stage{position:fixed;z-index:1;top:calc(var(--top,56px) + var(--fph,0px));bottom:var(--bot,150px);left:var(--fpw,0px);right:0;
+#stage{position:fixed;z-index:1;top:calc(var(--top,56px) + var(--fph,0px));bottom:var(--bot,150px);left:var(--fpw,0px);right:var(--right,0px);
   display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
 body.paged{overflow:hidden}
 body.paged.reading::before{display:none}
@@ -359,7 +359,7 @@ body.paged #followBtn{display:none}
 #figPane .fbar{display:flex;align-items:center;justify-content:space-between;padding:0 6px;font:13px var(--ui);color:var(--dim);flex:none}
 #figPane .fbar button{border:0;font-size:20px;color:var(--ink)}
 #figPane .plate{flex:1;animation:fadein .4s}
-body.fp-top #figPane{right:0;width:auto;bottom:auto;height:var(--fph);border-right:0;border-bottom:1px solid var(--line)}
+body.fp-top #figPane{right:var(--right,0px);width:auto;bottom:auto;height:var(--fph);border-right:0;border-bottom:1px solid var(--line)}
 body.fp-top #figPane .plate{flex-direction:row;align-items:flex-start;padding:4px 12px 10px;gap:12px}
 body.fp-top #figPane .plate img{max-width:52%;max-height:100%}
 body.fp-top #figPane .plate .cap{-webkit-line-clamp:8;font-size:13px}
@@ -388,3 +388,31 @@ body.fp #figCard{display:none}
 #wordView .wd span:first-child{text-align:right}
 #wordView .wd b{color:var(--accent);font-weight:500}
 #wordView .ctx{max-width:30em;text-align:center;font:17px/1.5 var(--read);color:var(--dim);min-height:3em}
+
+/* ---------- the player lowers out of the way with the tab on its top edge ---------- */
+.player{right:var(--right,0px)}
+#pTab{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:100%;display:flex;height:34px;
+  background:var(--chrome);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0}
+#pTab button{border:0;min-height:34px;min-width:44px;padding:0 10px;color:var(--dim);border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center}
+#pTab svg{transition:transform .35s}
+#miniPlay{display:none!important;font-size:14px;color:var(--ink)!important}
+.sab{position:absolute;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden}
+body.pcol:not(.idle) .player{transform:translateY(calc(100% - env(safe-area-inset-bottom,0px)))}
+body.pcol #pTab svg{transform:rotate(180deg)}
+body.pcol #miniPlay{display:flex!important}
+body.idle .player{pointer-events:none}
+body.reading #toast{bottom:calc(var(--bot,150px) + 14px)}
+
+/* ---------- Aa docked beside the book (under it on a phone) so every change shows as it's made ---------- */
+.aahd{display:flex;align-items:center;gap:8px;padding:0 12px}
+.aahd h2{flex:1;margin:8px 0}
+#aaPlay{width:44px;height:44px;border:0;background:var(--ink);color:var(--bg);font-size:14px;padding:0}
+#aaDone{color:var(--accent);border-color:var(--accent)}
+#aaSheet:not(.dock) .aahd .play{visibility:hidden}
+#aaSheet.dock{z-index:6;max-height:none;margin:0;border-radius:0;box-shadow:0 0 24px rgba(0,0,0,.25)}
+#aaSheet.dock .aahd{position:sticky;top:-8px;z-index:1;background:var(--surface);margin-top:-8px;padding-top:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+body.aa-side #aaSheet.dock{left:auto;right:0;top:0;bottom:0;padding-top:max(8px,env(safe-area-inset-top));width:var(--aaw);border:0;border-left:1px solid var(--line)}
+body.aa-bot #aaSheet.dock{top:auto;height:var(--aah);max-width:none;border-radius:16px 16px 0 0;border-bottom:0}
+body.aa-side:not(.paged) #readView{padding-right:var(--aaw)}
+body.aa-side .topbar{right:var(--aaw)}
+body.aa-bot .player,body.aa-bot #figCard,body.aa-bot #followBtn{visibility:hidden}

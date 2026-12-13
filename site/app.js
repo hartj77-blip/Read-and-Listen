@@ -90,6 +90,9 @@ $('aaSheet').addEventListener('click', e => {
 function openSheet(id) {
   closeSheets();
   hidePop();
+  if (id === 'aaSheet' && book) {   // docked beside (or under) the book, no scrim, so every change shows as it's made
+    $(id).classList.add('show', 'dock'); body.classList.add('aa-dock'); body.classList.remove('idle'); relayout(); return;
+  }
   if (id === 'chSheet') { showTab(arguments[1] || 'ch'); buildChapters(); buildMarks(); }
   if (id === 'rateSheet') buildRates();
   if (id === 'sleepSheet') syncSleep();
@@ -97,7 +100,12 @@ function openSheet(id) {
   if (id === 'searchSheet') { $('bookQ').focus(); $('bookQ').select(); }
   if (id === 'chSheet') requestAnimationFrame(() => $('chList').querySelector('.here')?.scrollIntoView({ block: 'center' }));
 }
-function closeSheets() { document.querySelectorAll('.sheet.show').forEach(s => s.classList.remove('show')); $('scrim').hidden = true; }
+function closeSheets() {
+  document.querySelectorAll('.sheet.show').forEach(s => s.classList.remove('show')); $('scrim').hidden = true;
+  if (body.classList.contains('aa-dock')) {
+    body.classList.remove('aa-dock', 'aa-side', 'aa-bot'); $('aaSheet').classList.remove('dock'); if (book) relayout();
+  }
+}
 const sheetOpen = () => !!document.querySelector('.sheet.show');
 $('scrim').onclick = closeSheets;
 
@@ -656,7 +664,8 @@ function loop() { tick(); raf = au.paused ? 0 : requestAnimationFrame(loop); }
 function glide(instant) {
   const el = nowEl || cueEls.get(curCue) || page.firstElementChild; if (!el) return;
   const top = body.classList.contains('fp-top') ? figPane.getBoundingClientRect().bottom : 0;
-  const target = scrollY + el.getBoundingClientRect().top - top - (innerHeight - top) * 0.38;
+  const bot = body.classList.contains('aa-bot') ? $('aaSheet').offsetHeight : 0;
+  const target = scrollY + el.getBoundingClientRect().top - top - (innerHeight - top - bot) * 0.38;
   const dy = target - scrollY;
   if (instant || Math.abs(dy) > innerHeight * 0.8) scrollTo(0, target);
   else if (Math.abs(dy) > 1) scrollTo(0, scrollY + dy * 0.08);
@@ -673,7 +682,7 @@ function savePos(now) {
 }
 function bookEnded() {
   store.set('done:' + book.id, 1); store.set('pos:' + book.id, 0); setSleep(0); flushStats();
-  $('playBtn').textContent = '▶'; $('playBtn').setAttribute('aria-label', 'Play');
+  playUI(false);
   page.innerHTML = `<div class="theend"><b>The End</b><span>${esc(book.title)}</span><span>by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}</span>
     <a href="#/">Back to My books</a></div>`;
   curSec = -1; W = []; WT = []; cueEls = new Map(); scrollTo(0, 0);
@@ -682,15 +691,18 @@ function bookEnded() {
 
 /* ---------- audio events ---------- */
 const busy = on => $('playBtn').classList.toggle('busy', on);
+function playUI(on) {
+  for (const id of ['playBtn', 'aaPlay', 'miniPlay']) { $(id).textContent = on ? '❚❚' : '▶'; $(id).setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+}
 au.addEventListener('play', () => {
-  $('playBtn').textContent = '❚❚'; $('playBtn').setAttribute('aria-label', 'Pause');
+  playUI(true);
   if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); addToShelf(book.id, true); }
   if (!raf) raf = requestAnimationFrame(loop); wake(true); poke();
   if (book) lay.open();
 });
 au.addEventListener('pause', () => {
   if (au.ended && chain.i + 1 < chain.parts.length) return;   // between parts
-  $('playBtn').textContent = '▶'; $('playBtn').setAttribute('aria-label', 'Play');
+  playUI(false);
   busy(false); wake(false); body.classList.remove('idle'); savePos(true); tick(); lastTick = 0; flushStats();
 });
 au.addEventListener('waiting', () => busy(true));
@@ -738,7 +750,18 @@ $('findBtn').onclick = () => openSheet('searchSheet');
 $('figBtn').onclick = () => openFig(figAt(curCue) >= 0 ? figAt(curCue) : 0);
 $('figCard').onclick = () => openFig(figNow);
 $('chTitle').onclick = () => openSheet('chSheet');
-$('aaBtn').onclick = () => openSheet('aaSheet');
+$('aaBtn').onclick = () => $('aaSheet').classList.contains('show') ? closeSheets() : openSheet('aaSheet');
+$('aaDone').onclick = closeSheets;
+$('aaPlay').onclick = $('miniPlay').onclick = () => $('playBtn').click();
+// the tab on the player's top edge lowers it out of the way, so the page gets that room too
+function setPcol(on) {
+  body.classList.toggle('pcol', on); store.set('pbar', on ? 'down' : 'up');
+  $('pToggle').setAttribute('aria-expanded', String(!on));
+  $('pToggle').setAttribute('aria-label', on ? 'Show the controls' : 'Hide the controls');
+  relayout();
+}
+$('pToggle').onclick = () => setPcol(!body.classList.contains('pcol'));
+if (store.get('pbar') === 'down') { body.classList.add('pcol'); $('pToggle').setAttribute('aria-expanded', 'false'); $('pToggle').setAttribute('aria-label', 'Show the controls'); }
 $('rateBtn').onclick = () => openSheet('rateSheet');
 $('sleepBtn').onclick = () => openSheet('sleepSheet');
 $('followBtn').onclick = () => { follow = true; $('followBtn').hidden = true; glide(true); };
@@ -1080,12 +1103,21 @@ const lay = {
     const m = this.mode(), wasLines = L.mode === 'lines';
     L.mode = m; L.on = m !== 'scroll'; L.turns = m === 'pages' || m === 'book';
     if ((m === 'lines') !== wasLines && curSec >= 0) { const k = curSec; curSec = -1; renderSection(k); curSec = k; ptr = 0; }
-    const rv = $('readView'), full = body.classList.contains('full');
-    const top = full ? 0 : rv.querySelector('.topbar').offsetHeight, bot = full ? 0 : rv.querySelector('.player').offsetHeight;
+    const rv = $('readView'), full = body.classList.contains('full'), player = rv.querySelector('.player');
     const fp = figs.length > 0 && m !== 'book', side = fp && innerWidth >= 760;
+    const fpw = side ? Math.min(460, Math.round(innerWidth * 0.38)) : 0;
+    // Aa open: the options sit to the right of the book when there's room for both, otherwise under it
+    const dock = body.classList.contains('aa-dock'), aaw = Math.min(380, Math.max(320, Math.round(innerWidth * 0.3)));
+    const aaSide = dock && innerWidth - fpw - aaw >= 440, aaBot = dock && !aaSide;
+    body.classList.toggle('aa-side', aaSide); body.classList.toggle('aa-bot', aaBot);
+    const aah = Math.round(Math.min(420, Math.max(220, innerHeight * 0.46)));
+    const top = full ? 0 : rv.querySelector('.topbar').offsetHeight;
+    const bot = aaBot ? aah : full ? 0 : body.classList.contains('pcol')
+      ? $('pTab').offsetHeight + rv.querySelector('.sab').offsetHeight : player.offsetHeight + $('pTab').offsetHeight;   // the tab never covers text
     const root = document.documentElement.style;
     root.setProperty('--top', top + 'px'); root.setProperty('--bot', bot + 'px');
-    root.setProperty('--fpw', side ? Math.min(460, Math.round(innerWidth * 0.38)) + 'px' : '0px');
+    root.setProperty('--right', aaSide ? aaw + 'px' : '0px'); root.setProperty('--aaw', aaw + 'px'); root.setProperty('--aah', aah + 'px');
+    root.setProperty('--fpw', fpw + 'px');
     root.setProperty('--fph', fp && !side ? Math.round((innerHeight - top - bot) * 0.36) + 'px' : '0px');
     body.classList.toggle('fp', fp); body.classList.toggle('fp-side', side); body.classList.toggle('fp-top', fp && !side);
     figPane.hidden = !fp; if (fp) { paneK = -2; paneFig(figAt(Math.max(curCue, 0))); }
@@ -1136,6 +1168,7 @@ const lay = {
   },
   teardown() {
     this.finish(); L.on = L.turns = false; L.mode = 'scroll'; L.cover = false;
+    document.documentElement.style.setProperty('--right', '0px');
     body.classList.remove('paged', 'fp', 'fp-side', 'fp-top'); figPane.hidden = true; stage.hidden = true;
     page.className = ''; page.removeAttribute('style'); pageHome.after(page); stage.replaceChildren();
   },
