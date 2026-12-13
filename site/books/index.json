@@ -2349,6 +2349,20 @@
   "added": 1796921172
  },
  {
+  "id": "emerald_city_librivox",
+  "title": "The Emerald City of Oz",
+  "author": "L. Frank Baum",
+  "reader": "Judy Bieber",
+  "duration": 19606.05,
+  "match": 0.955,
+  "gutenberg": 517,
+  "item": "emerald_city_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 33,
+  "added": 1797137970
+ },
+ {
   "id": "emperors_new_clothes_andersen",
   "title": "The Emperor's New Clothes",
   "author": "Hans Christian Andersen",
