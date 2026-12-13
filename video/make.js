@@ -26,7 +26,7 @@
      --fps N --crf N         frame rate (30) and x264 quality (18)
      --no-video              only the thumbnail, description and upload data                                   */
 
-const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto'), { spawn, spawnSync, execFileSync } = require('child_process');
 
 const { drawScene, SCENE_INSET, FOOTAGE, SCENES } = require('./scenes.js');
 const { openBook } = require('./book.js');
@@ -34,7 +34,7 @@ const HERE = __dirname, ROOT = path.resolve(HERE, '..'), SITE = path.join(ROOT, 
 const CACHE = path.join(HERE, 'cache'), OUT = path.join(HERE, 'out');
 const W = 1920, H = 1080;
 const SITE_URL = 'https://hartj77-blip.github.io/Read-and-Listen/';
-const TITLE_MIN = 6;        // seconds the title card shows at least
+const SOUND_AT = 1.5;       // the voice starts this many seconds into the video, under the title card
 const END_LEN = 15;         // seconds of end card (room for YouTube's end-screen elements)
 const SPLIT_AFTER = 35 * 60;
 const MIN_EPISODE = 4 * 60;  // seconds of reading below which a chapter joins its neighbour
@@ -247,6 +247,16 @@ function spokenWindow(sp, d, info) {
   segs.push([s, Math.max(s + 1, e)]);
   return { s, e: Math.max(s + 1, e), segs };
 }
+// where the voice really starts after time s in an mp3: the end of any quiet (under -40 dB) at s, less a breath
+function voiceAt(file, s, e) {
+  try {
+    const out = spawnSync('ffmpeg', ['-hide_banner', '-ss', s.toFixed(3), '-t', String(Math.min(4, e - s)), '-i', file,
+      '-af', 'silencedetect=n=-40dB:d=0.1', '-f', 'null', '-'], { encoding: 'utf8' }).stderr || '';
+    const st = /silence_start: (-?[\d.]+)/.exec(out), en = /silence_end: ([\d.]+)/.exec(out);
+    if (st && en && +st[1] < 0.05) return Math.min(e - 1, s + Math.max(0, +en[1] - 0.08));
+  } catch (err) { /* keep s */ }
+  return s;
+}
 async function spoken(B) {
   const { book } = B, file = path.join(CACHE, book.id, 'speech.json');
   const files = book.parts.map((_, i) => audioFile(book, i));
@@ -268,7 +278,11 @@ async function spoken(B) {
     const info = { author: book.author || '', title: book.title || '', first: inP[0] && inP[0][0] / 100 - off,
       lastStart: last ? last[0] / 100 - off : null, lastText: last ? last[3] : '', lastEnd: last ? (last[0] + last[4][last[4].length - 1]) / 100 - off + 0.6 : null };
     off += p.d;
-    return spokenWindow(x, x ? x.d : p.d, info);
+    const w = spokenWindow(x, x ? x.d : p.d, info);
+    // each kept stretch starts with the voice itself, not the pause before it, so the voice comes in on time
+    if (w.segs) for (const sg of w.segs) sg[0] = voiceAt(files[i], sg[0], sg[1]);
+    else w.s = voiceAt(files[i], w.s, w.e);
+    return w;
   });
 }
 
@@ -328,7 +342,7 @@ function plan(B, o) {
     const kept = a => segs.reduce((t, [s, e]) => t + Math.min(Math.max(a - s, 0), e - s), 0);
     const first = Math.max(segs[0][0], startT(g.c0)), last = Math.min(cueEnd(g.c1 - 1), segs[segs.length - 1][1]);
     // the video clock: v = lead + (audio kept before a) / rate
-    const lead = Math.max(0, TITLE_MIN - kept(first) / o.rate);
+    const lead = SOUND_AT;
     const toV = a => lead + kept(a) / o.rate;
     const titleEnd = toV(first) - 0.25;
     const endStart = Math.min(toV(last) + 1.8, toV(a1));

@@ -125,7 +125,7 @@ node make.js peter_rabbit_potter --look book            # the open-book look (be
   time too, so the words keep in step with the voice however slowly the frames are taken (about 20 a second).
   The audio is then cut from the archive.org mp3s, levelled and added with ffmpeg.
 - **Cards and announcements:** the title card shows the cover, title, author, illustrator and reader while the reader says
-  the title and author. LibriVox's spoken announcements ("This is a LibriVox recording…", "End of chapter 3…") are cut:
+  the title and author; the voice starts 1.5 seconds in. LibriVox's spoken announcements ("This is a LibriVox recording…", "End of chapter 3…") are cut:
   [`video/speech.py`](video/speech.py) has Whisper listen to the first and last minute of each file once (cached in
   `video/cache/<id>/speech.json`), and only the reading is kept. When a reader says the title and author only before the
   announcement, that sentence is kept. The end card (story, pictures, reader, LibriVox) lasts 15 seconds, room for

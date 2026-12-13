@@ -7,7 +7,7 @@
    Everything on screen is worked out from the audio time alone (window.__step), so every frame is the same on every run
    and stays in step with the voice, like the kids reader on make.js's virtual clock.                                  */
 
-const W = 1920, H = 1080;
+const W = 1920, H = 1080;   // the book fills the frame but for a thin edge of table
 const MAX_WORDS = 48;      // a page holds at most this many words; a longer run is split at a sentence end, else a comma
 const TURN = 1.2;          // seconds a page takes to turn when the reader leaves time for it
 const MIN_TURN = 0.7;
@@ -91,7 +91,7 @@ function bookShim(data) {
       const p = $('p', para.head ? 'hd' : '', box);
       for (const w of para.words) { const s = $('span', 'w', p); s.textContent = w.w; els.push(s); p.appendChild(document.createTextNode(' ')); }
     }
-    let size = pages[k].title ? 76 : 54;
+    let size = pages[k].title ? 82 : 58;
     box.style.fontSize = size + 'px';
     while (box.scrollHeight > box.clientHeight + 1 && size > 30) { size -= 2; box.style.fontSize = size + 'px'; }
     return els;
@@ -159,14 +159,14 @@ function bookShim(data) {
 const BOOK_CSS = `
 html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
 body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
-.bk{position:absolute;left:140px;top:80px;width:1640px;height:920px;perspective:4800px;transform-style:preserve-3d}
+.bk{position:absolute;left:60px;top:36px;width:1800px;height:1008px;perspective:4800px;transform-style:preserve-3d}
 .bk::before{content:"";position:absolute;left:-8px;top:-5px;right:-8px;bottom:-9px;background:#2a1c12;border-radius:10px;
   box-shadow:0 50px 100px rgba(0,0,0,.55);transform:translateZ(-1px)}
-.pg,.face{position:absolute;top:0;width:820px;height:920px;box-sizing:border-box;background:#f8f1e1;overflow:hidden}
+.pg,.face{position:absolute;top:0;width:900px;height:1008px;box-sizing:border-box;background:#f8f1e1;overflow:hidden}
 .left{left:0;box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
-.right,.front{left:820px;box-shadow:inset 52px 0 60px -40px rgba(60,40,20,.45)}
-.left img,.back img{max-width:620px;max-height:740px;min-width:360px;object-fit:contain;mix-blend-mode:multiply}
-.tx{position:absolute;left:96px;right:84px;top:92px;bottom:120px;font-family:'EB Garamond',Georgia,serif;line-height:1.5;color:#2b2118}
+.right,.front{left:900px;box-shadow:inset 52px 0 60px -40px rgba(60,40,20,.45)}
+.left img,.back img{max-width:700px;max-height:820px;min-width:400px;object-fit:contain;mix-blend-mode:multiply}
+.tx{position:absolute;left:104px;right:92px;top:100px;bottom:130px;font-family:'EB Garamond',Georgia,serif;line-height:1.5;color:#2b2118}
 .tx p{margin:0 0 .45em}
 .tx.title{display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}
 .tx p.hd{text-align:center;font-variant:small-caps;letter-spacing:.06em;font-weight:500;margin:.8em 0 1em}
@@ -174,7 +174,7 @@ body{background:radial-gradient(ellipse at 50% 38%,#4c3626 0%,#1c130c 75%)}
   background-image:linear-gradient(transparent 58%,rgba(255,226,122,var(--hl,1)) 58%,rgba(255,226,122,var(--hl,1)) 92%,transparent 92%)}
 .num{position:absolute;bottom:36px;left:0;right:0;text-align:center;font:30px 'EB Garamond',Georgia,serif;color:#8a7a66}
 .lift{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(40,25,10,.55),rgba(40,25,10,0) 60%)}
-.leaf{position:absolute;left:820px;top:0;width:820px;height:920px;transform-origin:0 50%;transform-style:preserve-3d;display:none}
+.leaf{position:absolute;left:900px;top:0;width:900px;height:1008px;transform-origin:0 50%;transform-style:preserve-3d;display:none}
 .face{left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .front{left:0}
 .back{transform:rotateY(180deg);box-shadow:inset -52px 0 60px -40px rgba(60,40,20,.45);display:flex;align-items:center;justify-content:center}
