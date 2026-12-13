@@ -3639,6 +3639,20 @@
   "added": 1797054700
  },
  {
+  "id": "portrait_of_a_lady_1501_librivox",
+  "title": "The Portrait of a Lady",
+  "author": "Henry James",
+  "reader": "",
+  "duration": 83179.31,
+  "match": 0.967,
+  "gutenberg": 2833,
+  "item": "portrait_of_a_lady_1501_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 27,
+  "added": 1797141214
+ },
+ {
   "id": "prince_librivox",
   "title": "The Prince",
   "author": "Nicolo Machiavelli; translated by W. K. Marriott",
