@@ -1501,6 +1501,22 @@
   "added": 1796916881
  },
  {
+  "id": "lord_jim_librivox",
+  "title": "Lord Jim",
+  "author": "Joseph Conrad",
+  "reader": "Stewart Wills",
+  "duration": 51928.01,
+  "match": 0.959,
+  "gutenberg": 5658,
+  "item": "lord_jim_librivox",
+  "lang": "en",
+  "genres": [
+   "Adventure"
+  ],
+  "chapters": 46,
+  "added": 1797142419
+ },
+ {
   "id": "lorna_doone_0905_librivox",
   "title": "Lorna Doone, a Romance of Exmoor",
   "author": "Richard Doddridge Blackmore",
