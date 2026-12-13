@@ -1487,6 +1487,22 @@
   "added": 1796916881
  },
  {
+  "id": "lorna_doone_0905_librivox",
+  "title": "Lorna Doone, a Romance of Exmoor",
+  "author": "Richard Doddridge Blackmore",
+  "reader": "",
+  "duration": 99615.06,
+  "match": 0.941,
+  "gutenberg": 17460,
+  "item": "lorna_doone_0905_librivox",
+  "lang": "en",
+  "genres": [
+   "Romance"
+  ],
+  "chapters": 76,
+  "added": 1797142252
+ },
+ {
   "id": "love_freindship_cs_librivox",
   "title": "Love and Freindship",
   "author": "Jane Austen",
