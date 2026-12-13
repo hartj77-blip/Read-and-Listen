@@ -3215,6 +3215,21 @@
   "added": 1796921824
  },
  {
+  "id": "tailor_of_gloucester_potter",
+  "title": "The Tailor of Gloucester",
+  "author": "Beatrix Potter",
+  "reader": "",
+  "duration": 1382.27,
+  "match": 0.909,
+  "gutenberg": 14868,
+  "item": "thetaleofpeterrabbitandothers_2008_librivox",
+  "cover": "img/03.jpg",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797132905
+ },
+ {
   "id": "benjamin_bunny_potter",
   "title": "The Tale of Benjamin Bunny",
   "author": "Beatrix Potter",
