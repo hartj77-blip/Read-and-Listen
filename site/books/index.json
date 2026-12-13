@@ -1447,6 +1447,20 @@
   "added": 1797141610
  },
  {
+  "id": "lesmis4_1004_librivox",
+  "title": "Les Misérables, Vol. 4",
+  "author": "Victor Hugo",
+  "reader": "",
+  "duration": 56178.78,
+  "match": 0.926,
+  "gutenberg": 135,
+  "item": "lesmis4_1004_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 76,
+  "added": 1797142577
+ },
+ {
   "id": "leviathan_3_4_0812_librivox",
   "title": "Leviathan, or The Matter, Forme and Power of a Common Wealth Ecclesiasticall and Civil, Books III and IV",
   "author": "Thomas Hobbes",
