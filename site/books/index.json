@@ -1641,6 +1641,23 @@
   "added": 1797047331
  },
  {
+  "id": "short_christmas_stories_jv_2012_librivox",
+  "title": "Some Short Christmas Stories",
+  "author": "Charles Dickens",
+  "reader": "",
+  "duration": 9435.27,
+  "match": 0.958,
+  "gutenberg": 1467,
+  "item": "short_christmas_stories_jv_2012_librivox",
+  "lang": "en",
+  "genres": [
+   "Short stories",
+   "Classics"
+  ],
+  "chapters": 6,
+  "added": 1797133269
+ },
+ {
   "id": "terror_mystery_0707_librivox",
   "title": "Tales of Terror and Mystery",
   "author": "Sir Arthur Conan Doyle",
