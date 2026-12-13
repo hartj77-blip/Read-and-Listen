@@ -415,6 +415,22 @@
   "added": 1796919479
  },
  {
+  "id": "babbitt_0903_librivox",
+  "title": "Babbitt",
+  "author": "Sinclair Lewis",
+  "reader": "Mike Vendetti",
+  "duration": 48373.16,
+  "match": 0.904,
+  "gutenberg": 1156,
+  "item": "babbitt_0903_librivox",
+  "lang": "en",
+  "genres": [
+   "Classics"
+  ],
+  "chapters": 134,
+  "added": 1797139959
+ },
+ {
   "id": "babys_own_aesop_librivox",
   "title": "Babys Own Aesop",
   "author": "Walter Crane",
