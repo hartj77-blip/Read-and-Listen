@@ -3577,6 +3577,20 @@
   "added": 1796919814
  },
  {
+  "id": "open_boat_crane",
+  "title": "The Open Boat",
+  "author": "Stephen Crane",
+  "reader": "Greg W. At",
+  "duration": 3624.67,
+  "match": 0.961,
+  "gutenberg": 45524,
+  "item": "selected_stories_crane_1105_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 2,
+  "added": 1797141708
+ },
+ {
   "id": "owl_and_pussycat_lear",
   "title": "The Owl and the Pussy-Cat",
   "author": "Edward Lear",
