@@ -3822,6 +3822,22 @@
   "added": 1797053700
  },
  {
+  "id": "thuviamaidofmars_1308_librivox",
+  "title": "Thuvia, Maid of Mars",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Chymocles",
+  "duration": 19008.37,
+  "match": 0.933,
+  "gutenberg": 72,
+  "item": "thuviamaidofmars_1308_librivox",
+  "lang": "en",
+  "genres": [
+   "Science fiction"
+  ],
+  "chapters": 15,
+  "added": 1797136422
+ },
+ {
   "id": "treasure_island_ap_librivox",
   "title": "Treasure Island",
   "author": "Robert Louis Stevenson",
