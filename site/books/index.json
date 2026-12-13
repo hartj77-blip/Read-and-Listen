@@ -3207,6 +3207,20 @@
   "added": 1796915775
  },
  {
+  "id": "merchant_of_venice_1005_librivox",
+  "title": "The Merchant of Venice",
+  "author": "William Shakespeare",
+  "reader": "",
+  "duration": 8777.95,
+  "match": 0.883,
+  "gutenberg": 1515,
+  "item": "merchant_of_venice_1005_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 21,
+  "added": 1797139480
+ },
+ {
   "id": "merry_adventures_robin_hood_librivox",
   "title": "The Merry Adventures of Robin Hood",
   "author": "Howard Pyle",
