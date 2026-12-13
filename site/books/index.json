@@ -3245,6 +3245,20 @@
   "added": 1797048985
  },
  {
+  "id": "return_of_tarzan_rs_librivox",
+  "title": "The Return of Tarzan",
+  "author": "Edgar Rice Burroughs",
+  "reader": "Ralph Snelson",
+  "duration": 33069.84,
+  "match": 0.957,
+  "gutenberg": 81,
+  "item": "return_of_tarzan_rs_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 26,
+  "added": 1797137320
+ },
+ {
   "id": "return_native_librivox",
   "title": "The Return of the Native",
   "author": "Thomas Hardy",
