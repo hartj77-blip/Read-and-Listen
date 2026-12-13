@@ -1238,6 +1238,20 @@
   "added": 1797050315
  },
  {
+  "id": "morte_darthur_v1_0808_librivox",
+  "title": "Le Morte d'Arthur Volume One",
+  "author": "Sir Thomas Malory",
+  "reader": "",
+  "duration": 57034.74,
+  "match": 0.873,
+  "gutenberg": 1251,
+  "item": "morte_darthur_v1_0808_librivox",
+  "lang": "en",
+  "genres": [],
+  "chapters": 238,
+  "added": 1797139294
+ },
+ {
   "id": "life_mississippi_jg_librivox",
   "title": "Life on the Mississippi",
   "author": "Mark Twain",
