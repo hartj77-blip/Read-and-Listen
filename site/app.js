@@ -63,7 +63,7 @@ function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px
   $('fsOut').textContent = `${FS.filter(x => x <= fs).length || 1} / ${FS.length}`; }
 let stopAt = 0, sayT = 0;   // "I'll read": the end of the word or sentence being said
 const trace = { el: null, down: false, moved: false, x: 0 };   // and the one under the finger
-const LOOK = { voice: 'on', trace: 'word', tmark: 'hl', tap: 'word', view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on', lay: 'scroll', turn: 'slide' };
+const LOOK = { voice: 'on', trace: 'word', tmark: 'hl', tap: 'word', view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', skip: 'on', rew: 'on', scrub: 'ch', lay: 'scroll', turn: 'slide' };
 { const t = store.get('theme'); if (t === 'dark') store.set('theme', 'candle'); if (t === 'light') store.set('theme', 'day'); }
 const look = k => store.get(k) || LOOK[k];
 function applyLook() {
@@ -81,9 +81,31 @@ function applyLook() {
   $('turnOpt').hidden = !['pages', 'book'].includes(look('lay'));
   document.querySelectorAll('#aaSheet .seg[data-k]').forEach(g =>
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === look(g.dataset.k))));
+  showPresets();
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
   document.querySelector('meta[name=theme-color]').content = bg || '#15130f';
 }
+// one tap for a whole look; anything else you set up is kept as "My own"
+const PRESETS = {
+  Classic: { view: 'glow', theme: 'auto', font: 'literata', lh: '1.65', width: '32', lay: 'scroll' },
+  Bedtime: { view: 'glow', theme: 'night', font: 'literata', lh: '1.9', width: '32', lay: 'scroll' },
+  Focus: { view: 'spot', theme: 'auto', font: 'literata', lh: '1.65', width: '26', lay: 'scroll' },
+  'Easy reading': { view: 'marker', theme: 'auto', font: 'atkinson', lh: '1.9', width: '26', lay: 'scroll' },
+};
+function mine() { try { return JSON.parse(store.get('mine') || 'null'); } catch (e) { return null; } }
+function showPresets() {
+  const keys = Object.keys(PRESETS.Classic), is = v => v && keys.every(k => v[k] === look(k));
+  let on = Object.keys(PRESETS).find(n => is(PRESETS[n]));
+  if (!on) { on = 'My own'; if (!is(mine())) store.set('mine', JSON.stringify(Object.fromEntries(keys.map(k => [k, look(k)])))); }
+  $('presets').innerHTML = [...Object.keys(PRESETS), ...(mine() ? ['My own'] : [])].map(n =>
+    `<button data-p="${n}" class="${n === on ? 'on' : ''}" aria-pressed="${n === on}"><i class="sw ${n.split(' ')[0].toLowerCase()}" aria-hidden="true"><b>Aa</b></i>${n}</button>`).join('');
+}
+$('presets').onclick = e => { const n = e.target.closest('button')?.dataset.p; if (!n) return;
+  for (const [k, v] of Object.entries(PRESETS[n] || mine())) store.set(k, v);
+  applyLook(); relayout(); };
+function showCustom(on) { $('aaCustom').hidden = !on; $('aaMore').setAttribute('aria-expanded', String(on)); }
+$('aaMore').onclick = () => { const on = $('aaCustom').hidden; store.set('aaMore', on ? '1' : '0'); showCustom(on); };
+showCustom(store.get('aaMore') === '1');
 applyFs(); applyLook();
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyLook);
 $('fsDown').onclick = () => { fs = [...FS].reverse().find(x => x < fs) ?? fs; store.set('fs', fs); applyFs(); relayout(); };
@@ -581,7 +603,7 @@ async function openBook(id) {
   L.cover = true; lay.setup();   // Pages and Book start on the closed cover
   chain.setRate(+store.get('rate') || 1); $('rateBtn').textContent = chain.rate + '×';
   const pos = store.get('done:' + id) ? 0 : +store.get('pos:' + id) || 0;
-  chain.load(book.parts, pos);
+  chain.load(book.parts, pos); pausedAt = pos || -1;
   chain.findSkips(cues);
   setMeta();
   if (autoplay === id && !silent()) chain.play();   // a phone may refuse this; then it waits for the play button
@@ -661,7 +683,7 @@ function renderSection(k) {
 function showTitle() {
   const S = sections[curSec];
   $('chTitleText').textContent = book.title;
-  $('chName').textContent = S ? S.chTitle : 'Chapters';
+  $('chNameT').textContent = S ? S.chTitle : 'Chapters';
 }
 function chapterStep(dir) {   // "previous" restarts this chapter unless you're near its start
   const S = sections[curSec]; if (!S) return;
@@ -684,15 +706,23 @@ function setMeta() {
 }
 
 /* ---------- per-frame update ---------- */
-let raf = 0, seeking = false;
+let raf = 0, drag = null;   // drag: the stretch the slider covers while it's being dragged
+// the slider covers this chapter, or the whole book (tap the time left to switch)
+function span() {
+  const S = sections[Math.max(0, curSec)];
+  return !S || look('scrub') === 'book' ? { a: 0, b: chain.total } : { a: S.chStart, b: Math.min(chain.total, S.chEnd) };
+}
+function showTimes(t, { a, b }) {
+  const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+  set('tEl', fmt(Math.max(0, t - a))); set('tLeft', '−' + fmt(Math.max(0, b - t) / chain.rate));
+  const S = sections[Math.max(0, curSec)], pct = Math.min(100, Math.floor(t / Math.max(1, chain.total) * 100));
+  set('bookLeft', look('scrub') === 'book' ? (S ? `${fmtLong(Math.max(0, S.chEnd - t) / chain.rate)} left in chapter` : '')
+    : `Book ${pct}% · ${fmtLong(Math.max(0, chain.total - t) / chain.rate)} left`);
+}
 function tick(force) {
   if (!book) return;
   const t = chain.time;
   if (chain.hop(t)) return;
-  if (!seeking) {
-    $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate);
-    $('seek').value = chain.total ? Math.round(t / chain.total * 1000) : 0;
-  }
   const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
   if (away) {   // the mini-player
@@ -726,8 +756,12 @@ function tick(force) {
     const blk = cueEls.get(raw)?.parentElement || null;   // paragraphs above the one being read dim (Live view)
     if (blk !== curBlock) { let past = !!blk; for (const el of page.children) { if (el === blk) past = false; el.classList.toggle('old', past); } curBlock = blk; }
   }
-  const S = sections[curSec];
-  const w = Math.max(0, Math.min(100, (t - S.chStart) / Math.max(1, S.chEnd - S.chStart) * 100)).toFixed(1) + '%';
+  if (!drag) {
+    const r = span(), max = String(Math.max(1, Math.round(r.b - r.a)));
+    if ($('seek').max !== max) $('seek').max = max;
+    $('seek').value = Math.round(t - r.a); showTimes(t, r);
+  }
+  const w = Math.min(100, t / Math.max(1, chain.total) * 100).toFixed(1) + '%';   // the top bar's line: the whole book
   if ($('chprog').style.width !== w) $('chprog').style.width = w;
   if (L.on) lay.follow(force, snap, dir);
   else if (follow && (newSec || !silent())) glide(force);
@@ -754,6 +788,7 @@ function savePos(now) {
   if (!book || chain.i < 0) return;
   if (!now && Date.now() - lastSave < 2000) return;
   lastSave = Date.now(); store.set('pos:' + book.id, chain.time.toFixed(1));
+  if (!au.paused) store.set('paused:' + book.id, Date.now());
 }
 function bookEnded() {
   store.set('done:' + book.id, 1); store.set('pos:' + book.id, 0); setSleep(0); flushStats();
@@ -780,12 +815,14 @@ au.addEventListener('play', () => {
 au.addEventListener('pause', () => {
   if (au.ended && chain.i + 1 < chain.parts.length) return;   // between parts
   playUI(false);
-  busy(false); wake(false); body.classList.remove('idle'); savePos(true); tick(); lastTick = 0; flushStats();
+  busy(false); wake(false); body.classList.remove('idle'); savePos(true); tick();
+  if (book) { pausedAt = chain.time; store.set('paused:' + book.id, Date.now()); }
+  lastTick = 0; flushStats();
 });
 au.addEventListener('waiting', () => busy(true));
 ['playing', 'canplay', 'seeked'].forEach(ev => au.addEventListener(ev, () => busy(false)));
-au.addEventListener('seeked', () => tick(true));
 let lastPS = 0;
+au.addEventListener('seeked', () => { lastPS = 0; tick(true); });
 au.addEventListener('timeupdate', () => {
   // the per-frame loop doesn't run while the phone is locked: skip announcements, move to the next file and
   // keep the sleep timer here too
@@ -799,7 +836,8 @@ au.addEventListener('timeupdate', () => {
   }
   if (navigator.mediaSession?.setPositionState && Date.now() - lastPS > 5000 && chain.total) {
     lastPS = Date.now();
-    try { navigator.mediaSession.setPositionState({ duration: chain.total, playbackRate: chain.rate, position: Math.min(chain.time, chain.total) }); } catch (e) {}
+    try { const r = book ? span() : { a: 0, b: chain.total }, d = Math.max(1, r.b - r.a);   // the lock screen's slider covers the same stretch
+      navigator.mediaSession.setPositionState({ duration: d, playbackRate: chain.rate, position: Math.max(0, Math.min(chain.time - r.a, d)) }); } catch (e) {}
   }
 });
 au.addEventListener('error', () => { if (book && au.error) { busy(false); toast('The audio didn’t load. Check the connection, then press play.'); } });
@@ -841,13 +879,31 @@ $('plList').onclick = e => { const b = e.target.closest('.place'); if (!b) retur
 /* ---------- controls ---------- */
 $('playBtn').onclick = () => {
   if (book && store.get('done:' + book.id) && chain.time > chain.total - 2) { chain.seek(0, true); return; }   // play it again
-  au.paused ? chain.play() : chain.pause();
+  au.paused ? resume() : chain.pause();
 };
+// after a pause, start a little earlier to pick up the thread: the longer away, the further back
+let pausedAt = -1;
+function resume() {
+  const gone = book ? Date.now() - (+store.get('paused:' + book.id) || Date.now()) : 0;
+  const by = gone < 30e3 ? 0 : gone < 300e3 ? 3 : gone < 3600e3 ? 10 : 20;
+  if (by && look('rew') === 'on' && Math.abs(chain.time - pausedAt) < 1)   // not if you've moved since
+    chain.seek(Math.max(chain.offs[chain.i] || 0, sections[secOf[Math.max(0, cueAt(chain.time))]].chStart, chain.time - by), false);
+  return chain.play();
+}
 $('backBtn').onclick = () => chain.seek(chain.time - 15);
 $('fwdBtn').onclick = () => chain.seek(chain.time + 30);
-$('seek').oninput = () => { seeking = true; const t = $('seek').value / 1000 * chain.total;
-  $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate); };
-$('seek').onchange = () => { seeking = false; follow = true; $('followBtn').hidden = true; jump($('seek').value / 1000 * chain.total); };
+$('seek').oninput = () => { drag ||= span(); showTimes(drag.a + +$('seek').value, drag); };
+$('seek').onchange = () => { const r = drag || span(); drag = null; follow = true; $('followBtn').hidden = true;
+  jump(Math.max(r.a + 0.01, Math.min(r.b - 0.5, r.a + +$('seek').value))); };
+function showScrub() {
+  const whole = look('scrub') === 'book';
+  body.classList.toggle('scrub-book', whole);
+  $('seek').setAttribute('aria-label', whole ? 'Position in the book' : 'Position in the chapter');
+  $('tLeft').setAttribute('aria-label', whole ? 'Time left in the book. Tap to show the chapter instead' : 'Time left in the chapter. Tap to show the whole book instead');
+}
+showScrub();
+$('tLeft').onclick = () => { store.set('scrub', look('scrub') === 'book' ? 'ch' : 'book'); showScrub(); tick();
+  toast(look('scrub') === 'book' ? 'The slider covers the whole book' : 'The slider covers this chapter'); };
 page.addEventListener('click', e => {
   const f = e.target.closest('.fref');
   if (f) { const k = figs.findIndex(x => String(x.fig) === f.dataset.f); if (k >= 0) { figPane.hidden ? openFig(k) : paneFig(k, true); } return; }
@@ -875,7 +931,6 @@ function setPcol(on) {
 $('pToggle').onclick = () => setPcol(!body.classList.contains('pcol'));
 if (store.get('pbar') === 'down') { body.classList.add('pcol'); $('pToggle').setAttribute('aria-expanded', 'false'); $('pToggle').setAttribute('aria-label', 'Show the controls'); }
 $('rateBtn').onclick = () => openSheet('rateSheet');
-$('sleepBtn').onclick = () => openSheet('sleepSheet');
 $('followBtn').onclick = () => { follow = true; $('followBtn').hidden = true; glide(true); };
 const handScroll = () => { if (!book || away || au.paused || sheetOpen()) return; follow = false; $('followBtn').hidden = false; };
 addEventListener('touchmove', handScroll, { passive: true });
@@ -1179,17 +1234,30 @@ function syncSleep() {
   let txt = '☾', note = 'Playback stops by itself.';
   if (sleep?.until) { const m = Math.max(1, Math.ceil((sleep.until - Date.now()) / 60000)); txt = `☾ ${m}m`; note = `Stopping in ${m} min.`; }
   if (sleep?.at != null) { txt = '☾ ch'; note = 'Stopping at the end of this chapter.'; }
-  b.textContent = txt; $('sleepNote').textContent = note;
+  b.textContent = txt; $('sleepNote').textContent = note; $('sleepMore').hidden = !sleep?.until;
   $('sleepChips').querySelectorAll('button').forEach(c => c.classList.toggle('on',
     sleep ? (sleep.at != null ? c.dataset.m === 'ch' : +c.dataset.m === sleep.m) : c.dataset.m === '0'));
 }
 function checkSleep(t) {
   if (!sleep || au.paused) return;
-  if (sleep.until && Date.now() >= sleep.until) { chain.pause(); setSleep(0); }
-  else if (sleep.until && sleep.until - Date.now() < 10000) { try { au.volume = Math.max(0.05, (sleep.until - Date.now()) / 10000); } catch (e) {} }
-  else if (sleep.at != null && t >= sleep.at) { chain.pause(); setSleep(0); }
+  if (sleep.until && Date.now() >= sleep.until || sleep.at != null && t >= sleep.at) {
+    chain.pause(); addPlace(chain.time, 'Sleep timer stopped here'); setSleep(0); back = null;
+    showHint('☾ 5 more minutes', () => { resume(); setSleep(5); }, 90);
+  } else if (sleep.until && sleep.until - Date.now() < 10000) { try { au.volume = Math.max(0.05, (sleep.until - Date.now()) / 10000); } catch (e) {} }
 }
-$('sleepChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; setSleep(b.dataset.m); setTimeout(closeSheets, 200); };
+// the last timer is remembered: one tap on ☾ starts it again, another opens the choices
+$('sleepBtn').onclick = () => {
+  const m = store.get('sleepM');
+  if (sleep || !m) { openSheet('sleepSheet'); return; }
+  startSleep(m); toast(`Stopping ${m === 'ch' ? 'at the end of this chapter' : `in ${m} minutes`}. Tap ☾ to change it.`);
+};
+function startSleep(m) { if (book) addPlace(chain.time, 'Sleep timer started'); setSleep(m); }
+$('sleepChips').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  const m = b.dataset.m;
+  if (m === '+5') { sleep.until = Math.max(Date.now(), sleep.until) + 300e3; sleep.m = 0; try { au.volume = 1; } catch (err) {} syncSleep(); }
+  else if (m === '0') { store.del('sleepM'); setSleep(0); }
+  else { store.set('sleepM', m); startSleep(m); }
+  setTimeout(closeSheets, 200); };
 setInterval(() => { if (sleep?.until) { syncSleep(); checkSleep(chain.time); } }, 15000);
 
 function stepSentence(d) {   // ↑ restarts the sentence unless you're at its start, then goes back one
@@ -1246,9 +1314,9 @@ document.addEventListener('keydown', e => {
 });
 if ('mediaSession' in navigator) {
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
-  h('play', () => chain.play()); h('pause', () => chain.pause());
+  h('play', () => resume()); h('pause', () => chain.pause());
   h('seekbackward', () => chain.seek(chain.time - 15)); h('seekforward', () => chain.seek(chain.time + 30));
-  h('seekto', d => jump(d.seekTime));
+  h('seekto', d => book ? jump(span().a + d.seekTime) : chain.seek(d.seekTime));
   h('previoustrack', () => chapterStep(-1));
   h('nexttrack', () => chapterStep(1));
 }

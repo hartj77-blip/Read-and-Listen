@@ -103,12 +103,12 @@
     <div class="seekrow">
       <span id="tEl" class="time">0:00</span>
       <div class="seekwrap"><div id="ticks" aria-hidden="true"></div>
-        <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in book"></div>
-      <span id="tLeft" class="time right">−0:00</span>
+        <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the chapter"></div>
+      <button id="tLeft" class="time right">−0:00</button>
     </div>
     <div class="chrow">
       <button id="chPrev" aria-label="Previous chapter">‹ Chapter</button>
-      <button id="chName" aria-label="All chapters"></button>
+      <button id="chName"><span id="chNameT"></span><small id="bookLeft"></small></button>
       <button id="chNext" aria-label="Next chapter">Chapter ›</button>
     </div>
     <div class="ctlrow">
@@ -137,10 +137,13 @@
 <div class="sheet" id="aaSheet" role="dialog" aria-label="Reading options">
   <div class="aahd"><button id="aaPlay" class="play" aria-label="Play">▶</button><h2>Reading</h2><button id="aaDone">Done</button></div>
   <div class="opt"><span>Text size</span><div class="seg"><button id="fsDown" aria-label="Smaller text">A−</button><output id="fsOut"></output><button id="fsUp" aria-label="Bigger text">A+</button></div></div>
+  <div id="presets" role="group" aria-label="Ready-made looks"></div>
   <div class="opt"><span>Voice</span><div class="seg" data-k="voice"><button data-v="on">Read to me</button><button data-v="off">I’ll read</button></div></div>
   <div class="opt silentOpt"><span>Finger</span><div class="seg" data-k="trace"><button data-v="word">Word</button><button data-v="sentence">Sentence</button></div></div>
   <div class="opt silentOpt"><span>Mark</span><div class="seg" data-k="tmark"><button data-v="hl">Highlight</button><button data-v="ul">Underline</button></div></div>
   <div class="opt silentOpt"><span>Tap to hear</span><div class="seg" data-k="tap"><button data-v="word">Word</button><button data-v="sentence">Sentence</button><button data-v="off">Off</button></div></div>
+  <button id="aaMore" aria-expanded="false" aria-controls="aaCustom">Customize</button>
+  <div id="aaCustom" hidden>
   <div class="opt"><span>Layout</span><div class="seg" data-k="lay"><button data-v="scroll">Scroll</button><button data-v="pages">Pages</button><button data-v="book">Book</button><button data-v="lines">Lines</button><button data-v="word">Word</button></div></div>
   <div class="opt" id="turnOpt"><span>Page turn</span><div class="seg" data-k="turn"><button data-v="flip">Flip</button><button data-v="slide">Slide</button><button data-v="fade">Fade</button><button data-v="eink">E-ink</button><button data-v="none">None</button></div></div>
   <div class="opt voiceOpt"><span>View</span><div class="seg" data-k="view"><button data-v="live">Live</button><button data-v="glow">Highlight</button><button data-v="marker">Marker</button><button data-v="spot">Spotlight</button><button data-v="page">Page</button></div></div>
@@ -148,6 +151,7 @@
   <div class="opt"><span>Typeface</span><div class="seg" data-k="font"><button data-v="literata" class="ff-l">Literata</button><button data-v="garamond" class="ff-g">Garamond</button><button data-v="atkinson" class="ff-a">Atkinson</button></div></div>
   <div class="opt"><span>Spacing</span><div class="seg" data-k="lh"><button data-v="1.45">Snug</button><button data-v="1.65">Normal</button><button data-v="1.9">Airy</button></div></div>
   <div class="opt"><span>Width</span><div class="seg" data-k="width"><button data-v="26">Narrow</button><button data-v="32">Medium</button><button data-v="40">Wide</button></div></div>
+  <div class="opt voiceOpt"><span>Rewind after a pause</span><div class="seg" data-k="rew"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
   <div class="opt voiceOpt"><span>LibriVox intros</span><div class="seg" data-k="skip"><button data-v="on">Skip</button><button data-v="off">Play</button></div></div>
   <p class="note">Voice: “I’ll read” turns the voice off so you read at your own pace. Run a finger (or the mouse)
     along a line and the word or sentence under it is highlighted or underlined, and stays marked when you lift it so
@@ -160,17 +164,19 @@
   <p class="note">Live writes each word as it's spoken and dims what's been read. Highlight shows the whole chapter
     with the read part brighter. Marker strokes under each word as it's read. Spotlight lights only the sentence being
     read. Page shows plain text and marks only the current sentence.
+    Rewind after a pause goes back 3 to 20 seconds, further the longer you were away.
     LibriVox intros: Skip jumps over the spoken “This is a LibriVox recording…” lines at the start and end of each file.
     The ⤢ button (or F) fills the screen with the book; the controls come back when you touch the screen.
     The small ⌄ tab above the controls lowers them out of the way, so more of the page shows; ⌃ raises them again.
     This panel sits beside the book (under it on a phone) so you can watch each change as you make it.
     Tap a sentence to hear it from there; press and hold one to bookmark it, copy it, or look up a word.
     “Back to the voice” returns you after scrolling.</p>
+  </div>
   <p class="note" id="credits"></p>
 </div>
 <div class="sheet" id="rateSheet" role="dialog" aria-label="Speed"><h2>Speed</h2><div class="chips" id="rateChips"></div><p class="note center" id="rateNote"></p></div>
 <div class="sheet" id="sleepSheet" role="dialog" aria-label="Sleep timer"><h2>Sleep timer</h2><div class="chips" id="sleepChips">
-  <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
+  <button data-m="+5" id="sleepMore" hidden>5 more minutes</button>  <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
 </div><p class="note center" id="sleepNote"></p></div>
 <div id="nowBar" hidden><a id="nowOpen" aria-label="Back to the book"><img id="nowCover" alt=""><span><b id="nowT"></b><small id="nowS"></small></span></a>
   <button id="nowPlay" aria-label="Play">▶</button><button id="nowX" aria-label="Stop and close the player">×</button></div>

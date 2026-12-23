@@ -172,8 +172,9 @@ nothing to install, no account and no ads. It works in the browser on phones, ta
 <li>Tap the speed (<b>1×</b>) to slow the voice down to 0.75×.</li>
 <li>Press and hold a sentence to look up a word, copy the sentence or bookmark it.</li></ul>
 <h2>Reading practice</h2><ul>
-<li><b>Aa</b> has text sizes, wider line spacing, and Atkinson Hyperlegible, a typeface made for low-vision readers.</li>
-<li>The <b>Spotlight</b> view lights only the sentence being read; the <b>Word</b> layout shows one word at a time.</li></ul>
+<li>In <b>Aa</b>, <b>Easy reading</b> sets short lines, wide spacing and Atkinson Hyperlegible, a typeface made for
+low-vision readers.</li>
+<li><b>Focus</b> lights only the sentence being read. Under <b>Customize</b>, the <b>Word</b> layout shows one word at a time.</li></ul>
 <h2>Young children</h2><ul>
 <li><a href="../#/kids">Kids mode</a> is a separate library with only children's books. See
 <a href="../collection/read-along-for-kids/">all the read-along books for kids</a>.</li></ul>
