@@ -479,7 +479,7 @@ smile	The Woman [[smiled]] as she looked down upon the
 fly	… and always; but I am now going to [[throw]] my two boots and my little
 shake	But Suleiman-bin-Daoud [[shook]] his head and said, ‘O my
 loud	… this garden here would immediately vanish in a [[clap]] of thunder.’
-leafy	… all your stamping wouldn’t bend one blade of [[grass.]]
+shape:grass	… all your stamping wouldn’t bend one blade of [[grass.]]
 twinkle	… Balkis, and saw the most beautiful Queen’s eyes [[shining]] like deep pools with starlight on
 vanish	… that I believe he can make Suleiman-bin-Daoud’s Palace [[disappear]] by stamping his foot, I’m sure
 stamp	… (that was where the impudent Butterfly was sitting) [[‘stamps]] his left front forefoot you will
@@ -516,7 +516,7 @@ drowsy	… so powerful that anyone who breathes it falls [[asleep,]] and if the 
 drowsy	… away from the scent of the flowers he [[sleeps]] on and on forever.
 zoom	"Run [[fast,"]] said the Scarecrow to the Lion,
 drowsy	… came upon their friend the Lion, lying fast [[asleep]] among the poppies.
-leafy	… greatly astonished to find herself lying upon the [[grass,]] with thousands of mice standing around
+shape:grass	… greatly astonished to find herself lying upon the [[grass,]] with thousands of mice standing around
 size:tall	It was [[high,]] and thick, and of a bright
 plain:shrink	… head, where they were locked together by a [[little]] key that was at the end
 plain:shrink	It was the sweetest [[little]] room in the world, with a
@@ -639,7 +639,7 @@ crack	… had died but a short time since; she [[broke]] a blood vessel in a fit
 drowsy	… or a deer, lead the bewildered hunter a [[weary]] chase through tangled forests and among
 plain:shrink	They are like those [[little]] nooks of still water, which border
 plain:grow	… small, and flat at top, with huge ears, [[large]] green glassy eyes, and a long
-leafy	… barrel; and then stole sparkling away through the [[grass,]] to a neighboring brook, that babbled
+shape:grass	… barrel; and then stole sparkling away through the [[grass,]] to a neighboring brook, that babbled
 size:round	… Brom Van Brunt, the hero of the country [[round,]] which rang with his feats of
 size:tall	… was as erect, and carried his head as [[high]] as ever.
 plain:round	… a negro in tow-cloth jacket and trowsers, a [[round-crowned]] fragment of a hat, like the
@@ -670,7 +670,7 @@ plain:shrink	Fly over my city, [[little]] Swallow, and tell me what you
 leafy	… said the Prince, “you must take it off, [[leaf]] by leaf, and give it to
 plain:shrink	The poor [[little]] Swallow grew colder and colder, but
 plain:shrink	… into his room, and lay down on his [[little]] pallet-bed, and began to think of
-leafy	… was a large lovely garden, with soft green [[grass.]]
+shape:grass	… was a large lovely garden, with soft green [[grass.]]
 leafy	… I will knock down the wall, and my [[garden]] shall be the children’s playground for
 plain:grow	… about any more, so he sat in a [[huge]] armchair, and watched the children at
 leafy	… dead under the tree, all covered with white [[blossoms.]]
@@ -699,3 +699,81 @@ swim	… daughters in the distance;” and the little Frog [[swam]] away.
 fall	… sure to be appreciated some day”; and he [[sank]] down a little deeper into the
 size:tall	In fact, I shall go so [[high]] that—”
 loud	[[Bang!]] went the gunpowder.
+
+# silhouettes: the word takes the shape of the thing
+shape:arch	… between, and pretty rippling brooks with strong [[bridges]] across them.
+shape:arch	… for instance, there's the [[arch]] I've got to go through next
+shape:arch	… him with the hopes that the church [[bridge]] was at hand.
+shape:arch	… matter much," thought Alice, "as all the [[arches]] are gone from this side of
+shape:arch	… road that led to it, and the [[bridge]] itself, were thickly shaded by overhanging
+shape:fire	… about the neighborhood round the winter evening [[fire.]]
+shape:fire	… and he saw the light of the [[fire]] in the Cave, and he smelt
+shape:fire	… delight, Week-long the festive torches shall be [[burned,]] Music and revelry wed day with
+shape:fire	… little stories about children who had got [[burnt,]] and eaten up by wild beasts,
+shape:fire	… went in the nursery, and a light [[burned]] all night and through it all
+shape:fish	… But the [[trout]] was so displeased with the taste
+-	… First I’ll draw Daddy [[fishing.]]
+shape:fish	… go fishing and catch a dish of [[minnows]] for my dinner," said Mr. Jeremy
+shape:fish	… neatly spreads his claws, And welcomes little [[fishes]] in, With gently smiling jaws!"
+-	… squirrels got up very early and went [[fishing;]] they caught seven fat minnows as
+shape:grass	… I am thankful I am made of [[straw]] and cannot be easily damaged.
+shape:grass	… and held Toto in her arms, the [[straw]] covered them entirely.
+shape:grass	… fired, one heart of flame, Though broken [[reeds,]] had risen, and were men, They
+shape:grass	… rapid stream, where we may see the [[straw]] and bubble riding quietly at anchor,
+shape:grass	… see that you are only stuffed with [[straw.']]
+shape:peak	… gully, apparently the dry bed of a [[mountain]] torrent.
+shape:peak	… or rather lap of land among high [[hills,]] which is one of the quietest
+shape:peak	… side he looked down into a deep [[mountain]] glen, wild, lonely, and shagged, the
+shape:peak	… suspected that the grave roysterers of the [[mountains]] had put a trick upon him,
+shape:peak	… the very last, The door in the [[mountain]] side shut fast.
+shape:rain	… a statue if it cannot keep the [[rain]] off?” he said; “I must look
+shape:rain	… terror rose to desperation; he rained a [[shower]] of kicks and blows upon Gunpowder,
+shape:rain	… wall, I’d know it was going to [[rain]] and I’d take my beaver-skin hood.
+shape:rain	… ‘Why, Daddy, it’s [[raining.]]
+shape:rain	… “It is going to [[rain]] sticks”; and she rushed into the
+shape:sea	… "Over there in the [[river,"]] answered the girl.
+shape:sea	… and then she ran down to the [[river]] and pulled her Daddy’s left ear—the
+shape:sea	… and you must come down to the [[river,]] what would we draw?
+shape:sea	… large drops of rain, splashing in the [[pond—]]
+shape:sea	… the mud at the bottom of the [[river,]] and before he could pull it
+shape:smoke	… Presently a little thread of blue [[smoke]] from a wood fire came up
+shape:smoke	… They harried his hitherto peaceful domains; [[smoked]] out his singing school by stopping
+shape:smoke	… a large kitchen, which was full of [[smoke]] from one end to the other:
+shape:smoke	… but when pleased, he would inhale the [[smoke]] slowly and tranquilly, and emit it
+shape:smoke	… very minute and second, Best Beloved, the [[smoke]] of the fire at the back
+shape:snake	… "I'm not a [[serpent!"]] said Alice indignantly.
+shape:snake	… It’s the noise a [[snake]] makes, Daddy, when it is thinking
+shape:snake	… They turned the [[hissy-snake]] the other way round for the
+shape:snake	… on; two families were fighting for an [[eel's]] head, which, after all, was carried
+shape:snake	… the end and the carp-mouth before the [[snake—as-as-as.]]
+shape:stairs	… "I will make a [[ladder,"]] said the Tin Woodman, "for we
+shape:stairs	… The Lion climbed the [[ladder]] next, and the Tin Woodman came
+shape:stairs	… and Toto, and told them that the [[ladder]] was ready.
+shape:stairs	… mended,’ answered little Hans, coming down the [[ladder.]]
+shape:stairs	… seven passages and up three flights of [[stairs]] until they came to a room
+shape:tree	… From an opening between the [[trees]] he could overlook all the lower
+shape:tree	… It was almost dark under the [[trees,]] for the branches shut out the
+shape:tree	… broke to pieces against one of the [[trees]] behind him.
+shape:tree	… sitting under the trunk of a fallen [[tree.]]
+shape:tree	… steps, one hundred abreast, and beneath his [[camphor-tree,]] still weak with laughing, they saw
+shape:wind	… a whirring noise to sound like the [[wind,]] and he took a running jump
+shape:wind	… little Hans could hardly see, and the [[wind]] was so strong that he could
+shape:wind	… raced off into the bushes like the [[wind,]] with the birch-bark in his hand,
+shape:wind	… soft grass and waited for the fresh [[breeze]] to waken her.
+shape:wind	… they heard a low wail of the [[wind,]] and Uncle Henry and Dorothy could
+shape:wings	… But before he had opened his [[wings,]] a third drop fell, and he
+shape:wings	… Nightingale’s voice grew fainter, and her little [[wings]] began to beat, and a film
+shape:wings	… another bow the Monkey King spread his [[wings]] and flew away through the window,
+shape:wings	… storm, the dreary hooting of the screech [[owl,]] or the sudden rustling in the
+shape:wings	… wish you could see her after the [[birds!]]
+-	Gun after gun was [[fired]] over him.
+shape:fish	The [[fishes]] swam under the bridge all day.
+thorn	The prince pushed through the [[thorns]] to the door.
+knight	He drew his [[sword]] and stood before the gate.
+spooky	A [[ghost]] walked the hall at midnight.
+stone	She sat down on a [[stone]] by the road.
+wood	The [[wooden]] horse stood in the corner.
+sweet	Mother baked a [[cake]] for tea.
+magic	The old woman said the [[magic]] words.
+pirate	They dug up the [[treasure]] under the palm.
+-	The hill was thickly [[wooded]] on the north side.
