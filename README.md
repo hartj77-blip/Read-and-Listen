@@ -224,17 +224,26 @@ an entry in `genres.json` overrides them.
 The app lives behind `#/` links, which search engines don't index. So every deploy runs
 [`pipeline/seo.py`](pipeline/seo.py) on the site before publishing it, which writes plain pages they can read:
 `book/<id>/` for each book (title, author, reader, length, genres, chapters and its opening lines, with
-schema.org `Audiobook` data), `genre/<genre>/` for each genre, `library/` with every book, and `sitemap.xml`. Each
-links into the app. It also puts a "Browse free audiobooks by genre" list of links on the home page, whose
+schema.org `Audiobook` data, "More like this", and links to the book's own files at Project Gutenberg and the Internet
+Archive), `genre/<genre>/` for each genre, `author/<name>/` for each author with two books or more, `collection/<name>/`
+for each list in [`pipeline/collections.json`](pipeline/collections.json) (for English learners, under 1 hour, 1 to 3
+hours, 20 hours and more, for kids), `guide/` for teachers and learners, `library/` with every book, and `sitemap.xml`.
+Each links into the app. Author names spelled several ways in the catalog are joined by `AUTHORS` in `seo.py`.
+
+It also puts a "Browse free audiobooks by genre" list of links on the home page, whose
 title, description, keywords and social-sharing tags are in [`site/index.html`](site/index.html). To be listed
 sooner, add the site to [Google Search Console](https://search.google.com/search-console) and submit
 `https://hartj77-blip.github.io/Read-and-Listen/sitemap.xml` (a project site can't use its own `robots.txt`).
 Run it locally on a copy: `cp -r site /tmp/s && python3 pipeline/seo.py /tmp/s --base http://localhost:8000/`.
 
+**Shared links** show the book's cover and title: **Share** in the reader's top bar (and on each book's page) shares the
+book's own page, `book/<id>/`. The cover is the book's first picture, or the recording's full-size cover on archive.org,
+whose file name is in [`site/books/covers.json`](site/books/covers.json) (or `art` in `book.json` for newly synced books).
+
 ## Book format (`book.json`)
 
 ```
-{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match", "genres", "figures" (optional),
+{ "v":1, "id", "title", "author", "reader", "gutenberg", "duration", "match", "genres", "art" (optional), "figures" (optional),
   "parts":    [{ "url": archive.org mp3, "d": seconds, "t": part title }],
   "chapters": [{ "c": first cue index, "t": title }],
   "cues":     [[start (1/100 s), paragraph, heading 0/1, "sentence text", [word start offsets (1/100 s)]]] }

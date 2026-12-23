@@ -10,5 +10,8 @@ video/.youtube-token.json
 video/.drive-token.json
 site/book/
 site/genre/
+site/author/
+site/collection/
+site/guide/
 site/library/
 site/sitemap.xml
