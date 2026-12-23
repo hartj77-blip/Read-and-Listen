@@ -1,0 +1,17 @@
+[
+ {"slug": "english-learners", "title": "Audiobooks with text for English learners",
+  "intro": "Shorter books in plainer English, chosen for sentence length, everyday words and running time. Hear each word as you see it, slow the voice down, and press and hold a sentence to look a word up.",
+  "books": ["peter_rabbit_potter", "gingerbread_boy_smith", "red_riding_hood_piper", "velveteen_rabbit_librivox",
+            "aesopforchildren_1308_librivox"],
+  "titles": ["The Gift of the Magi", "The Necklace", "The Monkey's Paw", "The Tell-Tale Heart", "Beyond Lies the Wub",
+             "2 B R 0 2 B", "The Open Boat", "The Yellow Wallpaper", "The Box-Car Children", "Winnie the Pooh",
+             "Anthem", "The Happy Prince and Other Tales", "Daddy-Long-Legs", "The Wonderful Wizard of Oz"]},
+ {"slug": "under-1-hour", "title": "Free audiobooks under 1 hour", "max": 3600,
+  "intro": "Whole stories you can finish on a commute, on a walk or before bed, shortest first."},
+ {"slug": "under-3-hours", "title": "Free audiobooks you can finish in an evening", "min": 3600, "max": 10800,
+  "intro": "Complete books and plays between one and three hours long, shortest first."},
+ {"slug": "long-listens", "title": "Long free audiobooks, 20 hours and more", "min": 72000,
+  "intro": "Big books for long drives and long winters, shortest first. Your place is kept in each one."},
+ {"slug": "read-along-for-kids", "title": "Free read-along books for kids", "kids": true,
+  "intro": "Picture books, fairy tales and first chapter books, read aloud while each word lights up. Kids mode gives children their own simple library on a phone or tablet."}
+]

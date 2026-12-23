@@ -80,6 +80,13 @@ def part_title(t):
     return t
 
 
+def cover_file(files):
+    """The name of the recording's full-size cover picture, for link previews."""
+    pics = [f for f in files if f['name'].lower().endswith(('.jpg', '.jpeg')) and not re.search(r'thu[mn]b', f['name'], re.I)]
+    pics.sort(key=lambda f: (f.get('format') != 'Item Image', -int(f.get('size') or 0)))
+    return pics[0]['name'] if pics else None
+
+
 def librivox_item(ident):
     meta = json.loads(get(f'https://archive.org/metadata/{urllib.parse.quote(ident)}'))
     if not meta.get('metadata'):
@@ -108,7 +115,7 @@ def librivox_item(ident):
     raw_lang = [x.strip() for x in (md.get('language') if isinstance(md.get('language'), list) else [md.get('language') or 'eng'])]
     lang = next((LANG_OF[x.lower()] for x in raw_lang if x.lower() in LANG_OF), None)
     return {
-        'id': ident,
+        'id': ident, 'art': cover_file(meta['files']),
         # "… (version 3)", "… (solo version 2)", "… (dramatic reading)" -> "…"
         'title': re.sub(r'\s*\((?:[\w ]*\b)?(?:version|v\.?)\s*\d+\)\s*$|\s*\(dramati[cz] reading[^)]*\)\s*$|,\s*version\s*\d+\s*$', '',
                         one(md.get('title')), flags=re.I).strip(),
@@ -871,6 +878,8 @@ def build(ident, gutenberg=None, model_name=None, threads=4, work=None, keep_aud
         #        word starts as cs offsets from the cue start]
         'cues': [[cs(c['start']), c['para'], c['h'], c['text'], [cs(t) - cs(c['start']) for t in c['w']]] for c in cues],
     }
+    if item['art']:
+        out['art'] = item['art']      # the cover on archive.org, for link previews (books synced earlier: covers.json)
     dest = BOOKS / (book_id or ident)
     dest.mkdir(parents=True, exist_ok=True)
     if recipe:

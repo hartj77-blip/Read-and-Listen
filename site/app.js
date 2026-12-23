@@ -517,6 +517,14 @@ function buildSections() {
   $('ticks').innerHTML = sections.filter((S, k) => k && S.chapter).map(S => `<i style="left:${(S.start / d * 100).toFixed(2)}%"></i>`).join('');
 }
 
+// the book's own page (pipeline/seo.py writes it), whose link shows the cover and title when shared; #/ links can't
+$('shareBtn').onclick = () => {
+  if (!book) return;
+  const url = new URL(`book/${encodeURIComponent(book.id)}/`, location.href.split('#')[0]).href;
+  const copy = () => copyText(url).then(() => toast('Link copied'), () => prompt('Copy this link:', url));
+  if (navigator.share) navigator.share({ title: `${book.title} by ${book.author}`, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
+  else copy();
+};
 async function openBook(id) {
   closeSheets();
   if (book?.id === id) return;
