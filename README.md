@@ -45,10 +45,26 @@ recording (Word, Sentence or Off). While the voice is off, the player shows only
 still scrolls, a swipe that starts off the words still turns the page, and the place you've reached is remembered.
 Lines and Word move with the voice, so they show as Scroll and Pages until it's back on.
 
+**Aa** starts with ready-made looks: *Classic*, *Bedtime* (black page, wider spacing), *Focus* (only the sentence being
+read is lit) and *Easy reading* (Atkinson Hyperlegible, short lines, a marker under each word). Everything above is under
+**Customize**; a mix of your own is kept as *My own*.
+
 **Aa** opens beside the book on a wide screen and under it on a phone (with its own play button), so the page
 shows every change as you make it, even while the voice reads on; **Done** or **Aa** again closes it. The small
 ⌄ tab on the top edge of the player lowers the controls out of the way, leaving a play button on the tab, and
 the page takes the room; ⌃ raises them again. The choice is kept per device.
+
+**Listening**
+- **The slider** covers the current chapter, with the percent and time left in the book under the chapter's name. Tap the
+  time left to make it cover the whole book. The lock screen's slider covers the same stretch.
+- **Back to…** After any jump (a tapped sentence, the slider, a chapter, a bookmark, a search result) a button offers the
+  way back for 12 seconds. **Chapters › Recent** keeps the last 12 places: where you jumped from, where you started
+  listening, and where a sleep timer started and stopped.
+- **Mini-player:** leave a book you're playing and it plays on, at the bottom of My books, Catalog and Find. × stops it.
+- **After a pause** it starts 3 to 20 seconds earlier, further the longer you were away (**Aa › Customize** turns it off).
+- **Sleep timer:** ☾ remembers the last choice: one tap starts it again, another changes it, *Off* forgets it. When it
+  stops the book, **5 more minutes** carries on.
+- **First visit:** with nothing on the shelf, My books shows a book to start with, short ones and well-loved ones.
 
 **Request limits** (the repository owner is exempt): LibriVox recordings only, at most 30 hours long,
 3 requests per person per 24 hours, and no new books once the books folder passes 900 MB.
