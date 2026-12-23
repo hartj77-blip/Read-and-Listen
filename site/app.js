@@ -101,7 +101,7 @@ function openSheet(id) {
   if (id === 'aaSheet' && book) {   // docked beside (or under) the book, no scrim, so every change shows as it's made
     $(id).classList.add('show', 'dock'); body.classList.add('aa-dock'); body.classList.remove('idle'); relayout(); return;
   }
-  if (id === 'chSheet') { showTab(arguments[1] || 'ch'); buildChapters(); buildMarks(); }
+  if (id === 'chSheet') { showTab(arguments[1] || 'ch'); buildChapters(); buildMarks(); buildPlaces(); }
   if (id === 'rateSheet') buildRates();
   if (id === 'sleepSheet') syncSleep();
   $(id).classList.add('show'); $('scrim').hidden = false; body.classList.remove('idle');
@@ -168,6 +168,28 @@ const stateLine = b => b.s.done ? 'Finished' : b.s.pos > 30 ? Math.round(b.s.pct
 const progBar = b => b.s.pos > 30 && !b.s.done ? `<div class="prog"><i style="width:${b.s.pct.toFixed(1)}%"></i></div>` : '';
 const issuesFor = id => `https://github.com/${REPO}/issues?q=${encodeURIComponent('is:issue ' + id)}`;
 
+// nothing on the shelf yet: show what this is, one book to start with and some short ones, instead of an empty shelf
+const FIRST = 'adventures_holmes', SHORT = ['giftofmagi', 'tell_tale_heart_poe', 'necklace_maupassant', 'monkeys_paw_librivox',
+  'peter_rabbit_potter', 'velveteen_rabbit_librivox', 'yellow_wallpaper_gilman'];
+const LOVED = ['pride_and_prejudice_librivox', 'alices_adventures_1003', 'greatgatsby_2101_librivox', 'dracula_librivox',
+  'call_of_the_wild', 'time_machine_ms_librivox', 'treasure_island_ap_librivox', 'winniethepooh_2201_librivox'];
+function welcome(byId) {
+  const first = byId[FIRST] || library[0], pick = ids => ids.map(id => byId[id]).filter(Boolean);
+  const row = (title, bs) => bs.length ? `<section class="genrerow"><h3>${title}</h3><div class="strip">${bs.map(b =>
+    `<a class="sbook" data-start="${esc(b.id)}" href="#/read/${encodeURIComponent(b.id)}"><img class="cover" src="${coverFor(b)}" alt="" loading="lazy"><span class="t">${esc(b.title)}</span><small>${fmtLong(b.duration)}</small></a>`).join('')}</div></section>` : '';
+  const plain = t => t.toLowerCase().replace(/[^a-z]/g, '');
+  const xmas = new Date().getMonth() === 11 ? library.filter(b => (genreOf[b.id] || b.genres || []).includes('Christmas & holidays') && (b.lang || 'en') === 'en')
+    .sort((a, b) => a.duration - b.duration).filter((b, i, l) => l.findIndex(x => plain(x.title) === plain(b.title)) === i).slice(0, 10) : [];
+  const line = 'To Sherlock Holmes she is always the woman.'.split(' ');
+  return `<div class="welcome"><h2>Hear a book while you read it</h2>
+    <p class="demo" aria-hidden="true">${line.map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</p>
+    <p>${library.length} free audiobooks. Each word lights up as the reader says it. No account, no ads.</p>
+    <div class="first"><img class="cover" src="${coverFor(first)}" alt=""><div><b>${esc(first.title)}</b><small>${esc(first.author)}</small>
+      <a class="go" data-start="${esc(first.id)}" href="#/read/${encodeURIComponent(first.id)}">▶ Start listening</a></div></div></div>
+    ${row('For Christmas', xmas)}${row('Short ones to start with', pick(SHORT))}${row('Well loved', pick(LOVED))}
+    <p class="morebooks"><a href="#/catalog">See all ${library.length} books</a><a href="#/kids">Books for kids</a></p>`;
+}
+
 let editing = false, libFilter = store.get('libFilter') || 'all', libQ = '', shelfData = null;
 async function showMine() {
   const el = $('mine');
@@ -202,7 +224,8 @@ async function showMine() {
       `<button data-f="${k}" class="${k === libFilter ? 'on' : ''}">${names[k]}</button>`).join('')
       + (ids.length > 8 ? `<input id="libQ" type="search" placeholder="Find a title" value="${esc(libQ)}" aria-label="Find a title on my shelf">` : '') + '</div>';
     html += '<div id="shelfGrid"></div>';
-  } else html = `<div class="empty"><p>Your shelf is empty.</p>
+  } else if (library.length) html = welcome(byId);
+  else html = `<div class="empty"><p>Your shelf is empty.</p>
     <p>${library.length ? `The <a href="#/catalog">Catalog</a> has ${library.length} book${library.length > 1 ? 's' : ''} ready to play — add any of them in one tap. ` : ''}
     Can't find one? <a href="#/find">Find it on LibriVox</a> and request it.</p></div>`;
   el.innerHTML = html;
@@ -533,14 +556,19 @@ $('shareBtn').onclick = () => {
   if (navigator.share) navigator.share({ title: `${book.title} by ${book.author}`, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
   else copy();
 };
+let away = false, played = false, autoplay = '';   // away: the book plays on while its reader is out of sight, behind the library
+document.addEventListener('click', e => { const a = e.target.closest?.('[data-start]'); if (a) autoplay = a.dataset.start; }, true);
 async function openBook(id) {
   closeSheets();
-  if (book?.id === id) return;
+  if (book?.id === id) { if (away) comeBack(); return; }
+  closeBook();
   $('libView').hidden = true; $('readView').hidden = false; body.classList.add('reading');
   page.innerHTML = '<p class="opening">Loading…</p>';
-  try { book = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
-  catch (e) { page.innerHTML = '<p class="opening">This book couldn’t be loaded. <a href="#/">Back to the library</a></p>'; book = null; return; }
-  cues = book.cues; buildSections(); loadMarks(); initFigs();
+  let got;
+  try { got = await (await fetch(`books/${encodeURIComponent(id)}/book.json`)).json(); }
+  catch (e) { if (route().id !== id) return; page.innerHTML = '<p class="opening">This book couldn’t be loaded. <a href="#/">Back to the library</a></p>'; book = null; return; }
+  const now = route(); if (now.view !== 'read' || now.id !== id) return;   // left while it was loading
+  book = got; cues = book.cues; buildSections(); loadMarks(); initFigs();
   page.lang = book.lang || 'en';
   document.title = book.title;
   $('credits').innerHTML = `<b>${esc(book.title)}</b> by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}.
@@ -556,8 +584,30 @@ async function openBook(id) {
   chain.load(book.parts, pos);
   chain.findSkips(cues);
   setMeta();
+  if (autoplay === id && !silent()) chain.play();   // a phone may refuse this; then it waits for the play button
+  autoplay = '';
 }
+// back to the library with the book still going: only the mini-player shows, and nothing is drawn on the page
+function leaveBook() {
+  if (!book) { $('readView').hidden = true; body.classList.remove('reading', 'idle'); return; }
+  if (away) return;
+  if (!played || silent() || store.get('done:' + book.id)) { closeBook(); return; }
+  closeSheets(); hidePop(); setFull(false); savePos(true); lay.teardown();
+  away = true; body.classList.add('away'); body.classList.remove('reading', 'idle');
+  $('readView').hidden = true; $('nowBar').hidden = false; document.title = 'Read & Listen'; wake(false);
+  $('nowOpen').href = '#/read/' + encodeURIComponent(book.id); $('nowCover').src = coverFor(book); $('nowT').textContent = book.title;
+  tick(true);
+}
+function comeBack() {
+  away = false; body.classList.remove('away'); body.classList.add('reading');
+  $('nowBar').hidden = $('libView').hidden = true; $('readView').hidden = false; document.title = book.title;
+  curSec = -1; curCue = -1; follow = true; $('followBtn').hidden = true;
+  L.cover = false; lay.setup(); tick(true); wake(!au.paused); poke();
+}
+$('nowPlay').onclick = () => $('playBtn').click();
+$('nowX').onclick = () => { closeBook(); if (route().view === 'mine') showMine(); };
 function closeBook() {
+  hideHint(); $('nowBar').hidden = true; away = played = false; body.classList.remove('away');
   if (!book) return;
   savePos(true); au.pause(); au.removeAttribute('src'); au.load();
   book = null; figs = []; $('figBtn').hidden = $('figCard').hidden = true; chain.i = -1; setSleep(0); body.classList.remove('reading', 'idle');
@@ -620,7 +670,7 @@ function chapterStep(dir) {   // "previous" restarts this chapter unless you're 
   else if (dir < 0) { k = S.chap - 1; while (k > 0 && !sections[k].chapter) k--; k = Math.max(0, k); }
   else { k = sections.findIndex((T, j) => j > curSec && T.chapter); if (k < 0) return; }
   follow = true; $('followBtn').hidden = true;
-  chain.seek(sections[k].start + 0.01);
+  jump(sections[k].start + 0.01);
 }
 $('chPrev').onclick = () => chapterStep(-1);
 $('chNext').onclick = () => chapterStep(1);
@@ -645,6 +695,13 @@ function tick(force) {
   }
   const raw = cueAt(t + 0.05), i = Math.max(0, raw);
   const k = secOf[i];
+  if (away) {   // the mini-player
+    if (k !== curSec) { curSec = k; showTitle(); setMeta(); }
+    curCue = raw; const C = sections[k], left = `${C.chTitle} · ${fmtLong(Math.max(0, C.chEnd - t) / chain.rate)} left`;
+    if ($('nowS').textContent !== left) $('nowS').textContent = left;
+    $('nowBar').style.setProperty('--p', (t / Math.max(1, chain.total) * 100).toFixed(1) + '%');
+    checkSleep(t); return;
+  }
   let snap = null, dir = 1, newSec = false;
   if (k !== curSec) {
     newSec = true;
@@ -679,6 +736,7 @@ function tick(force) {
 function loop() { tick(); if (stopAt && chain.time >= stopAt) stopSay(); raf = au.paused ? 0 : requestAnimationFrame(loop); }
 // keep the word being read at ~38% of the screen height
 function glide(instant) {
+  if (away) return;
   const el = nowEl || cueEls.get(curCue) || page.firstElementChild; if (!el) return;
   const top = body.classList.contains('fp-top') ? figPane.getBoundingClientRect().bottom : 0;
   const bot = body.classList.contains('aa-bot') ? $('aaSheet').offsetHeight : 0;
@@ -700,6 +758,7 @@ function savePos(now) {
 function bookEnded() {
   store.set('done:' + book.id, 1); store.set('pos:' + book.id, 0); setSleep(0); flushStats();
   playUI(false);
+  if (away) { const { id, title } = book; closeBook(); store.set('pos:' + id, 0); toast(`Finished: ${title}`); if (route().view === 'mine') showMine(); return; }
   page.innerHTML = `<div class="theend"><b>The End</b><span>${esc(book.title)}</span><span>by ${esc(book.author)}${book.reader ? ', read by ' + esc(book.reader) : ''}</span>
     <a href="#/">Back to My books</a></div>`;
   curSec = -1; W = []; WT = []; cueEls = new Map(); scrollTo(0, 0);
@@ -709,12 +768,13 @@ function bookEnded() {
 /* ---------- audio events ---------- */
 const busy = on => $('playBtn').classList.toggle('busy', on);
 function playUI(on) {
-  for (const id of ['playBtn', 'aaPlay', 'miniPlay']) { $(id).textContent = on ? '❚❚' : '▶'; $(id).setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+  for (const id of ['playBtn', 'aaPlay', 'miniPlay', 'nowPlay']) { $(id).textContent = on ? '❚❚' : '▶'; $(id).setAttribute('aria-label', on ? 'Pause' : 'Play'); }
 }
 au.addEventListener('play', () => {
   playUI(true);
+  if (book && !played) { played = true; addPlace(chain.time, 'Started listening'); }
   if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); addToShelf(book.id, true); }
-  if (!raf) raf = requestAnimationFrame(loop); wake(true); poke();
+  if (!raf) raf = requestAnimationFrame(loop); wake(!away); poke();
   if (book) lay.open();
 });
 au.addEventListener('pause', () => {
@@ -744,6 +804,40 @@ au.addEventListener('timeupdate', () => {
 });
 au.addEventListener('error', () => { if (book && au.error) { busy(false); toast('The audio didn’t load. Check the connection, then press play.'); } });
 
+/* ---------- jumps: every one offers the way back, and the last places are kept (Chapters › Recent) ---------- */
+let hintT = 0, hintGo = null, back = null;   // back: the place the last jump left
+function showHint(txt, fn, secs = 12) {
+  $('hint').textContent = txt; hintGo = fn; $('hint').hidden = false; body.classList.add('hinted');
+  clearTimeout(hintT); hintT = setTimeout(hideHint, secs * 1000);
+}
+function hideHint() { $('hint').hidden = true; body.classList.remove('hinted'); clearTimeout(hintT); hintGo = back = null; }
+$('hint').onclick = () => { const f = hintGo; hideHint(); f?.(); };
+function places() { try { return JSON.parse(store.get('places:' + book.id) || '[]'); } catch (e) { return []; } }
+function addPlace(t, why) {
+  if (!book || t < 10) return;
+  store.set('places:' + book.id, JSON.stringify([{ t: +t.toFixed(1), at: Date.now(), why },
+    ...places().filter(p => Math.abs(p.t - t) > 20)].slice(0, 12)));
+}
+function jump(t, play) {
+  const from = chain.time, was = !au.paused;
+  if (!back && from > 10 && Math.abs(t - from) > 15) { back = { t: from, was }; addPlace(from, 'Before a jump'); }
+  chain.seek(t, play);
+  if (!back) return;
+  if (Math.abs(t - back.t) < 5) { hideHint(); return; }   // found the way back without it
+  const b = back;   // a run of quick jumps goes back to where the first one started
+  showHint(`↩ Back to ${fmt(b.t)}`, () => { stopSay(); addPlace(chain.time, 'Before going back'); follow = true; $('followBtn').hidden = true;
+    chain.seek(b.t, b.was); if (!b.was) chain.pause(); if (silent() && !L.on) recenter(); });
+}
+const ago = at => { const m = Math.round((Date.now() - at) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(at).toLocaleDateString(); };
+function buildPlaces() {
+  const ps = places().filter(p => p.t < chain.total);
+  $('plList').innerHTML = ps.length ? ps.map(p => { const i = Math.max(0, cueAt(p.t + 0.05));
+    return `<button class="item place" data-t="${p.t}"><span class="n"><i>${esc(firstWords(i, 70))}</i><small>${esc(p.why)}, ${ago(p.at)} · ${esc(sections[secOf[i]]?.chTitle || '')}</small></span><span class="tm">${fmt(p.t)}</span></button>`; }).join('')
+    : '<p class="note center">Places you jump away from show up here, so you can always get back.</p>';
+}
+$('plList').onclick = e => { const b = e.target.closest('.place'); if (!b) return;
+  closeSheets(); follow = true; $('followBtn').hidden = true; jump(+b.dataset.t); if (silent() && !L.on) recenter(); };
+
 /* ---------- controls ---------- */
 $('playBtn').onclick = () => {
   if (book && store.get('done:' + book.id) && chain.time > chain.total - 2) { chain.seek(0, true); return; }   // play it again
@@ -753,7 +847,7 @@ $('backBtn').onclick = () => chain.seek(chain.time - 15);
 $('fwdBtn').onclick = () => chain.seek(chain.time + 30);
 $('seek').oninput = () => { seeking = true; const t = $('seek').value / 1000 * chain.total;
   $('tEl').textContent = fmt(t); $('tLeft').textContent = '−' + fmt((chain.total - t) / chain.rate); };
-$('seek').onchange = () => { seeking = false; follow = true; $('followBtn').hidden = true; chain.seek($('seek').value / 1000 * chain.total); };
+$('seek').onchange = () => { seeking = false; follow = true; $('followBtn').hidden = true; jump($('seek').value / 1000 * chain.total); };
 page.addEventListener('click', e => {
   const f = e.target.closest('.fref');
   if (f) { const k = figs.findIndex(x => String(x.fig) === f.dataset.f); if (k >= 0) { figPane.hidden ? openFig(k) : paneFig(k, true); } return; }
@@ -783,7 +877,7 @@ if (store.get('pbar') === 'down') { body.classList.add('pcol'); $('pToggle').set
 $('rateBtn').onclick = () => openSheet('rateSheet');
 $('sleepBtn').onclick = () => openSheet('sleepSheet');
 $('followBtn').onclick = () => { follow = true; $('followBtn').hidden = true; glide(true); };
-const handScroll = () => { if (!book || au.paused || sheetOpen()) return; follow = false; $('followBtn').hidden = false; };
+const handScroll = () => { if (!book || away || au.paused || sheetOpen()) return; follow = false; $('followBtn').hidden = false; };
 addEventListener('touchmove', handScroll, { passive: true });
 addEventListener('wheel', handScroll, { passive: true });
 
@@ -799,11 +893,13 @@ function buildChapters() {
   }).join('');
 }
 function showTab(t) {
-  $('tabCh').classList.toggle('on', t === 'ch'); $('tabMk').classList.toggle('on', t === 'mk');
-  $('chList').hidden = t !== 'ch'; $('mkList').hidden = t !== 'mk';
+  for (const [tab, list, k] of [['tabCh', 'chList', 'ch'], ['tabMk', 'mkList', 'mk'], ['tabPl', 'plList', 'pl']]) {
+    $(tab).classList.toggle('on', t === k); $(list).hidden = t !== k;
+  }
 }
 $('tabCh').onclick = () => showTab('ch');
 $('tabMk').onclick = () => showTab('mk');
+$('tabPl').onclick = () => showTab('pl');
 
 /* ---------- bookmarks (per book, this device) ---------- */
 let marks = [], markSet = new Set();
@@ -843,8 +939,8 @@ $('mkList').onclick = e => {
 };
 function seekCue(i) {
   follow = true; $('followBtn').hidden = true;
-  if (silent()) { stopSay(); chain.seek(cueStart(i) + 0.01, false); if (!L.on) recenter(); }
-  else { chain.seek(cueStart(i) + 0.01); if (au.paused) chain.play(); }
+  if (silent()) { stopSay(); jump(cueStart(i) + 0.01, false); if (!L.on) recenter(); }
+  else { jump(cueStart(i) + 0.01); if (au.paused) chain.play(); }
   setTimeout(() => { const s = cueEls.get(i); if (s) { s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); } }, 300);
 }
 
@@ -1007,7 +1103,7 @@ addEventListener('pointercancel', () => { trace.down = false; trace.moved = fals
 // scrolling yourself: remember the place, so the book opens there next time
 let silentScrollT = 0;
 addEventListener('scroll', () => {
-  if (!book || !silent() || L.on) return;
+  if (!book || away || !silent() || L.on) return;
   clearTimeout(silentScrollT);
   silentScrollT = setTimeout(() => {
     if (!au.paused || stopAt) return;
@@ -1058,7 +1154,7 @@ pop.onclick = e => {
   else if (b.dataset.a === 'play') silent() ? saySentence(i) : seekCue(i);
 };
 $('chList').onclick = e => { const b = e.target.closest('.item'); if (!b) return;
-  closeSheets(); follow = true; chain.seek(sections[+b.dataset.k].start + 0.01); if (au.paused && !silent()) chain.play(); };
+  closeSheets(); follow = true; jump(sections[+b.dataset.k].start + 0.01); if (au.paused && !silent()) chain.play(); };
 
 const RATES = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5, 1.75, 2, 2.5];
 function buildRates() {
@@ -1106,7 +1202,7 @@ function stepSentence(d) {   // ↑ restarts the sentence unless you're at its s
 /* ---------- chrome hides while listening; screen stays on ---------- */
 let idleT = 0;
 function poke() { body.classList.remove('idle'); clearTimeout(idleT);
-  idleT = setTimeout(() => { if (book && (!au.paused || body.classList.contains('full')) && !sheetOpen()) body.classList.add('idle'); },
+  idleT = setTimeout(() => { if (book && !away && (!au.paused || body.classList.contains('full')) && !sheetOpen()) body.classList.add('idle'); },
     body.classList.contains('full') ? 2500 : 4000); }
 // full screen: the browser's own where it has one (not on an iPhone), and the bars hide even while paused
 function setFull(on) {
@@ -1128,12 +1224,12 @@ async function wake(on) {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { savePos(true); flushStats(); }
-  else if (book && !au.paused) { wake(true); L.on ? tick(true) : glide(true); }
+  else if (book && !away && !au.paused) { wake(true); L.on ? tick(true) : glide(true); }
 });
 addEventListener('pagehide', () => savePos(true));
 
 document.addEventListener('keydown', e => {
-  if (!book || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!book || away || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') closeSheets(); return; }
   if (e.key === ' ') { e.preventDefault(); if (!silent()) $('playBtn').click(); }
   else if (L.turns && ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(e.key) && !sheetOpen()) { e.preventDefault(); lay.turn(/Right|Down/.test(e.key) ? 1 : -1); }
@@ -1152,7 +1248,7 @@ if ('mediaSession' in navigator) {
   const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
   h('play', () => chain.play()); h('pause', () => chain.pause());
   h('seekbackward', () => chain.seek(chain.time - 15)); h('seekforward', () => chain.seek(chain.time + 30));
-  h('seekto', d => chain.seek(d.seekTime));
+  h('seekto', d => jump(d.seekTime));
   h('previoustrack', () => chapterStep(-1));
   h('nexttrack', () => chapterStep(1));
 }
@@ -1177,7 +1273,7 @@ const lay = {
   },
   // where everything goes; called on opening a book, on a layout or text-size change and on resize
   setup() {
-    if (!book) return;
+    if (!book || away) return;
     this.finish();
     const m = this.mode(), wasLines = L.mode === 'lines';
     L.mode = m; L.on = m !== 'scroll'; L.turns = m === 'pages' || m === 'book';
@@ -1505,7 +1601,7 @@ function go() {
     const n = shelfIds().length - before;
     location.replace('#/'); toast(n ? `Added ${n} book${n > 1 ? 's' : ''} to My books.` : 'Those books are already on your shelf.'); return;
   }
-  closeBook(); closeSheets();
+  leaveBook(); closeSheets();
   $('libView').hidden = false;
   for (const v of ['mine', 'catalog', 'find']) {
     $(v).hidden = r.view !== v; $('tab' + v[0].toUpperCase() + v.slice(1)).classList.toggle('on', r.view === v);

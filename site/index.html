@@ -124,9 +124,9 @@
 <section id="kidsView" class="kids" hidden></section>
 
 <div id="scrim" hidden></div>
-<div class="sheet" id="chSheet" role="dialog" aria-label="Chapters and bookmarks">
-  <div class="stabs"><button id="tabCh" class="on">Chapters</button><button id="tabMk">Bookmarks</button></div>
-  <div id="chList"></div><div id="mkList" hidden></div></div>
+<div class="sheet" id="chSheet" role="dialog" aria-label="Chapters, bookmarks and recent places">
+  <div class="stabs"><button id="tabCh" class="on">Chapters</button><button id="tabMk">Bookmarks</button><button id="tabPl">Recent</button></div>
+  <div id="chList"></div><div id="mkList" hidden></div><div id="plList" hidden></div></div>
 <div class="sheet" id="searchSheet" role="dialog" aria-label="Search this book"><h2>Search</h2>
   <div class="search pad"><input id="bookQ" type="search" placeholder="Words from the book" autocomplete="off" enterkeyhint="search" aria-label="Words to find"></div>
   <div id="hits"></div></div>
@@ -172,6 +172,9 @@
 <div class="sheet" id="sleepSheet" role="dialog" aria-label="Sleep timer"><h2>Sleep timer</h2><div class="chips" id="sleepChips">
   <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hour</button><button data-m="ch">End of chapter</button><button data-m="0">Off</button>
 </div><p class="note center" id="sleepNote"></p></div>
+<div id="nowBar" hidden><a id="nowOpen" aria-label="Back to the book"><img id="nowCover" alt=""><span><b id="nowT"></b><small id="nowS"></small></span></a>
+  <button id="nowPlay" aria-label="Play">▶</button><button id="nowX" aria-label="Stop and close the player">×</button></div>
+<button id="hint" hidden></button>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <audio id="au" preload="metadata"></audio>
