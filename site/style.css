@@ -417,3 +417,13 @@ body.aa-bot #aaSheet.dock{top:auto;height:var(--aah);max-width:none;border-radiu
 body.aa-side:not(.paged) #readView{padding-right:var(--aaw)}
 body.aa-side .topbar{right:var(--aaw)}
 body.aa-bot .player,body.aa-bot #figCard,body.aa-bot #followBtn{visibility:hidden}
+
+/* ---------- "I'll read": no voice, plain text; a finger marks the word or sentence under it ---------- */
+body.silent #page .w{color:var(--ink)!important;opacity:1!important;text-shadow:none!important;animation:none!important;background:none!important}
+body.silent #page .s.cur{background:none}
+body.silent #page :is(p,h3).old{opacity:1}
+body.silent #page,body.silent #stage{touch-action:pan-y}
+body.silent .player .seekrow,body.silent .player .ctlrow,body.silent #miniPlay,body.silent #followBtn,body.silent #aaPlay{display:none!important}
+body.silent .player .chrow{padding:4px 0}
+body.silent #page .fing,body.silent #page .fing .w{background:var(--mark)!important;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+body.silent.m-ul #page .fing,body.silent.m-ul #page .fing .w{background:none!important;text-decoration:underline 3px var(--accent);text-underline-offset:.24em}
