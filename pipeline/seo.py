@@ -9,6 +9,7 @@ that they can read, each linking into the app:
   collection/<slug>/       the lists in collections.json (by length, for English learners, for kids)
   guide/                   how to use the site in class and for learning English
   library/index.html       every book (books/ already holds the book data)
+  privacy/                 what is counted and what isn't
   sitemap.xml              every page above, plus the home page
 and puts a "Browse by genre" list of links into index.html (in place of <!-- seo:genres -->).
 
@@ -149,8 +150,11 @@ def page(base, path, title, desc, body, extra_head='', image=None):
 {body}
 <footer>Free public-domain audiobooks recorded by <a href="https://librivox.org/">LibriVox</a> volunteers, with
 the <a href="https://www.gutenberg.org/">Project Gutenberg</a> text lit up word by word as it is read. Audio streams
-from the <a href="https://archive.org/">Internet Archive</a>. No account, no ads, no sign-up.</footer>
+from the <a href="https://archive.org/">Internet Archive</a>. No account, no ads, no sign-up.
+<a href="{rel}privacy/">Privacy</a></footer>
 </main>
+<script src="{rel}config.js"></script><script src="{rel}count.js"></script>
+<script>counter.count('/{path}', document.title)</script>
 </body>
 </html>
 '''
@@ -182,6 +186,29 @@ low-vision readers.</li>
 <p>Yes. The recordings are made by LibriVox volunteers and given to the public domain, and the books are in the public
 domain in the USA. Elsewhere, check your own country's rules. The site is
 <a href="https://github.com/hartj77-blip/Read-and-Listen">open source</a>. Reading progress stays in your browser.</p>
+'''
+
+
+PRIVACY = '''<h1>Privacy</h1>
+<p>There are no accounts, no ads and no tracking cookies. Your shelf, bookmarks, settings and place in each book are
+kept in your own browser and are never sent to us.</p>
+<h2>Visitor counts</h2>
+<p>To know whether anyone uses the site, we count visits with <a href="https://www.goatcounter.com/">GoatCounter</a>.
+It counts which pages and books are opened, when a book is first played, the site a visitor came from, and the country,
+language, browser, system and screen width as totals. It sets no cookies and doesn't store IP addresses. To count a
+person once, it keeps a code made from their IP address and browser in memory for up to 8 hours. Its own
+<a href="https://www.goatcounter.com/help/privacy">privacy page</a> has the details.</p>
+<p><b>Kids mode is never counted.</b></p>
+<p><button id="cnt" class="share" type="button"></button></p>
+<script>addEventListener('load', () => { const b = document.getElementById('cnt'); let on = localStorage.getItem('ra:nocount') !== '1';
+const show = () => { b.textContent = on ? "Don't count me on this device" : "Not counted on this device. Count me again"; }; show();
+b.onclick = () => { on = !on; counter.set(on); show(); }; });</script>
+<h2>Other sites involved</h2>
+<p>These see your IP address when your browser fetches something from them, as any website does:</p><ul>
+<li>GitHub hosts this site and lists the book requests.</li>
+<li>The Internet Archive streams the audio and most covers, and answers searches in Find.</li>
+<li>Google Fonts supplies the typefaces.</li>
+<li>Wiktionary is asked for a word when you look one up, and Wikimedia Commons supplies the figures in Gray's Anatomy.</li></ul>
 '''
 
 
@@ -344,6 +371,12 @@ computer, change the speed, pick up where you left off.</p>
     (site / path).mkdir(parents=True, exist_ok=True)
     (site / path / 'index.html').write_text(page(base, path, f'All free audiobooks with read-along text – {SITE_NAME}',
         f'{len(index)} free public-domain audiobooks, from Pride and Prejudice to Sherlock Holmes, with the text highlighted as it is read.', body))
+    urls.append(path)
+
+    path = 'privacy/'
+    (site / path).mkdir(parents=True, exist_ok=True)
+    (site / path / 'index.html').write_text(page(base, path, f'Privacy – {SITE_NAME}',
+        'What Read & Listen counts, what stays in your browser, and how to opt out.', PRIVACY))
     urls.append(path)
 
     # sitemap, and the genre links on the home page
