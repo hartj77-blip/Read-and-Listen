@@ -605,7 +605,7 @@ async function openBook(id) {
   const pos = store.get('done:' + id) ? 0 : +store.get('pos:' + id) || 0;
   chain.load(book.parts, pos); pausedAt = pos || -1;
   chain.findSkips(cues);
-  setMeta();
+  setMeta(); counter.count('/read/' + id, book.title);
   if (autoplay === id && !silent()) chain.play();   // a phone may refuse this; then it waits for the play button
   autoplay = '';
 }
@@ -807,7 +807,7 @@ function playUI(on) {
 }
 au.addEventListener('play', () => {
   playUI(true);
-  if (book && !played) { played = true; addPlace(chain.time, 'Started listening'); }
+  if (book && !played) { played = true; addPlace(chain.time, 'Started listening'); counter.count('play/' + book.id, 'Played: ' + book.title, true); }
   if (book) { store.set('last:' + book.id, Date.now()); store.del('done:' + book.id); addToShelf(book.id, true); }
   if (!raf) raf = requestAnimationFrame(loop); wake(!away); poke();
   if (book) lay.open();
@@ -1674,6 +1674,7 @@ function go() {
   for (const v of ['mine', 'catalog', 'find']) {
     $(v).hidden = r.view !== v; $('tab' + v[0].toUpperCase() + v.slice(1)).classList.toggle('on', r.view === v);
   }
+  counter.count({ mine: '/', catalog: '/catalog', find: '/find' }[r.view], { mine: 'My books', catalog: 'Catalog', find: 'Find' }[r.view]);
   if (r.view === 'mine') showMine();
   else if (r.view === 'catalog') showCatalog();
   else { if (lastResults.length) renderResults(); if (matchMedia('(hover: hover)').matches) setTimeout(() => $('findQ').focus(), 50); }

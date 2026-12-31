@@ -266,6 +266,14 @@ Run it locally on a copy: `cp -r site /tmp/s && python3 pipeline/seo.py /tmp/s -
 book's own page, `book/<id>/`. The cover is the book's first picture, or the recording's full-size cover on archive.org,
 whose file name is in [`site/books/covers.json`](site/books/covers.json) (or `art` in `book.json` for newly synced books).
 
+## Visitor counts
+
+[`site/count.js`](site/count.js) counts visits with [GoatCounter](https://www.goatcounter.com): pages and books opened,
+the first play of a book (`play/<id>`), and the site a visitor came from. No cookies, no ids and no outside script. Nothing
+in Kids mode is counted, nor are forks or local copies. The `privacy/` page (written by `seo.py`) explains it and has an
+opt-out button. Put your account name in `READALONG_COUNTER` in [`site/config.js`](site/config.js); empty turns it off.
+To see which post or email brought people, add `?utm_source=<name>` to the link, before any `#`.
+
 ## Book format (`book.json`)
 
 ```
@@ -380,6 +388,7 @@ Read & Listen stands on the work of three free libraries, and we're grateful to 
 The recordings and texts are public domain in the USA. Read & Listen is not affiliated with LibriVox, Project
 Gutenberg or the Internet Archive. Each book's reading options sheet links its exact recording and text.
 Gutenberg texts are used without the Project Gutenberg trademark header and licence, which the sync drops.
+Visits are counted by [GoatCounter](https://www.goatcounter.com) (open source, by Martin Tournoij).
 Fonts: Literata, EB Garamond, Atkinson Hyperlegible, Andika (Google Fonts); kids-mode word effects use Germania One,
 Lilita One, Titan One, Fredoka, Big Shoulders Display, Racing Sans One, Shantell Sans, Poiret One, Black Ops One,
 IM Fell English SC, Rubik Glitch, Rubik Wet Paint, Rubik Gemstones, Rubik 80s Fade, Rubik Bubbles, Rubik Distressed,
